@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30 02:50:32 UTC",
+  "generated_at": "2026-11-30 03:48:28 UTC",
   "wallet_txs": [
     {
       "balance": "0.0001082",
@@ -18,6 +18,87 @@
     }
   ],
   "orders": [
+    {
+      "trail_amount": null,
+      "product": {
+        "id": 167298,
+        "symbol": "C-BTC-60600-301126",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "call_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "state": "cancelled",
+      "scalper_size": null,
+      "quote_size": null,
+      "unfilled_size": 5314,
+      "post_offers_fee_rate": null,
+      "time_in_force": "gtc",
+      "fee_reason": null,
+      "paid_commission": "0",
+      "margin_mode": "isolated",
+      "credits_used": "0",
+      "user_id": 27404882,
+      "product_symbol": "C-BTC-60600-301126",
+      "limit_price": "325",
+      "bracket_take_profit_limit_price": null,
+      "product_id": 167298,
+      "updated_at": "2026-11-30T03:46:47.148403Z",
+      "final_fee": null,
+      "stop_order_type": null,
+      "actual_fee_rate": null,
+      "cancellation_reason": "cancelled_by_user",
+      "options_premium_cap": null,
+      "mmp": "disabled",
+      "fees_calculated": null,
+      "bracket_stop_loss_price": null,
+      "bracket_take_profit_price": null,
+      "fee_by_voucher": null,
+      "average_fill_price": null,
+      "stop_trigger_method": null,
+      "referral_fee_discount": null,
+      "side": "sell",
+      "bracket_stop_loss_limit_price": null,
+      "commission": "0",
+      "gst_rate": null,
+      "stop_price": null,
+      "size": 5314,
+      "applied_fee_rate": null,
+      "id": 1727679081,
+      "reduce_only": true,
+      "meta_data": {
+        "ip": "136.226.254.245",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "desktop"
+      },
+      "bracket_trail_amount": null,
+      "created_at": "2026-11-30T03:16:16.179467Z",
+      "order_type": "limit_order",
+      "options_index_price": null,
+      "client_order_id": null,
+      "bracket_order": null,
+      "options_premium_amount": null
+    },
     {
       "product_id": 167298,
       "cancellation_reason": null,
