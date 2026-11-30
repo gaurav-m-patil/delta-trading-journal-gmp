@@ -306,33 +306,8 @@ window.DeltaLiveChart = (function() {
       }
     });
 
-    // 3. Robust Hybrid Marker Fusion:
-    // Sanitize verified markers against active candleData window.
-    // If verifiedMarkers yield 0 visible markers in the current candle view (e.g., Firestore signals are from earlier days),
-    // or to ensure the user never sees verified chart setups flash and vanish, blend in the client SMC engine's
-    // high-conviction markers (currentAnalysis.markers) so that high-conviction intraday setups are ALWAYS clearly visible on the chart!
-    let sanitizedVerified = sanitizeMarkersNoOverlap(verifiedMarkers);
-    
-    if (currentAnalysis && currentAnalysis.markers && currentAnalysis.markers.length > 0) {
-      const clientMarkers = sanitizeMarkersNoOverlap(currentAnalysis.markers);
-      if (sanitizedVerified.length === 0) {
-        sanitizedVerified = clientMarkers;
-      } else {
-        // Merge without duplicate timestamps: preserve Firestore verified trades if on same bar
-        const mergedTimes = new Set(sanitizedVerified.map(m => m.time));
-        clientMarkers.forEach(cm => {
-          if (!mergedTimes.has(cm.time)) {
-            // Also enforce 1-hour anti-clustering with existing verified markers
-            const hasCluster = sanitizedVerified.some(vm => Math.abs(vm.time - cm.time) < 3600);
-            if (!hasCluster) {
-              sanitizedVerified.push(cm);
-              mergedTimes.add(cm.time);
-            }
-          }
-        });
-        sanitizedVerified.sort((a, b) => a.time - b.time);
-      }
-    }
+    // 3. Strictly render ONLY verified Sentinel / Firestore markers (zero synthetic client-side backtest markers)
+    const sanitizedVerified = sanitizeMarkersNoOverlap(verifiedMarkers);
 
     if (candleSeries) {
       candleSeries.setMarkers(sanitizedVerified);
