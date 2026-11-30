@@ -109,9 +109,7 @@ window.DeltaLiveChart = (function() {
       const signals = DeltaDB.getSignalTrades(0);
       if (signals) signals.forEach(t => { if (t && t.id && !map.has(t.id)) map.set(t.id, t); });
     }
-    if (currentAnalysis && currentAnalysis.trades) {
-      currentAnalysis.trades.forEach(t => { if (t && t.id && !map.has(t.id)) map.set(t.id, t); });
-    }
+    // Strictly exclude synthetic client-side backtest trades so chart ONLY shows real Sentinel-notified trades
     return Array.from(map.values());
   }
 
@@ -2786,13 +2784,12 @@ Expected Profit: +50% Option Gross / +40% Net`;
       macroCatalyst: macroCatalyst
     });
 
-    // 1. Synchronously render algorithmic SMC setup markers immediately on chart candles
-    const baseMarkers = (currentAnalysis && currentAnalysis.markers) ? [...currentAnalysis.markers] : [];
-    if (candleSeries && baseMarkers.length > 0) {
+    // 1. Strictly render ONLY verified Sentinel / Firestore trades (zero phantom client-side backtest markers)
+    if (candleSeries) {
       try {
-        candleSeries.setMarkers(sanitizeMarkersNoOverlap(baseMarkers));
+        applyVerifiedChartMarkers(filterTradesForActiveAsset(getMasterTradesList()));
       } catch (err) {
-        console.warn("[ChartEngine] Notice setting initial markers:", err);
+        console.warn("[ChartEngine] Notice setting verified markers:", err);
       }
     }
 

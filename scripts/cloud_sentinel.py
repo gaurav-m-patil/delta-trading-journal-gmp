@@ -1399,89 +1399,186 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC"):
                 }
             }
 
-    # Idea 4: Multi-Timeframe 1H Trend Alignment Confluence Check
-    if trade and htf_trend:
-        htf_bias = htf_trend.get("trend", "NEUTRAL")
-        # Capitulation V-Bottom reversals are mean-reverting absorption events that occur after extreme sell-offs;
-        # do not disqualify them purely because 1H trend is laggingly bearish!
-        if trade.get("is_capitulation"):
-            print(f"[Sentinel] 🚀 Capitulation V-Bottom Sweep detected! Allowing LONG reversal despite 1H {htf_bias} bias.")
-            trade["htf_trend"] = htf_trend
-            trade["rationale"]["htfAlignment"] = f"Capitulation Absorption (1H: {htf_bias})"
-        elif is_ob_rejection_candle:
-            # Order Block / S/R Rejections are counter-trend structural pivots that occur at range boundaries;
-            # allow them in NEUTRAL or trend-pullback regimes, only blocking strictly violent opposing trends
-            if trade["direction"] == "LONG" and htf_bias == "BEARISH" and rsi > 45:
-                print(f"[Sentinel] ⚠️ Filtered out LONG OB setup {trade['id']}: 1H {asset} is Bearish and RSI not oversold.")
-                return None
-            elif trade["direction"] == "SHORT" and htf_bias == "BULLISH" and rsi < 55:
-                print(f"[Sentinel] ⚠️ Filtered out SHORT OB setup {trade['id']}: 1H {asset} is Bullish and RSI not overbought.")
-                return None
-            trade["htf_trend"] = htf_trend
-            trade["rationale"]["htfAlignment"] = f"Order Block S/R Pivot (1H: {htf_bias})"
-        elif htf_bias == "NEUTRAL":
-            print(f"[Sentinel] ⚠️ Filtered out setup {trade['id']}: 1H {asset} Macro Trend is NEUTRAL / RANGEBOUND (Chop Zone).")
-            return None
-        elif trade["direction"] == "LONG" and htf_bias == "BEARISH":
-            print(f"[Sentinel] ⚠️ Filtered out LONG setup {trade['id']}: Counter to 1H {asset} Bearish Trend.")
-            return None
-        elif trade["direction"] == "SHORT" and htf_bias == "BULLISH":
-            print(f"[Sentinel] ⚠️ Filtered out SHORT setup {trade['id']}: Counter to 1H {asset} Bullish Trend.")
-            return None
-        else:
-            trade["htf_trend"] = htf_trend
-            trade["rationale"]["htfAlignment"] = htf_trend.get("label", "Neutral")
-    elif trade:
-        trade["rationale"]["htfAlignment"] = "Neutral (Rangebound)"
+    # Setup 6: Liquidity Sweep 2B Reversal (Swing High / Swing Low Stop-Hunt)
+    if not trade and (swing_highs or swing_lows):
+        if swing_lows and low < swing_lows[-1]["price"] and close_p > swing_lows[-1]["price"] and (close_p - low) >= (rng * 0.45) and rsi < 58 and rvol >= 0.95:
+            sw_low = swing_lows[-1]["price"]
+            sl_p = round(low - (atr14 * 0.45), 2 if asset in ["ETH", "XAUT"] else 0)
+            risk = max(min_risk_pts, close_p - sl_p)
+            tp = round(close_p + (risk * 1.95), 2 if asset in ["ETH", "XAUT"] else 0)
+            rr = round((tp - close_p) / max(0.01, close_p - sl_p), 1)
+            trade = {
+                "id": f"cloud_{asset.lower()}_sweep_up_{last_closed['time']}",
+                "name": f"{asset} Liquidity Sweep Reversal (Long)",
+                "asset": asset,
+                "direction": "LONG",
+                "time": last_closed["time"],
+                "entry": round(close_p, 2 if asset in ["ETH", "XAUT"] else 0),
+                "tp": tp,
+                "sl": sl_p,
+                "rr": f"1:{rr}",
+                "rsi": rsi,
+                "rvol": rvol,
+                "is_sweep": True,
+                "rationale": {
+                    "pattern": "Stop-Hunt Liquidity Sweep (2B Long)",
+                    "levelTested": f"Swing Low Pool ({format_asset_price(sw_low, asset)})",
+                    "confirmation": f"Swept below swing low and reclaimed with {rvol}x RVOL"
+                }
+            }
+        elif swing_highs and high > swing_highs[-1]["price"] and close_p < swing_highs[-1]["price"] and (high - close_p) >= (rng * 0.45) and rsi > 42 and rvol >= 0.95:
+            sw_high = swing_highs[-1]["price"]
+            sl_p = round(high + (atr14 * 0.45), 2 if asset in ["ETH", "XAUT"] else 0)
+            risk = max(min_risk_pts, sl_p - close_p)
+            tp = round(close_p - (risk * 1.95), 2 if asset in ["ETH", "XAUT"] else 0)
+            rr = round((close_p - tp) / max(0.01, sl_p - close_p), 1)
+            trade = {
+                "id": f"cloud_{asset.lower()}_sweep_down_{last_closed['time']}",
+                "name": f"{asset} Liquidity Sweep Reversal (Short)",
+                "asset": asset,
+                "direction": "SHORT",
+                "time": last_closed["time"],
+                "entry": round(close_p, 2 if asset in ["ETH", "XAUT"] else 0),
+                "tp": tp,
+                "sl": sl_p,
+                "rr": f"1:{rr}",
+                "rsi": rsi,
+                "rvol": rvol,
+                "is_sweep": True,
+                "rationale": {
+                    "pattern": "Stop-Hunt Liquidity Sweep (2B Short)",
+                    "levelTested": f"Swing High Pool ({format_asset_price(sw_high, asset)})",
+                    "confirmation": f"Swept above swing high and rejected with {rvol}x RVOL"
+                }
+            }
 
-    # Quant V3 Institutional Regime, VWAP Z-Score, ADX, and Funding Gates
+    # Setup 7: Institutional EMA9/21 + VWAP Trend Pullback Continuation
+    if not trade and len(closed_candles) >= 25:
+        closes_list = [c["close"] for c in closed_candles]
+        ema9 = calculate_ema(closes_list, 9)
+        ema21 = calculate_ema(closes_list, 21)
+        prev_closed = closed_candles[-2]
+        if ema9 > ema21 and close_p > vwap_val and low <= (ema9 * 1.0015) and close_p > open_p and (close_p - low) >= (rng * 0.45) and 44 <= rsi <= 68 and rvol >= 0.90:
+            sl_p = round(min(low, prev_closed["low"]) - (atr14 * 0.45), 2 if asset in ["ETH", "XAUT"] else 0)
+            risk = max(min_risk_pts, close_p - sl_p)
+            tp = round(close_p + (risk * 1.90), 2 if asset in ["ETH", "XAUT"] else 0)
+            rr = round((tp - close_p) / max(0.01, close_p - sl_p), 1)
+            trade = {
+                "id": f"cloud_{asset.lower()}_pb_up_{last_closed['time']}",
+                "name": f"{asset} Trend Pullback Continuation (Long)",
+                "asset": asset,
+                "direction": "LONG",
+                "time": last_closed["time"],
+                "entry": round(close_p, 2 if asset in ["ETH", "XAUT"] else 0),
+                "tp": tp,
+                "sl": sl_p,
+                "rr": f"1:{rr}",
+                "rsi": rsi,
+                "rvol": rvol,
+                "rationale": {
+                    "pattern": "EMA9/21 + VWAP Trend Pullback",
+                    "levelTested": f"Dynamic EMA9/VWAP ({format_asset_price(ema9, asset)})",
+                    "confirmation": f"Bullish pullback continuation above VWAP with {rvol}x RVOL"
+                }
+            }
+        elif ema9 < ema21 and close_p < vwap_val and high >= (ema9 * 0.9985) and close_p < open_p and (high - close_p) >= (rng * 0.45) and 32 <= rsi <= 56 and rvol >= 0.90:
+            sl_p = round(max(high, prev_closed["high"]) + (atr14 * 0.45), 2 if asset in ["ETH", "XAUT"] else 0)
+            risk = max(min_risk_pts, sl_p - close_p)
+            tp = round(close_p - (risk * 1.90), 2 if asset in ["ETH", "XAUT"] else 0)
+            rr = round((close_p - tp) / max(0.01, sl_p - close_p), 1)
+            trade = {
+                "id": f"cloud_{asset.lower()}_pb_down_{last_closed['time']}",
+                "name": f"{asset} Trend Pullback Continuation (Short)",
+                "asset": asset,
+                "direction": "SHORT",
+                "time": last_closed["time"],
+                "entry": round(close_p, 2 if asset in ["ETH", "XAUT"] else 0),
+                "tp": tp,
+                "sl": sl_p,
+                "rr": f"1:{rr}",
+                "rsi": rsi,
+                "rvol": rvol,
+                "rationale": {
+                    "pattern": "EMA9/21 + VWAP Trend Pullback",
+                    "levelTested": f"Dynamic EMA9/VWAP ({format_asset_price(ema9, asset)})",
+                    "confirmation": f"Bearish pullback continuation below VWAP with {rvol}x RVOL"
+                }
+            }
+
+    # Adaptive Quant V4 Weighted Opportunity Engine (No single-indicator veto wall!)
     if trade:
         t_dir = trade["direction"]
-        htf_dir = htf_trend.get("dir", "NEUTRAL") if htf_trend else "NEUTRAL"
-        sess_code = get_trading_session().get("code", "ASIA")
-        adx_floor = 18.0 if asset == "ETH" else 16.0
+        htf_bias = htf_trend.get("trend", "NEUTRAL") if htf_trend else "NEUTRAL"
         funding_rate = telemetry.get("funding_rate", 0.0)
         oi_6h = telemetry.get("oi_change_usd_6h", 0.0)
 
-        # 1. Dead-hours & Regime Filters
-        if sess_code == "DRIFT":
-            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Off-Hours Drift (02:30-05:30 IST).")
-            return None
-        if adx14 < adx_floor and not squeeze_fired:
-            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Choppy low-ADX regime (ADX={adx14} < {adx_floor}, Squeeze={squeeze_fired}).")
-            return None
-        if (t_dir == "LONG" and vwap_z > 2.2 and not squeeze_fired) or (t_dir == "SHORT" and vwap_z < -2.2 and not squeeze_fired):
-            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Overextended VWAP Z-Score ({vwap_z:+.2f}).")
-            return None
-        if ((t_dir == "LONG" and htf_dir == "BEARISH") or (t_dir == "SHORT" and htf_dir == "BULLISH")) and adx14 >= 24.0:
-            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Counter-trend against strong 1H HTF ({htf_dir}, ADX={adx14}).")
-            return None
-        if "V-Bottom" in trade.get("name", "") and (adx14 > 30.0 or vwap_z > -1.5):
-            print(f"[Quant V3] ⏸️ Skipping {asset} V-Bottom Sweep: Falling-knife risk (ADX={adx14}, VWAP_Z={vwap_z}).")
-            return None
-        if (t_dir == "LONG" and funding_rate > 0.018 and not squeeze_fired) or (t_dir == "SHORT" and funding_rate < -0.018 and not squeeze_fired):
-            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Crowded perp funding extreme ({funding_rate:.4f}).")
+        if htf_trend:
+            trade["htf_trend"] = htf_trend
+            trade["rationale"]["htfAlignment"] = htf_trend.get("label", f"1H: {htf_bias}")
+        else:
+            trade["rationale"]["htfAlignment"] = "Neutral (Rangebound)"
+
+        q_score = 38
+        if (t_dir == "LONG" and htf_bias == "BULLISH") or (t_dir == "SHORT" and htf_bias == "BEARISH"):
+            q_score += 22
+        elif htf_bias == "NEUTRAL":
+            q_score += 10
+        else:
+            q_score -= 8
+
+        if rvol >= 1.6:
+            q_score += 18
+        elif rvol >= 1.2:
+            q_score += 12
+        elif rvol >= 0.95:
+            q_score += 6
+
+        if adx14 >= 22.0:
+            q_score += 12
+        elif adx14 >= 15.0:
+            q_score += 7
+        if squeeze_fired:
+            q_score += 5
+
+        if trade.get("is_sweep") or trade.get("is_capitulation"):
+            q_score += 8
+
+        if (t_dir == "LONG" and vwap_z > 2.4) or (t_dir == "SHORT" and vwap_z < -2.4):
+            q_score -= 10
+        else:
+            q_score += 6
+
+        if (t_dir == "LONG" and oi_6h > 0) or (t_dir == "SHORT" and oi_6h < 0):
+            q_score += 4
+        if (t_dir == "LONG" and funding_rate > 0.025) or (t_dir == "SHORT" and funding_rate < -0.025):
+            q_score -= 6
+
+        q_score = max(0, min(100, q_score))
+        if q_score < 64:
+            print(f"[Quant V4] ⏸️ Skipping {asset} {t_dir} ({trade.get('name')}): Score={q_score} < 64 (HTF={htf_bias}, ADX={adx14}, RVOL={rvol}x).")
             return None
 
-        # 2. Composite Quant Conviction Score (0 - 100)
-        q_score = 35
-        if (t_dir == "LONG" and htf_dir == "BULLISH") or (t_dir == "SHORT" and htf_dir == "BEARISH"):
-            q_score += 25
-        elif htf_dir == "NEUTRAL":
-            q_score += 10
-        if adx14 >= 25.0:
-            q_score += 15
-        elif adx14 >= 18.0:
-            q_score += 8
-        if rvol >= 1.8:
-            q_score += 12
-        elif rvol >= 1.35:
-            q_score += 6
-        if squeeze_fired:
-            q_score += 8
-        if (t_dir == "LONG" and oi_6h > 0) or (t_dir == "SHORT" and oi_6h < 0):
-            q_score += 5
-        q_score = min(100, q_score)
+        # Asset-calibrated structural SL floor/cap so normal 15m wicks don't stop out good trades
+        entry_v = float(trade["entry"])
+        min_sl_pct = 0.0050 if asset == "BTC" else (0.0060 if asset == "ETH" else 0.0028)
+        max_sl_pct = 0.0160 if asset == "BTC" else (0.0190 if asset == "ETH" else 0.0085)
+        raw_sl_dist = abs(entry_v - float(trade["sl"]))
+        cal_sl_dist = max(entry_v * min_sl_pct, min(raw_sl_dist, entry_v * max_sl_pct))
+        prec = 2 if asset in ["ETH", "XAUT"] else 0
+        trade["sl"] = round(entry_v - cal_sl_dist if t_dir == "LONG" else entry_v + cal_sl_dist, prec)
+        rr_mult = 2.1 if (q_score >= 74 or adx14 >= 24.0) else 1.85
+        cal_tp_dist = cal_sl_dist * rr_mult
+        trade["tp"] = round(entry_v + cal_tp_dist if t_dir == "LONG" else entry_v - cal_tp_dist, prec)
+        trade["rr"] = f"1:{round(rr_mult, 2)}"
+        trade["slDist"] = round(cal_sl_dist, prec)
+        trade["initial_sl"] = trade["sl"]
+
+        trade["quantScore"] = q_score
+        trade["adx"] = adx14
+        trade["vwapZ"] = vwap_z
+        trade["squeezeFired"] = squeeze_fired
+        trade["fundingRate"] = round(funding_rate, 6)
+        trade["oiChange6h"] = round(oi_6h, 2)
 
         trade["quantScore"] = q_score
         trade["adx"] = adx14
@@ -1588,7 +1685,7 @@ def run_sentinel():
     circuit_breaker_active = (daily_losses >= 2)
 
     # Cooldown constants
-    MIN_COOLDOWN_SECONDS = 3600  # 4 candles (60 minutes)
+    MIN_COOLDOWN_SECONDS = 2700  # 3 candles (45 minutes)
     now_ts = int(time.time())
 
     # Multi-asset loop (BTC, ETH, XAUT Gold)
