@@ -940,9 +940,9 @@ window.DeltaLiveChart = (function() {
       } else {
         adjustVisibleRangeTo36Hours();
         renderPositionBox(selectedTrade);
-        if (candleSeries && currentAnalysis && currentAnalysis.markers) {
+        if (candleSeries) {
           try {
-            candleSeries.setMarkers(sanitizeMarkersNoOverlap(currentAnalysis.markers));
+            applyVerifiedChartMarkers(filterTradesForActiveAsset(getMasterTradesList()));
           } catch (e) {}
         }
       }
@@ -1112,11 +1112,11 @@ window.DeltaLiveChart = (function() {
       renderPositionBox(selectedTrade);
     });
 
-    // Subscribe to chart clicks to select nearest trade and draw standard Position Tool
+    // Subscribe to chart clicks to select nearest verified trade for the active asset
     chart.subscribeClick((param) => {
       if (!param || !param.time) return;
       const clickedTime = param.time;
-      const allTrades = getMasterTradesList();
+      const allTrades = filterTradesForActiveAsset(getMasterTradesList());
       const match = allTrades.find(t => Math.abs(t.time - clickedTime) <= 1800);
       if (match) {
         selectTrade(match.id);
@@ -2032,13 +2032,10 @@ window.DeltaLiveChart = (function() {
    * Snaps the TradingView Position Box back to the latest detected trade
    */
   function showLatestTrade() {
-    const master = getMasterTradesList();
+    const master = filterTradesForActiveAsset(getMasterTradesList()).sort((a, b) => b.time - a.time);
     if (master && master.length > 0) {
       selectTrade(master[0].id);
       return;
-    }
-    if (currentAnalysis && currentAnalysis.latestTrade) {
-      selectTrade(currentAnalysis.latestTrade.id);
     }
   }
 
