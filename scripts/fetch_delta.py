@@ -195,9 +195,11 @@ def sync_trades_to_firestore(orders, force_full=False, window_days=4):
             avg_exit = (pos["sell_val"] / pos["sell_size"]) if pos["sell_size"] > 0 else 0.0
             
             parsed = parse_delta_symbol(sym)
+            ist_tz = timezone(timedelta(hours=5, minutes=30))
+            last_ist = pos["last_time"].astimezone(ist_tz)
             trade_id = f"trd_{sym.replace('-', '_')}_{int(pos['last_time'].timestamp() * 1000)}"
-            date_key = pos["last_time"].strftime("%Y-%m-%d")
-            month_key = pos["last_time"].strftime("%Y-%m")
+            date_key = last_ist.strftime("%Y-%m-%d")
+            month_key = last_ist.strftime("%Y-%m")
             
             if date_key not in daily_map:
                 daily_map[date_key] = {
@@ -222,14 +224,15 @@ def sync_trades_to_firestore(orders, force_full=False, window_days=4):
                 "total_fee": pos["total_fee"], "net_pnl": net_pnl,
                 "status": "WIN" if net_pnl > 0 else ("LOSS" if net_pnl < 0 else "BE"),
                 "dateKey": date_key, "monthKey": month_key,
-                "timestamp": pos["last_time"].strftime("%d %b %Y, %I:%M %p"),
+                "timestamp": last_ist.strftime("%d %b %Y, %I:%M %p"),
                 "holdDurationSec": hold_sec
             })
             del open_positions[sym]
 
     # Free-Tier Cutoff Filter
     if not force_full:
-        cutoff_date = (datetime.now(timezone.utc) - timedelta(days=window_days)).strftime("%Y-%m-%d")
+        ist_tz = timezone(timedelta(hours=5, minutes=30))
+        cutoff_date = (datetime.now(ist_tz) - timedelta(days=window_days)).strftime("%Y-%m-%d")
         trades_to_sync = [t for t in closed_trades if t["dateKey"] >= cutoff_date]
         daily_to_sync = {k: v for k, v in daily_map.items() if k >= cutoff_date}
         print(f"Free-Tier Delta Mode: Syncing {len(trades_to_sync)} active trades (since {cutoff_date}) out of {len(closed_trades)} total.")

@@ -1189,9 +1189,10 @@ window.DeltaLiveChart = (function() {
     }
 
     const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
+    const lookbackSecMap = { '1m': 43200, '5m': 172800, '15m': 345600, '1h': 1296000, '4h': 3888000, '1D': 15552000 };
     const deltaRes = resMapDelta[tf] || '15m';
     const end = Math.floor(Date.now() / 1000);
-    const start = end - (86400 * 4); // 4 days of history (~384 candles)
+    const start = end - (lookbackSecMap[tf] || 345600);
 
     let loadedBars = null;
 
@@ -1680,22 +1681,49 @@ window.DeltaLiveChart = (function() {
           const stopOptLabel = opt.stopPrice ? ` (Opt: $${opt.stopPrice})` : ` (-30%)`;
 
           const containerWidth = svg.clientWidth || 800;
-          const badgeW = 145;
+          const containerHeight = svg.clientHeight || 400;
+          const badgeW = 148;
           let badgeX = x1 + boxWidth + 4;
           if (badgeX + badgeW > containerWidth) {
-            badgeX = Math.max(x1 + 65, x1 + boxWidth - badgeW - 4);
+            badgeX = Math.max(8, Math.min(containerWidth - badgeW - 6, x1 + boxWidth - badgeW - 4));
           }
 
+          const estY = Math.max(6, Math.min(containerHeight - 20, Math.min(tp2Y, lossY) - 18));
           const estBanner = isEstimation ? `
             <!-- Estimation Mode Notification Badge -->
-            <rect x="${x1}" y="${Math.min(tp2Y, lossY) - 18}" width="${boxWidth}" height="16" fill="rgba(245, 158, 11, 0.95)" rx="3" />
-            <text x="${x1 + 6}" y="${Math.min(tp2Y, lossY) - 6}" font-family="-apple-system, BlinkMacSystemFont, monospace" font-size="8.5" font-weight="bold" fill="#0f172a">⚠️ ESTIMATION (2-SL Protected · Real PnL ₹0)</text>
+            <rect x="${x1}" y="${estY}" width="${boxWidth}" height="16" fill="rgba(245, 158, 11, 0.95)" rx="3" />
+            <text x="${x1 + 6}" y="${estY + 11.5}" font-family="-apple-system, BlinkMacSystemFont, monospace" font-size="8.5" font-weight="bold" fill="#0f172a">⚠️ ESTIMATION (2-SL Protected · Real PnL ₹0)</text>
           ` : '';
 
           const entryFmt = entryVal.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
           const tp1Fmt = tp1Val.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
           const tp2Fmt = tp2Val.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
           const slFmt = slVal.toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
+
+          // Vertical de-collision so TP2 / TP1 / Entry / SL badges never overlap or clip off-canvas
+          const badgeItems = [
+            { key: 'tp2', rawY: yTp2, fill: '#10b981', stroke: 'rgba(16, 185, 129, 0.6)', label: `TP2: $${tp2Fmt}${tp2OptLabel}` },
+            { key: 'tp1', rawY: yTp1, fill: '#06b6d4', stroke: 'rgba(6, 182, 212, 0.6)', label: `TP1: $${tp1Fmt}${tp1OptLabel}` },
+            { key: 'entry', rawY: yEntry, fill: '#38bdf8', stroke: 'rgba(56, 189, 248, 0.6)', label: `Entry: $${entryFmt}` },
+            { key: 'sl', rawY: ySl, fill: '#f43f5e', stroke: 'rgba(244, 63, 94, 0.6)', label: `SL: $${slFmt}${stopOptLabel}` }
+          ].sort((a, b) => a.rawY - b.rawY);
+
+          const minGap = 18;
+          for (let idx = 0; idx < badgeItems.length; idx++) {
+            let y = Math.max(12, Math.min(containerHeight - 12, badgeItems[idx].rawY));
+            if (idx > 0 && y - badgeItems[idx - 1].drawY < minGap) {
+              y = badgeItems[idx - 1].drawY + minGap;
+            }
+            badgeItems[idx].drawY = y;
+          }
+          if (badgeItems[badgeItems.length - 1].drawY > containerHeight - 12) {
+            badgeItems[badgeItems.length - 1].drawY = containerHeight - 12;
+            for (let idx = badgeItems.length - 2; idx >= 0; idx--) {
+              badgeItems[idx].drawY = Math.min(badgeItems[idx].drawY, badgeItems[idx + 1].drawY - minGap);
+            }
+          }
+          const badgePosMap = {};
+          badgeItems.forEach(it => { badgePosMap[it.key] = it; });
 
           positionBoxHTML = `
             ${estBanner}
@@ -1713,28 +1741,21 @@ window.DeltaLiveChart = (function() {
                   fill="rgba(244, 63, 94, 0.09)" stroke="rgba(244, 63, 94, 0.65)" stroke-width="1" stroke-dasharray="3,2" rx="3" />
 
             <!-- Dashed Level Guidelines Connecting Entry, TP1, TP2, SL to Badges -->
-            <line x1="${x1}" y1="${yEntry}" x2="${badgeX}" y2="${yEntry}"
+            <line x1="${x1}" y1="${yEntry}" x2="${badgeX}" y2="${badgePosMap.entry.drawY}"
                   stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.8" />
-            <line x1="${x1}" y1="${yTp1}" x2="${badgeX}" y2="${yTp1}"
+            <line x1="${x1}" y1="${yTp1}" x2="${badgeX}" y2="${badgePosMap.tp1.drawY}"
                   stroke="#06b6d4" stroke-width="1" stroke-dasharray="3,3" opacity="0.75" />
-            <line x1="${x1}" y1="${yTp2}" x2="${badgeX}" y2="${yTp2}"
+            <line x1="${x1}" y1="${yTp2}" x2="${badgeX}" y2="${badgePosMap.tp2.drawY}"
                   stroke="#10b981" stroke-width="1" stroke-dasharray="3,3" opacity="0.75" />
-            <line x1="${x1}" y1="${ySl}" x2="${badgeX}" y2="${ySl}"
+            <line x1="${x1}" y1="${ySl}" x2="${badgeX}" y2="${badgePosMap.sl.drawY}"
                   stroke="#f43f5e" stroke-width="1" stroke-dasharray="3,3" opacity="0.75" />
 
             <!-- Interactive Floating Price Badges on the Right -->
             <g font-family="-apple-system, BlinkMacSystemFont, monospace" font-size="9" font-weight="bold">
-              <rect x="${badgeX}" y="${yTp2 - 8}" width="${badgeW}" height="16" fill="rgba(8, 11, 17, 0.9)" rx="3" stroke="rgba(16, 185, 129, 0.6)" stroke-width="1" />
-              <text x="${badgeX + 6}" y="${yTp2 + 3}" fill="#10b981">TP2: $${tp2Fmt}${tp2OptLabel}</text>
-
-              <rect x="${badgeX}" y="${yTp1 - 8}" width="${badgeW}" height="16" fill="rgba(8, 11, 17, 0.9)" rx="3" stroke="rgba(6, 182, 212, 0.6)" stroke-width="1" />
-              <text x="${badgeX + 6}" y="${yTp1 + 3}" fill="#06b6d4">TP1: $${tp1Fmt}${tp1OptLabel}</text>
-
-              <rect x="${badgeX}" y="${yEntry - 8}" width="${badgeW}" height="16" fill="rgba(8, 11, 17, 0.9)" rx="3" stroke="rgba(56, 189, 248, 0.6)" stroke-width="1" />
-              <text x="${badgeX + 6}" y="${yEntry + 3}" fill="#38bdf8">Entry: $${entryFmt}</text>
-
-              <rect x="${badgeX}" y="${ySl - 8}" width="${badgeW}" height="16" fill="rgba(8, 11, 17, 0.9)" rx="3" stroke="rgba(244, 63, 94, 0.6)" stroke-width="1" />
-              <text x="${badgeX + 6}" y="${ySl + 3}" fill="#f43f5e">SL: $${slFmt}${stopOptLabel}</text>
+              ${badgeItems.map(it => `
+                <rect x="${badgeX}" y="${it.drawY - 8}" width="${badgeW}" height="16" fill="rgba(8, 11, 17, 0.9)" rx="3" stroke="${it.stroke}" stroke-width="1" />
+                <text x="${badgeX + 6}" y="${it.drawY + 3}" fill="${it.fill}">${it.label}</text>
+              `).join('')}
             </g>
           `;
         }
@@ -1838,8 +1859,12 @@ window.DeltaLiveChart = (function() {
         outcomeEl.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
         outcomeEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> TARGET HIT (${winPct})`;
       } else if (trade.outcome === "BE_WIN") {
+        const opt = trade.realOption || {};
+        const eOpt = Number(opt.entryMark || trade.optionEntryMark || 0);
+        const xOpt = Number(trade.exitOpt || trade.optionSellPrice || 0);
+        const bePct = (eOpt > 0 && xOpt > 0) ? Math.round(((xOpt - eOpt) / eOpt) * 100) : 25;
         outcomeEl.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/30";
-        outcomeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> TRAILED STOP BREAKEVEN (+25% Net)`;
+        outcomeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> TRAILED STOP BREAKEVEN (+${bePct}% Net)`;
       } else if (isLoss) {
         outcomeEl.className = "text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30";
         outcomeEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> STOP LOSS HIT (-30% Controlled Stop)`;
@@ -2009,6 +2034,11 @@ window.DeltaLiveChart = (function() {
    * Snaps the TradingView Position Box back to the latest detected trade
    */
   function showLatestTrade() {
+    const master = getMasterTradesList();
+    if (master && master.length > 0) {
+      selectTrade(master[0].id);
+      return;
+    }
     if (currentAnalysis && currentAnalysis.latestTrade) {
       selectTrade(currentAnalysis.latestTrade.id);
     }
@@ -2143,11 +2173,11 @@ window.DeltaLiveChart = (function() {
       if (!t && selectedTrade) {
         t = (currentAnalysis && currentAnalysis.trades) ? (currentAnalysis.trades.find(x => x.id === selectedTrade.id) || selectedTrade) : selectedTrade;
       }
-      // If still no trade, pick the latest confirmed trade from DeltaDB
+      // If still no trade, pick the latest confirmed trade from DeltaDB strictly for the active asset
       if (!t && window.DeltaDB && typeof DeltaDB.getSignalTrades === 'function') {
-        const signals = DeltaDB.getSignalTrades(0);
+        const signals = filterTradesForActiveAsset(DeltaDB.getSignalTrades(0));
         if (signals && signals.length > 0) {
-          t = signals[0]; // Most recent confirmed institutional trade
+          t = signals[0]; // Most recent confirmed institutional trade for active asset
         }
       }
       if (!t) {
@@ -2198,8 +2228,11 @@ window.DeltaLiveChart = (function() {
           badgeEl.className = "px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30";
           badgeEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> TARGET REACHED (+50% OPTION PROFIT)`;
         } else if (t.outcome === "BE_WIN") {
+          const optEntry = Number((t.realOption && t.realOption.entryMark) || t.optionEntryMark || 0);
+          const optExit = Number(t.exitOpt || t.optionSellPrice || 0);
+          const beGainPct = (optEntry > 0 && optExit > 0) ? Math.round(((optExit - optEntry) / optEntry) * 100) : 25;
           badgeEl.className = "px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-teal-500/10 text-teal-300 border border-teal-500/30";
-          badgeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> TRAILED STOP BREAKEVEN (+25% NET GAIN)`;
+          badgeEl.innerHTML = `<i class="fa-solid fa-shield-halved mr-1"></i> TRAILED STOP BREAKEVEN (+${beGainPct}% NET GAIN)`;
         } else if (t.outcome === "LOSS") {
           badgeEl.className = "px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-rose-500/10 text-rose-400 border border-rose-500/30";
           badgeEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> STOP LOSS HIT (-1R CONTROLLED STOP)`;
@@ -2304,9 +2337,13 @@ window.DeltaLiveChart = (function() {
         const blendedPct = entryOpt > 0 ? Math.round(((exitOpt - entryOpt) / entryOpt) * 100) : 75;
         dynamicNarrative = `Price moved aggressively in your favor (+${targetDist} pts) within ${t.barsHeld || 1} bars (${durStr}), cleanly hitting Take Profit at $${tpNum.toLocaleString()} at ${exitTimeStr} IST. Scaled execution locked 50% at TP1 ($${tp1Price.toFixed(1)} / +50%) and 50% runner at TP2 ($${tp2Price.toFixed(1)} / ${targetGainPct}), producing a blended exit of $${exitOpt.toFixed(1)} (+${blendedPct}% gross / +${netTakeHomePct}% net take-home after Delta fees).`;
       } else if (t.outcome === "BE_WIN") {
-        dynamicNarrative = `Price moved favorably towards target, triggering TP1 (+50% option gain) at $${entryOpt.toFixed(1)} -> $${(entryOpt * 1.5).toFixed(1)}. Position stop-loss was automatically trailed to Breakeven. A subsequent pullback closed the trade at entry, banking +25% overall profit with zero downside risk.`;
+        const tp1PctLabel = opt.tp1Pct || '+35%';
+        const blendedBePct = entryOpt > 0 ? Math.round(((exitOpt - entryOpt) / entryOpt) * 100) : 25;
+        const tp1ValDisplay = (opt.tp1Price && opt.tp1Price > 0) ? opt.tp1Price : (entryOpt * 1.35);
+        dynamicNarrative = `Price moved favorably towards target, triggering TP1 (${tp1PctLabel} option gain) at $${entryOpt.toFixed(1)} -> $${tp1ValDisplay.toFixed(1)}. Position stop-loss was automatically trailed to ${t.lockedTier2 || t.locked_tier2 ? 'Tier-2 Profit Ratchet' : 'Breakeven'}, closing at $${exitOpt.toFixed(1)} and banking +${blendedBePct}% net profit.`;
       } else if (t.outcome === "LOSS") {
-        dynamicNarrative = `Price breached invalidation level at $${slNum.toLocaleString()} at ${exitTimeStr} IST after ${t.barsHeld || 1} bars (${durStr}). Your ${contractSymbol} option entered at $${entryOpt.toFixed(1)} executed controlled stop-loss exit at $${exitOpt.toFixed(1)} (-30.0% stop) preserving 70% of margin capital.`;
+        const lossPct = entryOpt > 0 ? Math.round(((exitOpt - entryOpt) / entryOpt) * 100) : -30;
+        dynamicNarrative = `Price breached invalidation level at $${slNum.toLocaleString()} at ${exitTimeStr} IST after ${t.barsHeld || 1} bars (${durStr}). Your ${contractSymbol} option entered at $${entryOpt.toFixed(1)} executed controlled stop-loss exit at $${exitOpt.toFixed(1)} (${lossPct}% stop) preserving capital.`;
       } else if (t.outcome === "SKIPPED_CIRCUIT_BREAKER" || t.skipped) {
         dynamicNarrative = `2 Stop Losses were hit earlier today. To protect your trading capital, this setup was NOT taken (0% capital allocated), but is fully tracked and recorded in your SMC Setup Radar & Paper Fund for knowledge growth and observation.`;
       } else if (t.outcome === "ACTIVE") {
@@ -2318,19 +2355,19 @@ window.DeltaLiveChart = (function() {
       // Rationale fields
       const r = t.rationale || {};
       const levelEl = document.getElementById('atmModalLevel');
-      if (levelEl) levelEl.innerText = r.levelTested || (t.levelTested || "Key Structure Floor ($60,894)");
+      if (levelEl) levelEl.innerText = r.levelTested || (t.levelTested || `Key ${activeAsset} Structure Zone`);
 
       const patternEl = document.getElementById('atmModalPattern');
-      if (patternEl) patternEl.innerText = r.pattern || (t.pattern || t.name || "Trend Continuation Breakdown");
+      if (patternEl) patternEl.innerText = r.pattern || (t.pattern || t.name || "Institutional SMC Setup");
 
       const confEl = document.getElementById('atmModalConfirmation');
-      if (confEl) confEl.innerText = r.confirmation || (t.confirmation || "Aggressive institutional order flow breaking 15m structure");
+      if (confEl) confEl.innerText = r.confirmation || (t.confirmation || "Institutional order flow breaking 15m structure");
 
       const rsiRvolEl = document.getElementById('atmModalRsiRvol');
-      if (rsiRvolEl) rsiRvolEl.innerText = `${r.rsi || t.rsi || '36.7 RSI'} | ${r.rvol || t.rvol || '2.75x'} RVOL`;
+      if (rsiRvolEl) rsiRvolEl.innerText = `${r.rsi || t.rsi || '-- RSI'} | ${r.rvol || t.rvol || '--'} RVOL`;
 
       const htfEl = document.getElementById('atmModalHtf');
-      if (htfEl) htfEl.innerText = r.htfAlignment || (t.htf_trend ? t.htf_trend.label : "🔴 Bearish Confluence (Macro Downtrend)");
+      if (htfEl) htfEl.innerText = r.htfAlignment || (t.htf_trend ? t.htf_trend.label : (isCall ? "🟢 Bullish Confluence" : "🔴 Bearish Confluence"));
 
       const absEl = document.getElementById('atmModalAbsorption');
       if (absEl) absEl.innerText = r.absorption || "Institutional Volume Absorption";
@@ -2343,10 +2380,10 @@ window.DeltaLiveChart = (function() {
         const currentLiveVal = (activeLiveMark && activeLiveMark > 0) ? activeLiveMark : ((opt.markPrice && opt.markPrice > 0) ? opt.markPrice : entryOpt);
         const livePnlDiff = Math.round((currentLiveVal - entryOpt) * 10) / 10;
         const livePnlPctStr = entryOpt > 0 ? ((livePnlDiff / entryOpt) * 100).toFixed(1) : '0.0';
-        const tp1PriceVal = opt.tp1Price || Math.round(entryOpt * 1.50 * 10) / 10;
-        const tp2PriceVal = opt.targetPrice || Math.round(entryOpt * 1.72 * 10) / 10;
-        const tp1PctStr = opt.tp1Pct || '+137.2%';
-        const tp2GainPct = opt.targetGainPct || t.optionPnlPct || '+249.4%';
+        const tp1PriceVal = opt.tp1Price || Math.round(entryOpt * 1.35 * 10) / 10;
+        const tp2PriceVal = opt.targetPrice || Math.round(entryOpt * 1.70 * 10) / 10;
+        const tp1PctStr = opt.tp1Pct || (entryOpt > 0 ? `+${Math.round(((tp1PriceVal - entryOpt) / entryOpt) * 1000) / 10}%` : '+35.0%');
+        const tp2GainPct = opt.targetGainPct || t.optionPnlPct || (entryOpt > 0 ? `+${Math.round(((tp2PriceVal - entryOpt) / entryOpt) * 1000) / 10}%` : '+70.0%');
         const isTp1Reached = !!(t.reachedTp1 || t.reached_tp1);
         const isTier2Locked = !!(t.lockedTier2 || t.locked_tier2);
 
@@ -2401,24 +2438,26 @@ window.DeltaLiveChart = (function() {
               </div>
             `;
           } else if (t.outcome === "BE_WIN") {
+            const beBlendedPct = entryOpt > 0 ? Math.round(((exitOpt - entryOpt) / entryOpt) * 100) : 25;
             actionBanner.className = "p-3 sm:p-3.5 rounded-xl border border-teal-500/40 bg-teal-950/20 text-xs font-mono space-y-1";
             actionBanner.innerHTML = `
               <div class="flex items-center justify-between">
                 <span class="text-teal-300 font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-shield-halved"></i> TP1 HIT & STOP TRAILED TO BREAKEVEN (+25% NET PROFIT)
+                  <i class="fa-solid fa-shield-halved"></i> TP1 HIT & STOP TRAILED (${beBlendedPct >= 0 ? '+' : ''}${beBlendedPct}% NET PROFIT)
                 </span>
                 <span class="text-[10px] text-slate-400 font-sans">${exitTimeStr} IST</span>
               </div>
               <div class="text-slate-300 text-[11px]">
-                Option triggered TP1, securing 50% position, and automatically trailed stop loss to Breakeven. Reversal closed at entry, securing guaranteed profit.
+                Option triggered TP1 ($${tp1PriceVal.toFixed(1)} / ${tp1PctStr}), locking 50% position, and trailed stop to ${isTier2Locked ? 'Tier-2 Profit Ratchet' : 'Breakeven'}. Closed at $${exitOpt.toFixed(1)}.
               </div>
             `;
           } else if (t.outcome === "LOSS") {
+            const lossPct = entryOpt > 0 ? Math.round(((exitOpt - entryOpt) / entryOpt) * 100) : -30;
             actionBanner.className = "p-3 sm:p-3.5 rounded-xl border border-rose-500/30 bg-rose-950/20 text-xs font-mono space-y-1";
             actionBanner.innerHTML = `
               <div class="flex items-center justify-between">
                 <span class="text-lossRed font-bold flex items-center gap-1.5">
-                  <i class="fa-solid fa-circle-xmark"></i> STOP LOSS HIT (-30% PRESERVATION EXIT)
+                  <i class="fa-solid fa-circle-xmark"></i> STOP LOSS HIT (${lossPct}% PRESERVATION EXIT)
                 </span>
                 <span class="text-[10px] text-slate-400 font-sans">${exitTimeStr} IST</span>
               </div>
@@ -3557,7 +3596,15 @@ Expected Profit: +50% Option Gross / +40% Net`;
     if (colHeader) {
       colHeader.innerHTML = `${assetKey} Trigger &rarr; Close`;
     }
-    // Reset legend values immediately so old asset's prices don't linger
+    // Reset candle cache & legend values immediately so old asset's prices don't linger
+    candleData = [];
+    candleVolumeMap.clear();
+    const legTitle = document.querySelector('#tvChartLegend span.text-white');
+    if (legTitle) legTitle.innerText = cfg.binanceSymbol || activeSymbol;
+    ['legendO', 'legendH', 'legendL', 'legendC', 'legendChange', 'legendVol'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = '--';
+    });
     updateChartLegend(null);
 
     // 4. Update Price Scale Precision for Candlesticks

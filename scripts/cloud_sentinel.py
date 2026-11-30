@@ -96,6 +96,10 @@ def sync_delta_account_trades_if_new(state):
 
         # Sync trades to Firestore GP_DTJ_trades collection
         try:
+            import sys
+            _scripts_dir = os.path.dirname(os.path.abspath(__file__))
+            if _scripts_dir not in sys.path:
+                sys.path.insert(0, _scripts_dir)
             from fetch_delta import sync_trades_to_firestore
             sync_trades_to_firestore(all_orders, force_full=False, window_days=4)
         except Exception as se:
@@ -236,7 +240,14 @@ def sync_trade_to_firestore(trade_data):
             "optionStopPct": {"stringValue": "-30.0%"},
             "strikeTier": {"stringValue": str(opt.get("strike_tier", "Exact ATM (Delta ~0.50)"))},
             "reachedTp1": {"booleanValue": bool(trade_data.get("reached_tp1", False))},
+            "lockedTier2": {"booleanValue": bool(trade_data.get("locked_tier2", False))},
             "barsHeld": {"integerValue": str(trade_data.get("barsHeld", 1))},
+            "quantScore": {"integerValue": str(int(trade_data.get("quantScore", 0)))},
+            "adx": {"doubleValue": float(trade_data.get("adx", 0.0))},
+            "vwapZ": {"doubleValue": float(trade_data.get("vwapZ", 0.0))},
+            "squeezeFired": {"booleanValue": bool(trade_data.get("squeezeFired", False))},
+            "fundingRate": {"doubleValue": float(trade_data.get("fundingRate", 0.0))},
+            "markIv": {"doubleValue": float(opt.get("mark_iv", 0.0))},
             "updatedAt": {"stringValue": datetime.now(timezone.utc).isoformat()}
         }
 
@@ -527,6 +538,153 @@ def calculate_ema(values, period):
     return ema
 
 
+_DELTA_TICKERS_CACHE = {"ts": 0, "data": []}
+
+
+def get_cached_delta_tickers():
+    """Fetches and caches Delta Exchange India /v2/tickers for 60s to minimize API load."""
+    now = time.time()
+    if _DELTA_TICKERS_CACHE["data"] and (now - _DELTA_TICKERS_CACHE["ts"]) < 60:
+        return _DELTA_TICKERS_CACHE["data"]
+    try:
+        res = requests.get(f"{DELTA_BASE}/v2/tickers", timeout=12)
+        if res.status_code == 200:
+            rows = res.json().get("result", [])
+            if rows:
+                _DELTA_TICKERS_CACHE["data"] = rows
+                _DELTA_TICKERS_CACHE["ts"] = now
+                return rows
+    except Exception as e:
+        print(f"[Sentinel] Tickers cache notice: {e}")
+    return _DELTA_TICKERS_CACHE["data"]
+
+
+def fetch_delta_market_telemetry(asset="BTC"):
+    """Reads live perpetual funding_rate, open interest USD, and 6h OI delta from Delta India."""
+    cfg = ASSET_REGIME_CONFIGS.get(asset, ASSET_REGIME_CONFIGS["BTC"])
+    sym = cfg["delta_symbol"]
+    tickers = get_cached_delta_tickers()
+    for t in tickers:
+        if t.get("symbol") == sym:
+            return {
+                "funding_rate": float(t.get("funding_rate") or 0.0),
+                "oi_value_usd": float(t.get("oi_value_usd") or 0.0),
+                "oi_change_usd_6h": float(t.get("oi_change_usd_6h") or 0.0),
+                "spot_price": float(t.get("spot_price") or t.get("mark_price") or 0.0)
+            }
+    return {"funding_rate": 0.0, "oi_value_usd": 0.0, "oi_change_usd_6h": 0.0, "spot_price": 0.0}
+
+
+def calculate_atr_series(candles, period=14):
+    """Calculates Wilder-smoothed ATR series for all bars (zero lookback misalignment)."""
+    n = len(candles)
+    if n < 2:
+        return [0.0] * n
+    tr = [candles[0]["high"] - candles[0]["low"]]
+    for i in range(1, n):
+        prev_c = candles[i - 1]["close"]
+        tr.append(max(
+            candles[i]["high"] - candles[i]["low"],
+            abs(candles[i]["high"] - prev_c),
+            abs(candles[i]["low"] - prev_c)
+        ))
+    atr = [0.0] * n
+    seed = min(period, n)
+    atr_val = sum(tr[:seed]) / seed
+    for i in range(seed):
+        atr[i] = atr_val
+    for i in range(seed, n):
+        atr_val = ((atr_val * (period - 1)) + tr[i]) / period
+        atr[i] = atr_val
+    return atr
+
+
+def calculate_adx(candles, period=14):
+    """Calculates Wilder ADX(14) trend strength (returns latest closed-bar ADX)."""
+    n = len(candles)
+    if n < (period * 2 + 2):
+        return 20.0
+    tr = [0.0] * n
+    dm_plus = [0.0] * n
+    dm_minus = [0.0] * n
+    for i in range(1, n):
+        prev_c = candles[i - 1]["close"]
+        tr[i] = max(
+            candles[i]["high"] - candles[i]["low"],
+            abs(candles[i]["high"] - prev_c),
+            abs(candles[i]["low"] - prev_c)
+        )
+        up = candles[i]["high"] - candles[i - 1]["high"]
+        down = candles[i - 1]["low"] - candles[i]["low"]
+        dm_plus[i] = up if (up > down and up > 0) else 0.0
+        dm_minus[i] = down if (down > up and down > 0) else 0.0
+
+    sm_tr = sum(tr[1:period + 1])
+    sm_p = sum(dm_plus[1:period + 1])
+    sm_m = sum(dm_minus[1:period + 1])
+    dx = [0.0] * n
+    for i in range(period, n):
+        if i > period:
+            sm_tr = sm_tr - (sm_tr / period) + tr[i]
+            sm_p = sm_p - (sm_p / period) + dm_plus[i]
+            sm_m = sm_m - (sm_m / period) + dm_minus[i]
+        di_p = (100.0 * sm_p / sm_tr) if sm_tr > 0 else 0.0
+        di_m = (100.0 * sm_m / sm_tr) if sm_tr > 0 else 0.0
+        dx[i] = (100.0 * abs(di_p - di_m) / (di_p + di_m)) if (di_p + di_m) > 0 else 0.0
+
+    adx_val = sum(dx[period:period * 2]) / period
+    for i in range(period * 2, n):
+        adx_val = ((adx_val * (period - 1)) + dx[i]) / period
+    return round(adx_val, 1)
+
+
+def calculate_session_vwap_z(candles):
+    """Computes UTC 00:00-reset Session VWAP and rolling 32-bar StdDev Z-score."""
+    if not candles:
+        return 0.0, 0.0
+    cum_pv = 0.0
+    cum_v = 0.0
+    cur_day = -1
+    devs = []
+    vwap = candles[-1]["close"]
+    for c in candles:
+        day = int(c["time"]) // 86400
+        if day != cur_day:
+            cur_day = day
+            cum_pv = 0.0
+            cum_v = 0.0
+            devs = []
+        typ = (c["high"] + c["low"] + c["close"]) / 3.0
+        v = max(float(c.get("volume", 0.0)), 1e-6)
+        cum_pv += typ * v
+        cum_v += v
+        vwap = cum_pv / cum_v
+        devs.append(c["close"] - vwap)
+        if len(devs) > 32:
+            devs.pop(0)
+    mean_d = sum(devs) / max(1, len(devs))
+    var_d = sum((d - mean_d) ** 2 for d in devs) / max(1, len(devs))
+    std_d = var_d ** 0.5
+    z_score = ((candles[-1]["close"] - vwap) / std_d) if std_d > 1e-6 else 0.0
+    return vwap, round(z_score, 2)
+
+
+def calculate_ttm_squeeze(candles, atr_series):
+    """Detects Bollinger(20,2) inside Keltner(20,1.5 ATR) compression & release."""
+    n = len(candles)
+    if n < 24 or len(atr_series) != n:
+        return False, False
+    in_sq = []
+    for idx in range(n - 3, n):
+        closes = [c["close"] for c in candles[idx - 19:idx + 1]]
+        sma = sum(closes) / 20.0
+        sd = (sum((x - sma) ** 2 for x in closes) / 20.0) ** 0.5
+        in_sq.append((2.0 * sd) < (1.5 * atr_series[idx]))
+    currently_in_sq = in_sq[-1]
+    squeeze_fired = (not in_sq[-1]) and (in_sq[-2] or in_sq[-3])
+    return currently_in_sq, squeeze_fired
+
+
 def fetch_htf_trend_1h(asset="BTC"):
     """
     Multi-Timeframe 1H Trend Alignment for BTC, ETH, and XAUT Gold.
@@ -659,10 +817,8 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
     now_utc = datetime.now(timezone.utc)
 
     try:
-        url = f"{DELTA_BASE}/v2/tickers"
-        res = requests.get(url, timeout=12)
-        if res.status_code == 200:
-            tickers = res.json().get("result", [])
+        tickers = get_cached_delta_tickers()
+        if tickers:
             active_with_expiry = []
 
             for t in tickers:
@@ -684,17 +840,26 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                         expiry_dt = datetime(year, month, day, 12, 0, 0, tzinfo=timezone.utc)
                         if expiry_dt > now_utc:
                             time_to_expiry_sec = (expiry_dt - now_utc).total_seconds()
-                            # 210 mins (3.5 hours) theta safety buffer:
-                            # If within 3.5 hrs of 5:30 PM IST expiry, daily option suffers extreme gamma/theta burn
-                            # Flag it so Sentinel automatically routes to next-day (1-DTE) contract for safe trading!
                             is_near_expiry = time_to_expiry_sec <= (210 * 60)
+                            quotes = t.get("quotes") or {}
+                            greeks = t.get("greeks") or {}
+                            best_bid = float(quotes.get("best_bid") or t.get("best_bid") or mark)
+                            best_ask = float(quotes.get("best_ask") or t.get("best_ask") or mark)
+                            live_delta = abs(float(greeks.get("delta") or 0.50))
+                            live_theta = abs(float(greeks.get("theta") or 0.0))
+                            mark_iv = float(quotes.get("mark_iv") or t.get("mark_vol") or 0.0)
+                            spread_ratio = ((best_ask - best_bid) / max(mark, 0.01)) if (best_ask > 0 and best_bid > 0) else 0.0
                             active_with_expiry.append({
                                 "ticker": t,
                                 "symbol": sym,
                                 "strike": float(parts[2]),
                                 "mark": mark,
-                                "best_bid": float(t.get("best_bid", 0) or mark),
-                                "best_ask": float(t.get("best_ask", 0) or mark),
+                                "best_bid": best_bid,
+                                "best_ask": best_ask,
+                                "live_delta": live_delta,
+                                "live_theta": live_theta,
+                                "mark_iv": mark_iv,
+                                "spread_ratio": spread_ratio,
                                 "expiry_dt": expiry_dt,
                                 "is_near_expiry": is_near_expiry,
                                 "hours_to_expiry": max(0.5, time_to_expiry_sec / 3600.0)
@@ -703,7 +868,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                         continue
 
             if active_with_expiry:
-                # 1. Strictly prefer daily 0-DTE / 1-DTE expiries (within 48 hours) - Never monthly/far contracts
+                # 1. Strictly prefer daily 0-DTE / 1-DTE expiries (within 48 hours; weekly fallback for XAUT)
                 daily_viable = [x for x in active_with_expiry if (x["expiry_dt"] - now_utc).total_seconds() <= (48 * 3600)]
                 viable = daily_viable if daily_viable else active_with_expiry
 
@@ -715,12 +880,15 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                 nearest_expiry = viable[0]["expiry_dt"]
                 nearest_candidates = [x for x in viable if x["expiry_dt"] == nearest_expiry]
 
-                # 2. Sort by distance to spot price to find exact ATM
-                nearest_candidates.sort(key=lambda x: abs(x["strike"] - spot_price))
-                atm_candidate = nearest_candidates[0]
+                # 2. Prefer liquid near-ATM strikes (Delta ~0.40-0.60 and tight spread)
+                liquid_candidates = [x for x in nearest_candidates if x["spread_ratio"] <= max_spread]
+                pool = liquid_candidates if liquid_candidates else nearest_candidates
+                pool.sort(key=lambda x: abs(x["strike"] - spot_price))
+                atm_candidate = pool[0]
 
                 best = atm_candidate
-                strike_tier = "Exact ATM (Delta ~0.50)"
+                live_delta_val = best.get("live_delta", 0.50)
+                strike_tier = f"Exact ATM (Delta ~{live_delta_val:.2f})"
 
                 mark = round(best["mark"], 1)
                 symbol = best["symbol"]
@@ -731,17 +899,20 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                 spread_valid = (best_ask > 0 and best_bid > 0 and (best_ask - best_bid) <= (mark * max_spread))
                 buy_zone = f"${min(best_bid, mark):.1f} - ${max(best_ask, mark):.1f}" if spread_valid else f"${mark * 0.98:.1f} - ${mark * 1.02:.1f}"
 
-                # Delta sensitivity normalization per asset
+                # Delta sensitivity calibrated from real option Greek when available
                 norm_denom = 4000.0 if asset == "BTC" else (200.0 if asset == "ETH" else 80.0)
-                eff_delta = min(0.85, max(0.50, 0.50 + (spot_dist / norm_denom) * 0.35))
+                base_delta = max(0.38, min(0.75, live_delta_val if live_delta_val > 0.1 else 0.50))
+                eff_delta = min(0.85, max(base_delta, base_delta + (spot_dist / norm_denom) * 0.25))
                 proj_pts = round(spot_dist * eff_delta, 1)
 
-                # Theta Decay Calibration:
-                # Factor in expected theta decay over trade execution horizon (~45 mins)
-                hours_to_exp = best.get("hours_to_expiry", 24.0)
-                # Hourly theta decay proportion increases drastically as expiry nears
-                hourly_theta_ratio = 0.045 if hours_to_exp <= 8.0 else (0.025 if hours_to_exp <= 24.0 else 0.012)
-                expected_theta_loss = round(mark * hourly_theta_ratio * 0.75, 1) # ~45 min trade hold
+                # Real Theta Decay Calibration from Delta Exchange Greeks (45 min trade horizon)
+                live_theta = best.get("live_theta", 0.0)
+                if live_theta > 0:
+                    expected_theta_loss = round((live_theta / 24.0) * 0.75, 1)
+                else:
+                    hours_to_exp = best.get("hours_to_expiry", 24.0)
+                    hourly_theta_ratio = 0.045 if hours_to_exp <= 8.0 else (0.025 if hours_to_exp <= 24.0 else 0.012)
+                    expected_theta_loss = round(mark * hourly_theta_ratio * 0.75, 1)
                 realistic_proj_pts = max(round(mark * 0.25, 1), proj_pts - expected_theta_loss)
 
                 gain_pct_full = round((realistic_proj_pts / max(mark, 1.0)) * 100, 1)
@@ -750,8 +921,6 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     realistic_proj_pts = round(mark * 0.50, 1)
                 target_full = round(mark + realistic_proj_pts, 1)
 
-                # Dynamic TP1 Option Target: Theta-adjusted to ensure 100% realistic limit order fills
-                # Min +30% to +35% (readily achievable before theta dampening), max based on delta expansion
                 tp1_opt_pct_val = max(30.0, round(gain_pct_full * 0.50, 1))
                 target_tp1 = round(mark * (1.0 + (tp1_opt_pct_val / 100.0)), 1)
                 if target_full <= target_tp1:
@@ -759,16 +928,31 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     gain_pct_full = round(((target_full - mark) / max(mark, 1.0)) * 100, 1)
                 stop_price = round(mark * 0.7, 1)
 
-                ratio = (mark / spot_price) if spot_price > 0 else est_ratio
-                if ratio < (est_ratio * 0.85):
-                    iv_rating = "CHEAP (High Delta Leverage)"
-                    iv_badge = "🟢 CHEAP"
-                elif ratio <= (est_ratio * 1.35):
-                    iv_rating = "FAIR (Institutionally Calibrated)"
-                    iv_badge = "🟡 FAIR"
+                # Real Implied Volatility (mark_iv) calibration per asset
+                mark_iv_pct = best.get("mark_iv", 0.0) * 100.0
+                if mark_iv_pct > 1.0:
+                    cheap_cut = 42.0 if asset == "BTC" else (55.0 if asset == "ETH" else 25.0)
+                    elev_cut = 62.0 if asset == "BTC" else (75.0 if asset == "ETH" else 38.0)
+                    if mark_iv_pct < cheap_cut:
+                        iv_rating = f"CHEAP (IV {mark_iv_pct:.1f}% · High Gamma Edge)"
+                        iv_badge = "🟢 CHEAP"
+                    elif mark_iv_pct <= elev_cut:
+                        iv_rating = f"FAIR (IV {mark_iv_pct:.1f}% · Calibrated)"
+                        iv_badge = "🟡 FAIR"
+                    else:
+                        iv_rating = f"ELEVATED (IV {mark_iv_pct:.1f}% · Scalp Focus)"
+                        iv_badge = "🔴 ELEVATED"
                 else:
-                    iv_rating = "ELEVATED (High IV - Scalp Focus)"
-                    iv_badge = "🔴 ELEVATED"
+                    ratio = (mark / spot_price) if spot_price > 0 else est_ratio
+                    if ratio < (est_ratio * 0.85):
+                        iv_rating = "CHEAP (High Delta Leverage)"
+                        iv_badge = "🟢 CHEAP"
+                    elif ratio <= (est_ratio * 1.35):
+                        iv_rating = "FAIR (Institutionally Calibrated)"
+                        iv_badge = "🟡 FAIR"
+                    else:
+                        iv_rating = "ELEVATED (High IV - Scalp Focus)"
+                        iv_badge = "🔴 ELEVATED"
 
                 return {
                     "symbol": symbol,
@@ -782,6 +966,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     "target_pct": f"+{gain_pct_full}%",
                     "stop_price": stop_price,
                     "eff_delta": round(eff_delta, 2),
+                    "mark_iv": round(mark_iv_pct, 1),
                     "iv_rating": iv_rating,
                     "iv_badge": iv_badge
                 }
@@ -846,32 +1031,37 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC"):
     atr_buffer_mult = cfg.get("atr_buffer_mult", 0.10)
     min_risk_pts = cfg.get("min_risk_pts", 180.0)
 
-    # Calculate 20-period Volume SMA for RVOL
-    volumes = [c["volume"] for c in candles[-21:-1]]
+    # Calculate strictly preceding 20-period closed-bar Volume SMA for accurate RVOL
+    closed_candles = candles[:-1]
+    volumes = [c["volume"] for c in closed_candles[-21:-1]]
     vol_sma = sum(volumes) / max(len(volumes), 1)
 
-    # 14-period ATR for dynamic structural buffers and candle size filters
+    # Exact Wilder 14-period ATR (fixes historical slice misalignment)
     default_atr = 200.0 if asset == "BTC" else (15.0 if asset == "ETH" else 8.0)
-    ranges = [max(c["high"] - c["low"], abs(c["high"] - candles[i-1]["close"]), abs(c["low"] - candles[i-1]["close"])) for i, c in enumerate(candles[-15:], start=1) if i < len(candles)]
-    atr14 = sum(ranges) / max(len(ranges), 1) if ranges else default_atr
+    atr_series = calculate_atr_series(closed_candles, 14)
+    atr14 = atr_series[-1] if atr_series and atr_series[-1] > 0 else default_atr
 
-    # 1. Confluence Fractals (Detect robust 5-bar swing pivots with 3-bar fallback)
+    # Quant Regime Indicators: ADX(14), Session VWAP Z-Score, TTM Squeeze, Delta Perp Telemetry
+    adx14 = calculate_adx(closed_candles, 14)
+    vwap_val, vwap_z = calculate_session_vwap_z(closed_candles)
+    in_squeeze, squeeze_fired = calculate_ttm_squeeze(closed_candles, atr_series)
+    telemetry = fetch_delta_market_telemetry(asset)
+
+    # 1. Confluence Fractals (Non-repainting 5-bar & 3-bar swing pivots on closed candles only)
     swing_highs = []
     swing_lows = []
-    for i in range(4, len(candles) - 2):
-        h = candles[i]["high"]
-        l = candles[i]["low"]
-        # Robust 5-bar fractal pivot (2 candles left, 2 right)
-        is_sh_5 = (candles[i-2]["high"] <= h) and (candles[i-1]["high"] <= h) and (candles[i+1]["high"] <= h) and (candles[i+2]["high"] <= h)
-        is_sl_5 = (candles[i-2]["low"] >= l) and (candles[i-1]["low"] >= l) and (candles[i+1]["low"] >= l) and (candles[i+2]["low"] >= l)
-        # Fast 3-bar fractal pivot
-        is_sh_3 = (candles[i-1]["high"] <= h) and (candles[i+1]["high"] <= h)
-        is_sl_3 = (candles[i-1]["low"] >= l) and (candles[i+1]["low"] >= l)
+    for i in range(4, len(closed_candles) - 2):
+        h = closed_candles[i]["high"]
+        l = closed_candles[i]["low"]
+        is_sh_5 = (closed_candles[i-2]["high"] <= h) and (closed_candles[i-1]["high"] <= h) and (closed_candles[i+1]["high"] <= h) and (closed_candles[i+2]["high"] <= h)
+        is_sl_5 = (closed_candles[i-2]["low"] >= l) and (closed_candles[i-1]["low"] >= l) and (closed_candles[i+1]["low"] >= l) and (closed_candles[i+2]["low"] >= l)
+        is_sh_3 = (closed_candles[i-1]["high"] <= h) and (closed_candles[i+1]["high"] <= h)
+        is_sl_3 = (closed_candles[i-1]["low"] >= l) and (closed_candles[i+1]["low"] >= l)
 
         if is_sh_5 or is_sh_3:
-            swing_highs.append({"index": i, "price": h, "time": candles[i]["time"], "is_major": is_sh_5})
+            swing_highs.append({"index": i, "price": h, "time": closed_candles[i]["time"], "is_major": is_sh_5})
         if is_sl_5 or is_sl_3:
-            swing_lows.append({"index": i, "price": l, "time": candles[i]["time"], "is_major": is_sl_5})
+            swing_lows.append({"index": i, "price": l, "time": closed_candles[i]["time"], "is_major": is_sl_5})
 
     # Compute Prior Day High (PDH) and Prior Day Low (PDL) aligned with Delta India's 05:30 IST session (00:00 UTC)
     daily_sessions = {}
@@ -1096,7 +1286,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC"):
                     }
                     break
 
-    # Setup 4: Break of Structure (BOS) Breakdown / Breakout
+    # Setup 4A: Bearish Break of Structure (BOS) Breakdown
     if not trade and swing_lows:
         key_low = swing_lows[-1]["price"]
         if close_p < key_low and open_p >= key_low and (close_p - low) < (rng * 0.4) and rvol >= (rvol_gate * 1.05):
@@ -1121,6 +1311,34 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC"):
                     "pattern": "Trend Continuation Breakdown",
                     "levelTested": f"Key Structure Floor ({format_asset_price(key_low, asset)})",
                     "confirmation": f"Aggressive institutional selling breaking prior structure with {rvol}x RVOL"
+                }
+            }
+
+    # Setup 4B: Bullish Break of Structure (BOS) Breakout
+    if not trade and swing_highs:
+        key_high = swing_highs[-1]["price"]
+        if close_p > key_high and open_p <= key_high and (high - close_p) < (rng * 0.4) and rvol >= (rvol_gate * 1.05):
+            risk = max(min_risk_pts * 1.2, close_p - low)
+            tp = round(close_p + (risk * 2.2), 2 if asset in ["ETH", "XAUT"] else 0)
+            sl = round(low - (atr14 * atr_buffer_mult), 2 if asset in ["ETH", "XAUT"] else 0)
+            rr = round((tp - close_p) / max(0.01, close_p - sl), 1)
+
+            trade = {
+                "id": f"cloud_{asset.lower()}_bos_up_{last_closed['time']}",
+                "name": f"{asset} Bullish Break of Structure (BOS)",
+                "asset": asset,
+                "direction": "LONG",
+                "time": last_closed["time"],
+                "entry": round(close_p, 2 if asset in ["ETH", "XAUT"] else 0),
+                "tp": tp,
+                "sl": sl,
+                "rr": f"1:{rr}",
+                "rsi": rsi,
+                "rvol": rvol,
+                "rationale": {
+                    "pattern": "Trend Continuation Breakout",
+                    "levelTested": f"Key Structure Ceiling ({format_asset_price(key_high, asset)})",
+                    "confirmation": f"Aggressive institutional buying clearing prior structure with {rvol}x RVOL"
                 }
             }
 
@@ -1216,8 +1434,64 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC"):
     elif trade:
         trade["rationale"]["htfAlignment"] = "Neutral (Rangebound)"
 
+    # Quant V3 Institutional Regime, VWAP Z-Score, ADX, and Funding Gates
+    if trade:
+        t_dir = trade["direction"]
+        htf_dir = htf_trend.get("dir", "NEUTRAL") if htf_trend else "NEUTRAL"
+        sess_code = get_trading_session().get("code", "ASIA")
+        adx_floor = 18.0 if asset == "ETH" else 16.0
+        funding_rate = telemetry.get("funding_rate", 0.0)
+        oi_6h = telemetry.get("oi_change_usd_6h", 0.0)
+
+        # 1. Dead-hours & Regime Filters
+        if sess_code == "DRIFT":
+            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Off-Hours Drift (02:30-05:30 IST).")
+            return None
+        if adx14 < adx_floor and not squeeze_fired:
+            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Choppy low-ADX regime (ADX={adx14} < {adx_floor}, Squeeze={squeeze_fired}).")
+            return None
+        if (t_dir == "LONG" and vwap_z > 2.2 and not squeeze_fired) or (t_dir == "SHORT" and vwap_z < -2.2 and not squeeze_fired):
+            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Overextended VWAP Z-Score ({vwap_z:+.2f}).")
+            return None
+        if ((t_dir == "LONG" and htf_dir == "BEARISH") or (t_dir == "SHORT" and htf_dir == "BULLISH")) and adx14 >= 24.0:
+            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Counter-trend against strong 1H HTF ({htf_dir}, ADX={adx14}).")
+            return None
+        if "V-Bottom" in trade.get("name", "") and (adx14 > 30.0 or vwap_z > -1.5):
+            print(f"[Quant V3] ⏸️ Skipping {asset} V-Bottom Sweep: Falling-knife risk (ADX={adx14}, VWAP_Z={vwap_z}).")
+            return None
+        if (t_dir == "LONG" and funding_rate > 0.018 and not squeeze_fired) or (t_dir == "SHORT" and funding_rate < -0.018 and not squeeze_fired):
+            print(f"[Quant V3] ⏸️ Skipping {asset} {t_dir}: Crowded perp funding extreme ({funding_rate:.4f}).")
+            return None
+
+        # 2. Composite Quant Conviction Score (0 - 100)
+        q_score = 35
+        if (t_dir == "LONG" and htf_dir == "BULLISH") or (t_dir == "SHORT" and htf_dir == "BEARISH"):
+            q_score += 25
+        elif htf_dir == "NEUTRAL":
+            q_score += 10
+        if adx14 >= 25.0:
+            q_score += 15
+        elif adx14 >= 18.0:
+            q_score += 8
+        if rvol >= 1.8:
+            q_score += 12
+        elif rvol >= 1.35:
+            q_score += 6
+        if squeeze_fired:
+            q_score += 8
+        if (t_dir == "LONG" and oi_6h > 0) or (t_dir == "SHORT" and oi_6h < 0):
+            q_score += 5
+        q_score = min(100, q_score)
+
+        trade["quantScore"] = q_score
+        trade["adx"] = adx14
+        trade["vwapZ"] = vwap_z
+        trade["squeezeFired"] = squeeze_fired
+        trade["fundingRate"] = round(funding_rate, 6)
+        trade["oiChange6h"] = round(oi_6h, 2)
+
     if trade and "absorption" not in trade["rationale"]:
-        trade["rationale"]["absorption"] = f"Institutional Flow ({trade['rvol']}x RVOL)"
+        trade["rationale"]["absorption"] = f"Quant {trade.get('quantScore', 70)}/100 · ADX {adx14} · VWAP Z {vwap_z:+.2f} · {trade['rvol']}x RVOL"
 
     if trade:
         if not trade.get("slDist"):
@@ -1392,11 +1666,18 @@ def run_sentinel():
                 t_res = requests.get(t_url, timeout=3)
                 if t_res.status_code == 200:
                     t_data = t_res.json().get("result", {})
+                    t_quotes = t_data.get("quotes") or {}
                     live_opt_mark = float(t_data.get("mark_price") or 0)
-                    live_opt_ask = float(t_data.get("best_ask") or live_opt_mark)
-                    live_opt_bid = float(t_data.get("best_bid") or live_opt_mark)
+                    live_opt_ask = float(t_quotes.get("best_ask") or t_data.get("best_ask") or live_opt_mark)
+                    live_opt_bid = float(t_quotes.get("best_bid") or t_data.get("best_bid") or live_opt_mark)
             except Exception:
                 pass
+
+            # Update real elapsed 15m barsHeld for Theta Timeout Defense
+            entry_ts = int(active_trade.get("time") or candles[-1]["time"])
+            bars_held = max(1, int((candles[-1]["time"] - entry_ts) // 900) + 1)
+            active_trade["barsHeld"] = bars_held
+            is_timeout = False
 
             # 1. Full TP2 Win Evaluation (Spot target cleared OR option reached full target)
             if favorable >= spot_dist or (cur_high >= tp if direction == "LONG" else cur_low <= tp) or (live_opt_mark >= target_p and target_p > 0):
@@ -1443,6 +1724,10 @@ def run_sentinel():
                         retest_tolerance = trailed_stop + (sl_dist * 0.10)
                         if current_price >= retest_tolerance or cur_high >= initial_sl:
                             is_be_win = True
+
+            # 5. 22-Bar (5.5h) Theta Timeout Exit if neither TP1 nor SL has triggered
+            if not is_win and not is_tp1_derisk and not is_be_win and not is_loss and not reached_tp1 and bars_held >= 22:
+                is_timeout = True
 
             entry_str = f"${entry:,.2f}" if asset in ["ETH", "XAUT"] else f"${entry:,.0f}"
             cur_str = f"${current_price:,.2f}" if asset in ["ETH", "XAUT"] else f"${current_price:,.0f}"
@@ -1632,15 +1917,18 @@ TODAY'S SCORECARD:
                 if not is_est:
                     daily_counts["wins"] += 1
                 
-                # If Tier 2 profit lock was engaged, realized return is at least +75% blended (+50% TP1 + +100% runner)
+                # Blend 50% realized at actual TP1 price + 50% runner exit (Breakeven or Tier-2 live mark)
                 if locked_tier2:
-                    sell_p = round(buy_p * 1.75, 1) # 50% at 1.5x + 50% at 2.0x = 1.75x (+75% Net)
-                    pnl_label = "+75.0% NET PROFIT"
-                    exit_reason_text = "50% booked at TP1 (+50%); remaining 50% exited at Tier-2 Ratchet Stop (+100%)"
+                    runner_exit = max(tp1_p, live_opt_mark) if live_opt_mark > 0 else round(tp1_p * 1.15, 1)
+                    sell_p = round((0.5 * tp1_p) + (0.5 * runner_exit), 1)
+                    blended_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                    pnl_label = f"+{blended_pct}% NET PROFIT"
+                    exit_reason_text = f"50% booked at TP1 (${tp1_p:.1f}); 50% runner exited at Tier-2 Ratchet Stop"
                 else:
-                    sell_p = round(buy_p * 1.25, 1) # 50% at 1.5x + 50% at BE = 1.25x (+25% Net)
-                    pnl_label = "+25.0% NET PROFIT"
-                    exit_reason_text = "Scalp booked at TP1; remaining position exited at Breakeven"
+                    sell_p = round((0.5 * tp1_p) + (0.5 * buy_p), 1)
+                    blended_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                    pnl_label = f"+{blended_pct}% NET PROFIT"
+                    exit_reason_text = f"Scalp booked at TP1 (${tp1_p:.1f}); remaining 50% exited at Breakeven"
 
                 if is_est:
                     msg = f"""🛡️ <b>TRAILED STOP EXIT ({pnl_label}) · {asset} (ESTIMATION)</b>
@@ -1774,6 +2062,35 @@ TODAY'S SCORECARD:
 🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">View Risk Dashboard</a>"""
                     send_telegram_message(bot_token, chat_id, cb_msg)
 
+            elif is_timeout:
+                sell_p = round(live_opt_mark, 1) if live_opt_mark > 0 else round(buy_p * 0.90, 1)
+                to_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                msg = f"""⏳ <b>THETA TIMEOUT SCRATCH ({to_pct:+.1f}%) · {asset}</b>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<pre>
+CONTRACT   : {contract}
+BARS HELD  : {bars_held} bars (~{round(bars_held * 0.25, 1)}h consolidation)
+EXIT MARK  : ${sell_p:.1f} ({to_pct:+.1f}%)
+ACTION     : Closed cleanly to protect capital from Theta decay
+</pre>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⏰ <b>{get_now_ist_str()}</b>"""
+                send_telegram_message(bot_token, chat_id, msg)
+                active_trade["outcome"] = "TIMEOUT"
+                active_trade["exitPrice"] = current_price
+                active_trade["optionSellPrice"] = sell_p
+                active_trade["optionExitLockedMark"] = sell_p
+                sync_trade_to_firestore(active_trade)
+
+                active_trades[asset] = None
+                state["active_trades"] = active_trades
+                if asset == "BTC":
+                    state["active_trade"] = None
+                state[f"last_trade_time_{asset}"] = int(time.time())
+                state[f"last_trade_direction_{asset}"] = direction
+                save_sentinel_state(state)
+                just_exited = True
+
         # 5. Evaluate New SMC Setups for this Asset
         if active_trades.get(asset):
             active_name = active_trades[asset].get("name", f"Active {asset} Trade")
@@ -1799,6 +2116,14 @@ TODAY'S SCORECARD:
 
         # Evaluate SMC Setup
         setup = evaluate_smc_setup(candles, htf_trend, asset=asset)
+
+        # Correlated Crypto Asset Guard: Prevent simultaneous BTC + ETH same-direction double losses
+        if setup and asset in ["BTC", "ETH"]:
+            sibling = "ETH" if asset == "BTC" else "BTC"
+            sib_active = active_trades.get(sibling)
+            if sib_active and sib_active.get("direction") == setup["direction"] and setup.get("quantScore", 0) < 75:
+                print(f"[Quant V3] 🛡️ Correlated Guard: Skipping {asset} {setup['direction']} (active {sibling} {setup['direction']} in flight, QuantScore={setup.get('quantScore')} < 75).")
+                setup = None
 
         if setup:
             # Check cooldown against repeated setups in same direction

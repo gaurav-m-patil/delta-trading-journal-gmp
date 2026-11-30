@@ -225,6 +225,7 @@ window.DeltaPaperFund = (function() {
       losses,
       winRate,
       riskModel,
+      asset: targetAsset,
       trades: processedTrades
     };
   }
@@ -499,7 +500,7 @@ window.DeltaPaperFund = (function() {
               } else if (isWin) {
                 outcomeBadge = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">WIN (${t.pnlPctStr})</span>`;
               } else if (t.outcome === "BE_WIN") {
-                outcomeBadge = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30 whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1"></i>BE WIN (+25% Trailed)</span>`;
+                outcomeBadge = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-500/15 text-teal-300 border border-teal-500/30 whitespace-nowrap"><i class="fa-solid fa-shield-halved mr-1"></i>BE WIN (${t.pnlPctStr})</span>`;
               } else if (isLoss) {
                 outcomeBadge = `<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 whitespace-nowrap">LOSS (${t.pnlPctStr})</span>`;
               } else if (t.outcome === "SKIPPED_CIRCUIT_BREAKER" || t.skipped || t.isEstimation) {
@@ -727,9 +728,14 @@ window.DeltaPaperFund = (function() {
     setRiskModel(next, targetAsset);
   }
 
-  function resetPortfolioPrompt() {
-    if (confirm("Reset Institutional Paper Fund back to ₹100,000 INR starting capital?")) {
-      resetPortfolio();
+  function resetPortfolioPrompt(asset = null) {
+    const targetAsset = asset || (window.DeltaLiveChart && typeof DeltaLiveChart.getActiveAsset === 'function' ? DeltaLiveChart.getActiveAsset() : null);
+    const label = targetAsset ? `${targetAsset} ` : '';
+    if (confirm(`Reset ${label}Institutional Paper Fund back to ₹100,000 INR starting capital?`)) {
+      resetPortfolio(targetAsset);
+      if (window.DeltaLiveChart && typeof DeltaLiveChart.refreshPaperUI === 'function') {
+        DeltaLiveChart.refreshPaperUI();
+      }
     }
   }
 

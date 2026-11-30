@@ -605,8 +605,13 @@ window.DeltaApp = (function() {
       sInput.value = dayKey;
       eInput.value = dayKey;
       setPreset('CUSTOM');
-      const table = document.getElementById('tradeTableContainer');
-      if (table) table.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      switchMainTab('INSIGHTS');
+      switchInsightsSubTab('LOG');
+      if (isTradeLogCollapsed) toggleTradeLogCollapse();
+      setTimeout(() => {
+        const table = document.getElementById('tradeTableSection') || document.getElementById('tradeLogCollapseContent');
+        if (table) table.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     }
   }
 
@@ -625,8 +630,13 @@ window.DeltaApp = (function() {
       eInput.value = endDate;
       setPreset('CUSTOM');
       hidePeek();
-      const table = document.getElementById('tradeTableContainer');
-      if (table) table.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      switchMainTab('INSIGHTS');
+      switchInsightsSubTab('LOG');
+      if (isTradeLogCollapsed) toggleTradeLogCollapse();
+      setTimeout(() => {
+        const table = document.getElementById('tradeTableSection') || document.getElementById('tradeLogCollapseContent');
+        if (table) table.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     }
   }
 
@@ -998,10 +1008,25 @@ window.DeltaApp = (function() {
 
     const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-    trades.forEach(t => {
-      const d = new Date(t.sortTime || t.closed_at || t.rawDate);
-      const dayKey = DAY_KEYS[d.getDay()] || 'Mon';
-      const hour = d.getHours();
+      const tzFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kolkata',
+        weekday: 'short',
+        hour: '2-digit',
+        hour12: false
+      });
+
+      trades.forEach(t => {
+        const d = new Date(t.sortTime || t.closed_at || t.rawDate);
+        let dayKey = 'Mon';
+        let hour = 0;
+        if (!isNaN(d.getTime())) {
+          const parts = tzFormatter.formatToParts(d);
+          const wk = parts.find(p => p.type === 'weekday')?.value;
+          const hrStr = parts.find(p => p.type === 'hour')?.value;
+          if (wk && DAY_KEYS.includes(wk)) dayKey = wk;
+          const parsedHr = parseInt(hrStr, 10);
+          hour = Number.isNaN(parsedHr) ? 0 : (parsedHr === 24 ? 0 : parsedHr);
+        }
 
       const net = t.net_pnl || 0;
       const isWin = net > 0.0001;
@@ -1176,9 +1201,9 @@ window.DeltaApp = (function() {
     if (isBreakerHit && !isAcknowledged) {
       // DANGER ALERT STATE
       const triggerReason = (netPnl <= -savedMaxLoss && consecutiveLosses >= savedMaxConsec)
-        ? `Daily Loss Ceiling (-$${formatUSD(Math.abs(netPnl))}) & ${consecutiveLosses} Consecutive Losses`
+        ? `Daily Loss Ceiling (-${formatUSD(Math.abs(netPnl))}) & ${consecutiveLosses} Consecutive Losses`
         : (netPnl <= -savedMaxLoss
-            ? `Daily Loss Ceiling (-$${formatUSD(Math.abs(netPnl))} vs max -$${savedMaxLoss})`
+            ? `Daily Loss Ceiling (-${formatUSD(Math.abs(netPnl))} vs max -$${savedMaxLoss})`
             : `${consecutiveLosses} Consecutive Stop-Outs (Max allowed: ${savedMaxConsec})`);
 
       container.innerHTML = `
@@ -1458,16 +1483,15 @@ window.DeltaApp = (function() {
       content.classList.remove('hidden');
       if (chevron) chevron.className = "fa-solid fa-chevron-up text-[9px]";
       if (text) text.innerText = "Collapse";
-      // Force echarts resize on container expand
+      // Force ApexCharts reflow & redraw when hidden container expands
       setTimeout(() => {
-        if (window.echarts) {
-          const chartDom = document.getElementById('equityChart');
-          if (chartDom) {
-            const instance = echarts.getInstanceByDom(chartDom);
-            if (instance) instance.resize();
+        try {
+          if (apexChartInstance && typeof apexChartInstance.updateOptions === 'function') {
+            apexChartInstance.updateOptions({}, false, false);
           }
-        }
-      }, 50);
+          window.dispatchEvent(new Event('resize'));
+        } catch (e) {}
+      }, 60);
     } else {
       content.classList.add('hidden');
       if (chevron) chevron.className = "fa-solid fa-chevron-down text-[9px]";

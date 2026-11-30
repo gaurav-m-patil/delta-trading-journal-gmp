@@ -937,15 +937,24 @@ window.DeltaDB = (function() {
 
     let fetchedList = [];
 
-    // STRATEGY 1: Ultra-fast Direct HTTPS REST API (Zero WebSocket block, zero multi-tab lock, 100% resilient across all browsers)
+    // STRATEGY 1: Ultra-fast Direct HTTPS REST API with full pagination (Zero 20-doc truncation)
     if (apiKey && projectId) {
       try {
-        const restUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${col}?key=${apiKey}`;
-        const resp = await fetch(restUrl, { cache: "no-store" });
-        if (resp.ok) {
+        let registry = {};
+        let pageToken = "";
+        let pageCount = 0;
+        let fetchedAny = false;
+        do {
+          const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : "";
+          const restUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${col}?pageSize=300${tokenParam}&key=${apiKey}`;
+          const resp = await fetch(restUrl, { cache: "no-store" });
+          if (!resp.ok) {
+            fetchedAny = false;
+            break;
+          }
           const json = await resp.json();
+          fetchedAny = true;
           if (json.documents && Array.isArray(json.documents)) {
-            let registry = {};
             json.documents.forEach(doc => {
               const docId = (doc.name || "").split('/').pop();
               const parsedFields = parseFirestoreRestFields(doc.fields);
@@ -954,12 +963,16 @@ window.DeltaDB = (function() {
                 registry[normalized.id] = normalized;
               }
             });
-
-            localStorage.setItem(SIGNAL_STORAGE_KEY, JSON.stringify(registry));
-            fetchedList = Object.values(registry).sort((a, b) => b.time - a.time);
-            console.log(`[DeltaDB] Direct REST Sync Success: ${fetchedList.length} verified trades loaded from Firestore.`);
-            return fetchedList;
           }
+          pageToken = json.nextPageToken || "";
+          pageCount++;
+        } while (pageToken && pageCount < 10);
+
+        if (fetchedAny && Object.keys(registry).length > 0) {
+          localStorage.setItem(SIGNAL_STORAGE_KEY, JSON.stringify(registry));
+          fetchedList = Object.values(registry).sort((a, b) => b.time - a.time);
+          console.log(`[DeltaDB] Direct REST Sync Success: ${fetchedList.length} verified trades loaded from Firestore.`);
+          return fetchedList;
         }
       } catch (restErr) {
         console.warn("[DeltaDB] REST sync notice, falling back to Firebase SDK:", restErr);
