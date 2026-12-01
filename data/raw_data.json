@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01 08:36:48 UTC",
+  "generated_at": "2026-12-01 08:38:23 UTC",
   "wallet_txs": [
     {
       "balance": "235.29414424",
@@ -18,6 +18,90 @@
     }
   ],
   "orders": [
+    {
+      "updated_at": "2026-12-01T08:37:09.346511Z",
+      "product_symbol": "P-BTC-60600-011226",
+      "bracket_stop_loss_price": null,
+      "state": "closed",
+      "time_in_force": "gtc",
+      "order_type": "limit_order",
+      "margin_mode": "isolated",
+      "gst_rate": null,
+      "final_fee": null,
+      "bracket_take_profit_limit_price": null,
+      "client_order_id": null,
+      "fee_by_voucher": null,
+      "product_id": 167690,
+      "user_id": 27404882,
+      "mmp": "disabled",
+      "average_fill_price": "100",
+      "unfilled_size": 0,
+      "bracket_order": null,
+      "quote_size": null,
+      "post_offers_fee_rate": null,
+      "meta_data": {
+        "cashflow": "-209.3",
+        "ip": "167.103.3.92",
+        "net_pnl": "-8.64409000",
+        "order_source": "place_order",
+        "otc": false,
+        "pnl": "0",
+        "source": "desktop"
+      },
+      "trail_amount": null,
+      "stop_price": null,
+      "bracket_take_profit_price": null,
+      "options_premium_amount": null,
+      "actual_fee_rate": null,
+      "fee_reason": null,
+      "side": "buy",
+      "bracket_stop_loss_limit_price": null,
+      "options_premium_cap": null,
+      "credits_used": "0",
+      "commission": "0",
+      "scalper_size": null,
+      "size": 2093,
+      "reduce_only": false,
+      "cancellation_reason": null,
+      "bracket_trail_amount": null,
+      "id": 1731724374,
+      "options_index_price": null,
+      "stop_order_type": null,
+      "stop_trigger_method": null,
+      "paid_commission": "8.64409",
+      "created_at": "2026-12-01T08:35:58.720095Z",
+      "referral_fee_discount": null,
+      "fees_calculated": null,
+      "limit_price": "100",
+      "applied_fee_rate": null,
+      "product": {
+        "id": 167690,
+        "symbol": "P-BTC-60600-011226",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      }
+    },
     {
       "trail_amount": null,
       "product": {
