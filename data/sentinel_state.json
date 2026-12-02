@@ -23,7 +23,7 @@
       "entry": 3644.22,
       "tp": 3670.16,
       "tp1": 3660.43,
-      "sl": 3631.25,
+      "sl": 3646.17,
       "initial_sl": 3631.25,
       "slDist": 12.97,
       "rr": "1:2.0",
@@ -80,7 +80,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 17.1
+      "optionEntryLockedMark": 17.1,
+      "barsHeld": 18,
+      "reached_tp1": true,
+      "trailed_stop": 3646.17
     }
   },
   "last_alerted_trade_id_BTC": "cloud_btc_bull_1796019300",
