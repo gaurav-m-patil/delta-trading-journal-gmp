@@ -1,23 +1,20 @@
 {
-  "generated_at": "2026-12-03 15:34:36 UTC",
+  "generated_at": "2026-12-03 19:45:12 UTC",
   "wallet_txs": [
     {
-      "balance": "73.32145833",
-      "amount": "-2.97044055",
+      "balance": "0.00009071",
+      "amount": "-37.92305883",
       "meta_data": {
-        "amount_without_gst": "-2.5173225",
-        "fill_uuid": "2b28c096753d4502889b76d9d1ab00b5",
-        "gst": "-0.45311805",
-        "product_symbol": "P-XAUT-3640-021226"
+        "withdrawal_id": 13869526
       },
       "user_id": 27404882,
-      "uuid": "72383554894142bd86af4f37b3492e56",
+      "uuid": "0c7d3b46ac1d4d6eb835a9b9ff68f6dc",
       "asset_id": 14,
-      "created_at": "2026-12-02T14:32:59.114014Z",
       "asset_symbol": "USD",
-      "product_id": 167887,
+      "created_at": "2026-12-03T15:54:16.817508Z",
+      "product_id": null,
       "fund_id": null,
-      "transaction_type": "commission"
+      "transaction_type": "withdrawal"
     }
   ],
   "orders": [
