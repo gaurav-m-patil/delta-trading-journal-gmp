@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03 13:46:26 UTC",
+  "generated_at": "2026-12-03 14:04:23 UTC",
   "wallet_txs": [
     {
       "balance": "73.32145833",
@@ -21,6 +21,266 @@
     }
   ],
   "orders": [
+    {
+      "trail_amount": null,
+      "side": "sell",
+      "state": "closed",
+      "created_at": "2026-12-03T14:03:52.256468Z",
+      "limit_price": "13.5",
+      "stop_price": null,
+      "scalper_size": null,
+      "reduce_only": true,
+      "quote_size": null,
+      "options_premium_amount": null,
+      "commission": "0",
+      "margin_mode": "isolated",
+      "options_index_price": null,
+      "fee_by_voucher": null,
+      "meta_data": {
+        "avg_exit_price": "13.6",
+        "cashflow": "250.988",
+        "entry_price": "8.50000000",
+        "exit_price_with_size": [
+          {
+            "price": "13.60000000",
+            "size": "18455"
+          }
+        ],
+        "fills_pnl_with_margin": [
+          {
+            "margin": "156.8675000000000000000000000",
+            "pnl": "94.12050000"
+          }
+        ],
+        "ip": "136.226.232.109",
+        "net_pnl": "85.98996807",
+        "otc": false,
+        "pnl": "94.1205",
+        "roe": "60.0",
+        "source": "desktop"
+      },
+      "fee_reason": null,
+      "bracket_trail_amount": null,
+      "options_premium_cap": null,
+      "final_fee": null,
+      "order_type": "limit_order",
+      "bracket_stop_loss_limit_price": null,
+      "product_id": 168193,
+      "actual_fee_rate": null,
+      "referral_fee_discount": null,
+      "cancellation_reason": null,
+      "product": {
+        "id": 168193,
+        "symbol": "P-XAUT-3740-031226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "XAUT",
+          "precision": 8,
+          "minimum_precision": 3
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXAUTUSD"
+        },
+        "contract_unit_currency": "XAUT"
+      },
+      "unfilled_size": 0,
+      "average_fill_price": "13.6",
+      "credits_used": "0",
+      "post_offers_fee_rate": null,
+      "gst_rate": null,
+      "product_symbol": "P-XAUT-3740-031226",
+      "user_id": 27404882,
+      "bracket_take_profit_price": null,
+      "mmp": "disabled",
+      "bracket_take_profit_limit_price": null,
+      "paid_commission": "8.13053193",
+      "applied_fee_rate": null,
+      "size": 18455,
+      "time_in_force": "gtc",
+      "id": 1740311705,
+      "stop_trigger_method": null,
+      "bracket_order": null,
+      "stop_order_type": null,
+      "client_order_id": null,
+      "updated_at": "2026-12-03T14:03:52.491151Z",
+      "bracket_stop_loss_price": null,
+      "fees_calculated": null
+    },
+    {
+      "trail_amount": null,
+      "side": "sell",
+      "state": "cancelled",
+      "created_at": "2026-12-03T14:03:23.851006Z",
+      "limit_price": "14",
+      "stop_price": null,
+      "scalper_size": null,
+      "reduce_only": true,
+      "quote_size": null,
+      "options_premium_amount": null,
+      "commission": "0",
+      "margin_mode": "isolated",
+      "options_index_price": null,
+      "fee_by_voucher": null,
+      "meta_data": {
+        "ip": "136.226.232.109",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "desktop"
+      },
+      "fee_reason": null,
+      "bracket_trail_amount": null,
+      "options_premium_cap": null,
+      "final_fee": null,
+      "order_type": "limit_order",
+      "bracket_stop_loss_limit_price": null,
+      "product_id": 168193,
+      "actual_fee_rate": null,
+      "referral_fee_discount": null,
+      "cancellation_reason": "offset_by_reduce_only",
+      "product": {
+        "id": 168193,
+        "symbol": "P-XAUT-3740-031226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "XAUT",
+          "precision": 8,
+          "minimum_precision": 3
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXAUTUSD"
+        },
+        "contract_unit_currency": "XAUT"
+      },
+      "unfilled_size": 18455,
+      "average_fill_price": null,
+      "credits_used": "0",
+      "post_offers_fee_rate": null,
+      "gst_rate": null,
+      "product_symbol": "P-XAUT-3740-031226",
+      "user_id": 27404882,
+      "bracket_take_profit_price": null,
+      "mmp": "disabled",
+      "bracket_take_profit_limit_price": null,
+      "paid_commission": "0",
+      "applied_fee_rate": null,
+      "size": 18455,
+      "time_in_force": "gtc",
+      "id": 1740308616,
+      "stop_trigger_method": null,
+      "bracket_order": null,
+      "stop_order_type": null,
+      "client_order_id": null,
+      "updated_at": "2026-12-03T14:03:52.345872Z",
+      "bracket_stop_loss_price": null,
+      "fees_calculated": null
+    },
+    {
+      "trail_amount": null,
+      "side": "sell",
+      "state": "cancelled",
+      "created_at": "2026-12-03T14:00:44.054722Z",
+      "limit_price": "20",
+      "stop_price": null,
+      "scalper_size": null,
+      "reduce_only": true,
+      "quote_size": null,
+      "options_premium_amount": null,
+      "commission": "0",
+      "margin_mode": "isolated",
+      "options_index_price": null,
+      "fee_by_voucher": null,
+      "meta_data": {
+        "ip": "136.226.232.109",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "desktop"
+      },
+      "fee_reason": null,
+      "bracket_trail_amount": null,
+      "options_premium_cap": null,
+      "final_fee": null,
+      "order_type": "limit_order",
+      "bracket_stop_loss_limit_price": null,
+      "product_id": 168193,
+      "actual_fee_rate": null,
+      "referral_fee_discount": null,
+      "cancellation_reason": "offset_by_reduce_only",
+      "product": {
+        "id": 168193,
+        "symbol": "P-XAUT-3740-031226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "XAUT",
+          "precision": 8,
+          "minimum_precision": 3
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXAUTUSD"
+        },
+        "contract_unit_currency": "XAUT"
+      },
+      "unfilled_size": 18455,
+      "average_fill_price": null,
+      "credits_used": "0",
+      "post_offers_fee_rate": null,
+      "gst_rate": null,
+      "product_symbol": "P-XAUT-3740-031226",
+      "user_id": 27404882,
+      "bracket_take_profit_price": null,
+      "mmp": "disabled",
+      "bracket_take_profit_limit_price": null,
+      "paid_commission": "0",
+      "applied_fee_rate": null,
+      "size": 18455,
+      "time_in_force": "gtc",
+      "id": 1740289402,
+      "stop_trigger_method": null,
+      "bracket_order": null,
+      "stop_order_type": null,
+      "client_order_id": null,
+      "updated_at": "2026-12-03T14:03:23.947573Z",
+      "bracket_stop_loss_price": null,
+      "fees_calculated": null
+    },
     {
       "product_id": 168193,
       "cancellation_reason": null,
