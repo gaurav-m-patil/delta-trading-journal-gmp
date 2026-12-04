@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: delta-sentinel-bot
-  cancel-in-progress: true
+  group: delta-data-repo-sync
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -46,6 +46,8 @@ jobs:
           git add -A data/
           if ! git diff --staged --quiet; then
             git commit -m "chore(sentinel): update state [skip ci]"
-            git pull --rebase origin main || true
-            git push origin main || true
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push origin main && break
+              sleep 2
+            done
           fi

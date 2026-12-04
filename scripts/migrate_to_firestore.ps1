@@ -135,8 +135,9 @@ foreach ($vo in $validOrders) {
         $parsed = Parse-Symbol $sym
         $tradeId = "trd_" + $sym.Replace("-", "_") + "_" + [DateTimeOffset]::new($pos.LastTime).ToUnixTimeMilliseconds()
 
-        $dateKey = $pos.LastTime.ToString("yyyy-MM-dd")
-        $monthKey = $pos.LastTime.ToString("yyyy-MM")
+        $istTime = $pos.LastTime.ToUniversalTime().AddHours(5).AddMinutes(30)
+        $dateKey = $istTime.ToString("yyyy-MM-dd")
+        $monthKey = $istTime.ToString("yyyy-MM")
 
         # Update daily map
         if (-not $dailyMap.ContainsKey($dateKey)) {
@@ -268,8 +269,13 @@ foreach ($dk in $dailyMap.Keys) {
     }
 }
 
-$dailyPayload = @{ writes = $dailyWrites } | ConvertTo-Json -Depth 10
-$dailyRes = Invoke-RestMethod -Uri $commitUrl -Method Post -Body $dailyPayload -ContentType "application/json"
+$dailyBatchSize = 450
+for ($i = 0; $i -lt $dailyWrites.Count; $i += $dailyBatchSize) {
+    $endIdx = [Math]::Min($i + $dailyBatchSize - 1, $dailyWrites.Count - 1)
+    $chunk = $dailyWrites[$i..$endIdx]
+    $dailyPayload = @{ writes = $chunk } | ConvertTo-Json -Depth 10
+    $dailyRes = Invoke-RestMethod -Uri $commitUrl -Method Post -Body $dailyPayload -ContentType "application/json"
+}
 Write-Output "Daily summaries committed to GP_DTJ_daily_metrics: $($dailyMap.Count) days."
 
 Write-Output "=== MIGRATION COMPLETE: $totalMigrated TRADES SECURELY STORED IN GP_DTJ_trades ==="

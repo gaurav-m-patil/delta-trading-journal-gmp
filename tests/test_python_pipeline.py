@@ -1,0 +1,105 @@
+import json
+import os
+import sys
+import tempfile
+import types
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+try:
+    import requests  # noqa: F401
+except ModuleNotFoundError:
+    mock_requests = types.ModuleType("requests")
+    mock_adapters = types.ModuleType("requests.adapters")
+    mock_urllib3_retry = types.ModuleType("urllib3.util.retry")
+
+    class _DummySession:
+        def mount(self, *args, **kwargs):
+            pass
+
+    class _DummyAdapter:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    class _DummyRetry:
+        def __init__(self, *args, **kwargs):
+            pass
+
+    mock_requests.Session = _DummySession
+    mock_adapters.HTTPAdapter = _DummyAdapter
+    mock_urllib3_retry.Retry = _DummyRetry
+    sys.modules["requests"] = mock_requests
+    sys.modules["requests.adapters"] = mock_adapters
+    sys.modules["urllib3"] = types.ModuleType("urllib3")
+    sys.modules["urllib3.util"] = types.ModuleType("urllib3.util")
+    sys.modules["urllib3.util.retry"] = mock_urllib3_retry
+
+import fetch_delta
+import cloud_sentinel
+
+
+class TestPipelineHardening(unittest.TestCase):
+    def test_fetch_delta_get_ts_us_handles_invalid_values(self):
+        self.assertGreater(fetch_delta.get_ts_us({"created_at": "invalid"}), 0)
+        self.assertEqual(
+            fetch_delta.get_ts_us({"created_at": "2026-12-01T00:00:00Z"}),
+            1796083200000000,
+        )
+
+    def test_atomic_write_json_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "sample.json")
+            payload = {"ok": True, "items": [1, 2, 3]}
+            fetch_delta.atomic_write_json(target, payload)
+            with open(target, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+            self.assertEqual(loaded, payload)
+
+    def test_cloud_sentinel_atomic_write_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "state.json")
+            payload = {"active_trades": [], "count": 42}
+            cloud_sentinel._atomic_write_json(target, payload)
+            with open(target, "r", encoding="utf-8") as f:
+                loaded = json.load(f)
+            self.assertEqual(loaded, payload)
+
+    def test_cloud_sentinel_corrupt_raw_data_does_not_wipe_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corrupt_path = os.path.join(tmp, "raw_data.json")
+            with open(corrupt_path, "w", encoding="utf-8") as f:
+                f.write("{CORRUPT_JSON")
+            orig_path = cloud_sentinel.RAW_DATA_PATH
+            orig_key = os.environ.get("DELTA_API_KEY")
+            orig_sec = os.environ.get("DELTA_API_SECRET")
+            try:
+                cloud_sentinel.RAW_DATA_PATH = corrupt_path
+                os.environ["DELTA_API_KEY"] = "test_key"
+                os.environ["DELTA_API_SECRET"] = "test_secret"
+                cloud_sentinel.sync_delta_account_trades_if_new({})
+                with open(corrupt_path, "r", encoding="utf-8") as f:
+                    self.assertEqual(f.read(), "{CORRUPT_JSON")
+            finally:
+                cloud_sentinel.RAW_DATA_PATH = orig_path
+                if orig_key is None:
+                    os.environ.pop("DELTA_API_KEY", None)
+                else:
+                    os.environ["DELTA_API_KEY"] = orig_key
+                if orig_sec is None:
+                    os.environ.pop("DELTA_API_SECRET", None)
+                else:
+                    os.environ["DELTA_API_SECRET"] = orig_sec
+
+
+    def test_cloud_sentinel_bias_rules(self):
+        cpi_rule = cloud_sentinel._derive_event_bias_rules("Core CPI m/m")
+        self.assertIn("USD up", cpi_rule["higher_rule"])
+        unemp_rule = cloud_sentinel._derive_event_bias_rules("Unemployment Rate")
+        self.assertIn("USD down", unemp_rule["higher_rule"])
+
+
+if __name__ == "__main__":
+    unittest.main()

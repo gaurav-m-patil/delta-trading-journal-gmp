@@ -6,6 +6,37 @@
 
 window.DeltaCoach = (function() {
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeRenderedHtml(html) {
+    if (!html) return '';
+    if (typeof DOMParser !== 'undefined') {
+      const doc = new DOMParser().parseFromString(String(html), 'text/html');
+      doc.querySelectorAll('script, iframe, object, embed, link, meta, style').forEach(el => el.remove());
+      doc.querySelectorAll('*').forEach(el => {
+        Array.from(el.attributes).forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const val = (attr.value || '').trim().toLowerCase();
+          if (name.startsWith('on') || ((name === 'href' || name === 'src') && val.startsWith('javascript:'))) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body.innerHTML;
+    }
+    return escapeHtml(html);
+  }
+
+  let activeAnalysisToken = 0;
+  let activeAgentToken = 0;
+
   /**
    * Compiles the Quant Dossier into an institutional trading coach prompt for Gemini
    */
@@ -121,7 +152,7 @@ Give me your high-impact coaching review based strictly on this quantitative pro
     if (alphaSetups.length > 0) {
       alphaHTML = alphaSetups.map(s => `
         <div class="flex justify-between items-center py-1.5 border-b border-borderDark/60 text-xs">
-          <span class="font-bold text-white">${s.tag}</span>
+          <span class="font-bold text-white">${escapeHtml(s.tag)}</span>
           <div class="flex gap-2">
             <span class="text-winGreen font-mono font-bold">+$${s.netPnl}</span>
             <span class="text-slate-400 font-mono">${s.winRate}% WR (${s.trades}t)</span>
@@ -157,9 +188,17 @@ Give me your high-impact coaching review based strictly on this quantitative pro
    * Cached dynamically discovered Gemini model
    */
   let cachedSupportedModel = null;
+  let cachedSupportedModelKey = null;
+
+  function resetModelCache() {
+    cachedSupportedModel = null;
+    cachedSupportedModelKey = null;
+  }
 
   async function discoverAvailableModel(apiKey) {
-    if (cachedSupportedModel) return cachedSupportedModel;
+    if (cachedSupportedModel && cachedSupportedModelKey === apiKey) return cachedSupportedModel;
+    cachedSupportedModel = null;
+    cachedSupportedModelKey = apiKey;
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
       if (res.ok) {
@@ -210,30 +249,7 @@ Give me your high-impact coaching review based strictly on this quantitative pro
    * 3. Candidate flash models on v1beta and v1
    */
   async function callGemini(apiKey, systemPrompt, userPrompt, temperature = 0.2, maxOutputTokens = 1500) {
-    // 1. Attempt Google AI Studio Interactions API (recommended by Google for gemini-3.8-flash)
-    try {
-      const intUrl = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${apiKey}`;
-      const intRes = await fetch(intUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gemini-3.8-flash',
-          input: `${systemPrompt}\n\n${userPrompt}`,
-          generation_config: { temperature, max_output_tokens: maxOutputTokens }
-        })
-      });
-      if (intRes.ok) {
-        const intData = await intRes.json();
-        const outText = intData.outputs?.[intData.outputs.length - 1]?.text || intData.outputs?.[0]?.text;
-        if (outText && outText.trim().length > 10) {
-          return outText;
-        }
-      }
-    } catch (e) {
-      // Fall through to generateContent
-    }
-
-    // 2. Discover optimal model via ModelService.ListModels
+    // 1. Discover optimal model via ModelService.ListModels
     const discovered = await discoverAvailableModel(apiKey);
 
     const candidateModels = [];
@@ -329,11 +345,13 @@ Give me your high-impact coaching review based strictly on this quantitative pro
       </div>
     `;
 
+    const reqToken = ++activeAnalysisToken;
     const { systemPrompt, userPrompt } = buildSystemAndUserPrompt(dossier);
 
     try {
       const rawText = await callGemini(apiKey, systemPrompt, userPrompt, 0.2, 1500);
-      const renderedMarkdown = typeof marked !== 'undefined' ? marked.parse(rawText) : rawText;
+      if (reqToken !== activeAnalysisToken) return;
+      const renderedMarkdown = typeof marked !== 'undefined' ? sanitizeRenderedHtml(marked.parse(rawText)) : escapeHtml(rawText);
 
       const modelLabel = document.getElementById('coachModelLabel');
       if (modelLabel) modelLabel.innerText = "Model: Gemini Flash Active";
@@ -506,9 +524,11 @@ SAMPLE TRADES AUDIT (Recent 5):
 ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome ${t.outcome}, PnL ${t.pnlR}R, Option PnL ${t.optionPnlPct}, MAE: ${t.maePts} pts (${t.maePct}%), MFE: ${t.mfePts} pts (${t.mfePct}%), Exit: ${t.exitReason}`).join('\n')}
 `;
 
+    const reqToken = ++activeAgentToken;
     try {
       const rawText = await callGemini(apiKey, systemPrompt, userPrompt, 0.15, 1800);
-      const renderedMarkdown = typeof marked !== 'undefined' ? marked.parse(rawText) : rawText;
+      if (reqToken !== activeAgentToken) return;
+      const renderedMarkdown = typeof marked !== 'undefined' ? sanitizeRenderedHtml(marked.parse(rawText)) : escapeHtml(rawText);
       container.innerHTML = `
         <div class="prose prose-invert prose-sm max-w-none text-slate-300 text-xs leading-relaxed space-y-3 font-sans">
           ${renderedMarkdown}
@@ -533,6 +553,7 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
     generateOfflineDiagnostic,
     buildSystemAndUserPrompt,
     runSelfImprovingQuantAgent,
-    generateOfflineSelfImprovingReport
+    generateOfflineSelfImprovingReport,
+    resetModelCache
   };
 })();

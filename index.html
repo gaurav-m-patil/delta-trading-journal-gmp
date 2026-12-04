@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>Delta Trading Journal & AI Coach</title>
   <meta name="theme-color" content="#080b11">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
   <script src="vendor/firebase-firestore-compat.js"></script>
 
   <!-- Custom Stylesheets -->
-  <link rel="stylesheet" href="css/app.css?v=3.7.0">
+  <link rel="stylesheet" href="css/app.css?v=4.0.0">
 
   <script>
     tailwind.config = {
@@ -1591,8 +1591,8 @@
 
       <div class="space-y-3 font-mono">
         <div>
-          <label class="text-[11px] uppercase tracking-wider text-slate-400 font-sans block mb-1">Telegram Bot API Token</label>
-          <input type="text" id="inputTgToken" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ" class="w-full bg-panelDark border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
+          <label for="inputTgToken" class="text-[11px] uppercase tracking-wider text-slate-400 font-sans block mb-1">Telegram Bot API Token</label>
+          <input type="password" id="inputTgToken" autocomplete="off" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ" class="w-full bg-panelDark border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono">
           <span class="text-[10px] text-slate-500 font-sans">Issued by @BotFather</span>
         </div>
 
@@ -1642,7 +1642,7 @@
 
   <!-- FLOATING BOTTOM NAVIGATION BAR (4 TABS)    -->
   <!-- ========================================== -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-[500px] bg-cardDark/95 backdrop-blur-md border border-borderDark rounded-2xl p-1.5 shadow-2xl flex items-center gap-1.5 no-select">
+  <nav style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed left-1/2 -translate-x-1/2 z-30 w-[96%] max-w-[500px] bg-cardDark/95 backdrop-blur-md border border-borderDark rounded-2xl p-1.5 shadow-2xl flex items-center gap-1.5 no-select">
     <button onclick="DeltaApp.switchMainTab('INSIGHTS')" id="tabBtn_INSIGHTS" class="flex-1 py-2 px-2 text-xs font-bold rounded-xl transition-all bg-indigo-600 text-white flex items-center justify-center gap-1 shadow-lg shadow-indigo-600/25">
       <i class="fa-solid fa-chart-pie"></i> <span class="hidden sm:inline">Delta</span> Insights
     </button>
@@ -1658,20 +1658,20 @@
   </nav>
 
   <!-- Application Script Pipeline -->
-  <script src="vendor/lightweight-charts.js?v=3.7.0"></script>
-  <script src="js/config.js?v=3.7.0"></script>
-  <script src="js/smc-strategy.js?v=3.7.0"></script>
-  <script src="js/macro-sentinel.js?v=3.7.0"></script>
-  <script src="js/paper-fund.js?v=3.7.0"></script>
-  <script src="js/chart-engine.js?v=3.7.0"></script>
-  <script src="js/db.js?v=3.7.0"></script>
-  <script src="js/quant.js?v=3.7.0"></script>
-  <script src="js/coach.js?v=3.7.0"></script>
-  <script src="js/planner.js?v=3.7.0"></script>
-  <script src="js/app.js?v=3.7.0"></script>
+  <script src="vendor/lightweight-charts.js?v=4.0.0"></script>
+  <script src="js/config.js?v=4.0.0"></script>
+  <script src="js/db.js?v=4.0.0"></script>
+  <script src="js/smc-strategy.js?v=4.0.0"></script>
+  <script src="js/macro-sentinel.js?v=4.0.0"></script>
+  <script src="js/paper-fund.js?v=4.0.0"></script>
+  <script src="js/chart-engine.js?v=4.0.0"></script>
+  <script src="js/quant.js?v=4.0.0"></script>
+  <script src="js/coach.js?v=4.0.0"></script>
+  <script src="js/planner.js?v=4.0.0"></script>
+  <script src="js/app.js?v=4.0.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=3.7.0').then(function(reg) {
+      navigator.serviceWorker.register('sw.js?v=4.0.0').then(function(reg) {
         reg.update();
       });
     }

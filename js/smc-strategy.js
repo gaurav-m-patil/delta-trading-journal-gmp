@@ -138,13 +138,13 @@ window.DeltaSMCStrategy = (function() {
     const rawGainPct = Math.round((projPts / safeEntry) * 100);
     const gainPct = Math.max(50, rawGainPct);
     const targetPrice = Math.round((safeEntry + (safeEntry * (gainPct / 100))) * 10) / 10;
-    const tp1Price = Math.round(safeEntry * 1.50 * 10) / 10;
+    const tp1Price = Math.round(safeEntry * 1.45 * 10) / 10;
     return {
       targetPrice,
       gainPct,
       gainPctStr: `+${gainPct}%`,
       tp1Price,
-      tp1PctStr: "+50.0%",
+      tp1PctStr: "+45.0%",
       effDelta: Number(effDelta.toFixed(2))
     };
   }
@@ -247,7 +247,7 @@ window.DeltaSMCStrategy = (function() {
   /**
    * Extracts Fair Value Gaps (3-candle imbalance voids) across historical price action
    */
-  function extractFVGZones(candles) {
+  function extractFVGZones(candles, minGap = 70) {
     if (!candles || candles.length < 3) return [];
     const fvgs = [];
     for (let k = 2; k < candles.length; k++) {
@@ -256,7 +256,7 @@ window.DeltaSMCStrategy = (function() {
       const c2 = candles[k];
 
       // Bullish FVG: Gap between c0.high and c2.low
-      if (c2.low > c0.high && (c2.low - c0.high) >= 70) {
+      if (c2.low > c0.high && (c2.low - c0.high) >= minGap) {
         let mitigated = false;
         let mitigatedTime = null;
         for (let m = k + 1; m < Math.min(candles.length, k + 60); m++) {
@@ -277,7 +277,7 @@ window.DeltaSMCStrategy = (function() {
         });
       }
       // Bearish FVG: Gap between c0.low and c2.high
-      else if (c0.low > c2.high && (c0.low - c2.high) >= 70) {
+      else if (c0.low > c2.high && (c0.low - c2.high) >= minGap) {
         let mitigated = false;
         let mitigatedTime = null;
         for (let m = k + 1; m < Math.min(candles.length, k + 60); m++) {
@@ -304,7 +304,7 @@ window.DeltaSMCStrategy = (function() {
   /**
    * Extracts Institutional Order Blocks (unmitigated displacement origin blocks)
    */
-  function extractOrderBlocks(candles) {
+  function extractOrderBlocks(candles, minMove = 180) {
     if (!candles || candles.length < 8) return [];
     const obs = [];
     const lookback = Math.min(candles.length - 2, 70);
@@ -318,7 +318,7 @@ window.DeltaSMCStrategy = (function() {
       const isUp = c.close > c.open;
 
       // Bullish OB: Last down candle before strong 2-candle upward displacement
-      if (isDown && next1.close > next1.open && next2.close > next2.open && (next2.close - c.close) >= 180) {
+      if (isDown && next1.close > next1.open && next2.close > next2.open && (next2.close - c.close) >= minMove) {
         let mitigated = false;
         let mitigatedTime = null;
         for (let m = i + 3; m < candles.length; m++) {
@@ -338,7 +338,7 @@ window.DeltaSMCStrategy = (function() {
         });
       }
       // Bearish OB: Last up candle before strong 2-candle downward displacement
-      else if (isUp && next1.close < next1.open && next2.close < next2.open && (c.close - next2.close) >= 180) {
+      else if (isUp && next1.close < next1.open && next2.close < next2.open && (c.close - next2.close) >= minMove) {
         let mitigated = false;
         let mitigatedTime = null;
         for (let m = i + 3; m < candles.length; m++) {
@@ -407,6 +407,7 @@ window.DeltaSMCStrategy = (function() {
         minRiskPts: 180,
         maxRiskPts: 650,
         minFvgGap: 60,
+        minObMove: 180,
         optRatio: 0.0033,
         symbolPrefixCall: 'C-BTC-',
         symbolPrefixPut: 'P-BTC-',
@@ -419,6 +420,7 @@ window.DeltaSMCStrategy = (function() {
         minRiskPts: 12,
         maxRiskPts: 60,
         minFvgGap: 8,
+        minObMove: 18,
         optRatio: 0.0040,
         symbolPrefixCall: 'C-ETH-',
         symbolPrefixPut: 'P-ETH-',
@@ -431,6 +433,7 @@ window.DeltaSMCStrategy = (function() {
         minRiskPts: 8,
         maxRiskPts: 45,
         minFvgGap: 6,
+        minObMove: 10,
         optRatio: 0.0025,
         symbolPrefixCall: 'C-XAUT-',
         symbolPrefixPut: 'P-XAUT-',
@@ -1378,9 +1381,9 @@ window.DeltaSMCStrategy = (function() {
     });
 
     // Compute Volumetric SMC Overlays
-    const fvgZones = extractFVGZones(candles);
+    const fvgZones = extractFVGZones(candles, assetCfg.minFvgGap);
     const asianRanges = extractAsianRanges(candles);
-    const orderBlocks = extractOrderBlocks(candles);
+    const orderBlocks = extractOrderBlocks(candles, assetCfg.minObMove);
     const priorDayLevels = extractPriorDayLevels(candles);
 
     return {

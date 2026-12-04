@@ -6,6 +6,8 @@
 
 window.DeltaQuant = (function() {
 
+  const PNL_EPSILON = 0.0001;
+
   /**
    * Calculates foundational quantitative trading metrics across a set of trades
    */
@@ -27,6 +29,7 @@ window.DeltaQuant = (function() {
         avgLoss: 0,
         maxWin: 0,
         maxLoss: 0,
+        maxDrawdown: 0,
         realizedRR: 0,
         profitFactor: 0,
         expectancy: 0,
@@ -44,18 +47,40 @@ window.DeltaQuant = (function() {
     let losses = [];
     let beCount = 0;
 
-    trades.forEach(t => {
+    const chronological = [...trades].sort((a, b) => {
+      const ta = a.closeTimeMs || a.openTimeMs || 0;
+      const tb = b.closeTimeMs || b.openTimeMs || 0;
+      return ta - tb;
+    });
+
+    let runningEquityCents = 0;
+    let peakEquityCents = 0;
+    let maxDrawdownCents = 0;
+
+    chronological.forEach(t => {
       grossCents += Math.round((t.gross_pnl || 0) * 100);
-      netCents += Math.round((t.net_pnl || 0) * 100);
+      const tradeNetCents = Math.round((t.net_pnl || 0) * 100);
+      netCents += tradeNetCents;
       totalFeeCents += Math.round((t.total_fee || 0) * 100);
       baseBrokerageCents += Math.round((t.base_brokerage || 0) * 100);
       gstCents += Math.round((t.gst || 0) * 100);
 
+      runningEquityCents += tradeNetCents;
+      if (runningEquityCents > peakEquityCents) {
+        peakEquityCents = runningEquityCents;
+      }
+      const ddCents = peakEquityCents - runningEquityCents;
+      if (ddCents > maxDrawdownCents) {
+        maxDrawdownCents = ddCents;
+      }
+
       const netPnlVal = t.net_pnl || 0;
-      if (netPnlVal > 0.0001) wins.push(netPnlVal);
-      else if (netPnlVal < -0.0001) losses.push(Math.abs(netPnlVal));
+      if (netPnlVal > PNL_EPSILON) wins.push(netPnlVal);
+      else if (netPnlVal < -PNL_EPSILON) losses.push(Math.abs(netPnlVal));
       else beCount++;
     });
+
+    const maxDrawdown = maxDrawdownCents / 100;
 
     const grossPnl = grossCents / 100;
     const netPnl = netCents / 100;
@@ -108,6 +133,7 @@ window.DeltaQuant = (function() {
       avgLoss: Number(avgLoss.toFixed(2)),
       maxWin: Number(maxWin.toFixed(2)),
       maxLoss: Number(maxLoss.toFixed(2)),
+      maxDrawdown: Number(maxDrawdown.toFixed(2)),
       realizedRR: Number(realizedRR.toFixed(2)),
       profitFactor: Number(profitFactor.toFixed(2)),
       expectancy: Number(expectancy.toFixed(2)),
@@ -139,9 +165,10 @@ window.DeltaQuant = (function() {
 
     trades.forEach(t => {
       const dur = t.holdDurationSec || 0;
-      if (t.net_pnl > 0) {
+      const netPnlVal = t.net_pnl || 0;
+      if (netPnlVal > PNL_EPSILON) {
         winHolds.push(dur);
-      } else if (t.net_pnl < 0) {
+      } else if (netPnlVal < -PNL_EPSILON) {
         lossHolds.push(dur);
         // Check for near-total loss of option premium
         if (t.avgEntry > 0 && t.avgExit >= 0) {
@@ -191,6 +218,7 @@ window.DeltaQuant = (function() {
    * Cross-references user tags against Win Rate, Profit Factor, Net PnL, and Expectancy.
    */
   function calculateStrategyAttribution(trades) {
+    if (!trades || trades.length === 0) return [];
     const tagMap = {};
 
     trades.forEach(t => {
@@ -217,10 +245,10 @@ window.DeltaQuant = (function() {
         item.netPnl += t.net_pnl || 0;
         item.totalFee += t.total_fee || 0;
 
-        if (t.net_pnl > 0.0001) {
+        if ((t.net_pnl || 0) > PNL_EPSILON) {
           item.wins += 1;
           item.winList.push(t.net_pnl);
-        } else if (t.net_pnl < -0.0001) {
+        } else if ((t.net_pnl || 0) < -PNL_EPSILON) {
           item.losses += 1;
           item.lossList.push(Math.abs(t.net_pnl));
         }

@@ -33,24 +33,32 @@ window.DeltaApp = (function() {
     return (num < 0 ? "-$" : "$") + absNum.toFixed(0);
   };
 
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   // -------------------------------------------------------------
   // 1. LIFECYCLE & BOOTSTRAP
   // -------------------------------------------------------------
   document.addEventListener("DOMContentLoaded", async () => {
-    loadSavedSettings();
     initSwipeNavigation();
     initClipboardPaste();
 
-    // Subscribe to DB changes
-    DeltaDB.addListener(onDatabaseEvent);
-
-    // Boot database (IndexedDB -> raw_data.json fallback)
+    // Boot database first (initializes Firebase + IndexedDB -> raw_data.json fallback)
     try {
-      const trades = await DeltaDB.init();
+      await DeltaDB.init();
+      loadSavedSettings();
       checkSyncFreshness();
       applyGlobalFilter();
+      DeltaDB.addListener(onDatabaseEvent);
     } catch (err) {
       console.error("Initialization failed:", err);
+      loadSavedSettings();
       const lastUp = document.getElementById('lastUpdated');
       if (lastUp) lastUp.innerText = "Error loading database.";
     }
@@ -71,7 +79,7 @@ window.DeltaApp = (function() {
     // Sync Telegram credentials between localStorage and Firestore for 24/7 Cloud Sentinel
     const localTgToken = localStorage.getItem(DeltaConfig.STORAGE_KEYS.TELEGRAM_BOT_TOKEN);
     const localTgChat = localStorage.getItem(DeltaConfig.STORAGE_KEYS.TELEGRAM_CHAT_ID);
-    const localTgEnabled = localStorage.getItem(DeltaConfig.STORAGE_KEYS.TELEGRAM_ENABLED) !== 'false';
+    const localTgEnabled = localStorage.getItem(DeltaConfig.STORAGE_KEYS.TELEGRAM_ENABLED) === 'true';
 
     if (window.firebase && firebase.firestore) {
       try {
@@ -1695,15 +1703,19 @@ window.DeltaApp = (function() {
       realizedSubsequentNetInr += (t.net_pnl || 0) * INR_RATE;
     });
 
-    // 4. Milestone Schedule (Strictly Next 3 Months: End of Nov 26, Dec 26, Jan 27)
+    // 4. Milestone Schedule (Dynamic: Current Month End + Next 2 Month Ends)
     const nowUtc = new Date();
     const nowEpoch = nowUtc.getTime();
 
-    const milestones = [
-      { id: 'NOV_END', name: 'End of Nov 26', targetDate: new Date('2026-11-30T23:59:59Z') },
-      { id: 'DEC_END', name: 'End of Dec 26', targetDate: new Date('2026-12-31T23:59:59Z') },
-      { id: 'JAN_END', name: 'End of Jan 27', targetDate: new Date('2027-01-31T23:59:59Z') }
-    ];
+    const milestones = [0, 1, 2].map(offset => {
+      const d = new Date(Date.UTC(nowUtc.getUTCFullYear(), nowUtc.getUTCMonth() + offset + 1, 0, 23, 59, 59));
+      const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+      return {
+        id: `M_${offset}`,
+        name: `End of ${label}`,
+        targetDate: d
+      };
+    });
 
     // Helper: Dynamic Tiered Sizing (+₹10k capital for every ₹1L cumulative profit beyond ₹10L)
     function resolveDynamicCapCeiling(cumulativeTotalProfit) {
@@ -2095,12 +2107,13 @@ window.DeltaApp = (function() {
 
     // 4. Consistency / Concentration Check
     if (netInr < 0 && worst3ShareOfLoss > 30) {
-      diagnosticCards.push({
-        icon: "fa-chart-pie text-rose-400",
-        border: "border-rose-500/20 bg-brandDark/70",
-        title: `Loss Concentration: Top 3 Worst Trades Drive ${worst3ShareOfLoss}% of Total Net Loss`,
-        text: `Your overall deficit is heavily skewed by a tiny handful of outlier trades. Just <strong>3 out of ${totalTrades} trades (1.2%)</strong> contributed <strong>${formatINR(worst3NetInr, 2)}</strong> of your total net deficit. Eliminating unchecked outlier sessions through an automated 2-loss daily circuit breaker stabilizes your performance curve immediately.`
-      });
+        const outlierPct = totalTrades > 0 ? ((3 / totalTrades) * 100).toFixed(1) : '0.0';
+        diagnosticCards.push({
+          icon: "fa-chart-pie text-rose-400",
+          border: "border-rose-500/20 bg-brandDark/70",
+          title: `Loss Concentration: Top 3 Worst Trades Drive ${worst3ShareOfLoss}% of Total Net Loss`,
+          text: `Your overall deficit is heavily skewed by a tiny handful of outlier trades. Just <strong>3 out of ${totalTrades} trades (${outlierPct}%)</strong> contributed <strong>${formatINR(worst3NetInr, 2)}</strong> of your total net deficit. Eliminating unchecked outlier sessions through an automated 2-loss daily circuit breaker stabilizes your performance curve immediately.`
+        });
     } else {
       diagnosticCards.push({
         icon: "fa-arrows-split-up-and-left text-slate-400",
@@ -2454,12 +2467,13 @@ window.DeltaApp = (function() {
       `;
     });
 
-    // Custom user tags
+    // Custom user tags (sanitized against XSS)
     tradeTags.forEach(t => {
       if (!DeltaConfig.SMC_TAG_PRESETS.some(p => p.name === t)) {
+        const safeTag = escapeHtml(t);
         html += `
-          <button onclick="DeltaApp.toggleTradeTag('${t}')" class="smc-tag-pill active" style="background-color: #6366f125; color: #a5b4fc; border: 1px solid #6366f180;">
-            <i class="fa-solid fa-check text-[9px]"></i> ${t}
+          <button data-tag="${safeTag}" onclick="DeltaApp.toggleTradeTag(this.dataset.tag)" class="smc-tag-pill active" style="background-color: #6366f125; color: #a5b4fc; border: 1px solid #6366f180;">
+            <i class="fa-solid fa-check text-[9px]"></i> ${safeTag}
           </button>
         `;
       }
@@ -2592,7 +2606,7 @@ window.DeltaApp = (function() {
       const thetaRatioEl = document.getElementById('coachThetaRatio');
       const thetaDiagEl = document.getElementById('coachThetaDiagnosis');
 
-      if (rrEl) rrEl.innerText = `${dossier.metrics.realizedRR} : 1`;
+      if (rrEl) rrEl.innerText = dossier.metrics.realizedRR >= 99 ? '∞ : 1' : `${dossier.metrics.realizedRR} : 1`;
       if (expEl) expEl.innerText = formatUSD(dossier.metrics.expectancy);
       if (feeEl) feeEl.innerText = `${dossier.metrics.feeDragPct}%`;
       if (thetaRatioEl) thetaRatioEl.innerText = `${dossier.thetaAnalysis.holdRatio}x`;
@@ -2612,7 +2626,7 @@ window.DeltaApp = (function() {
 
             html += `
               <tr class="border-b border-borderDark/40 hover:bg-panelDark/50 font-mono text-xs">
-                <td class="py-2.5 px-3 font-semibold text-white font-sans">${s.tag}</td>
+                <td class="py-2.5 px-3 font-semibold text-white font-sans">${escapeHtml(s.tag)}</td>
                 <td class="py-2.5 px-3 text-center">${badge}</td>
                 <td class="py-2.5 px-3 text-right">${s.trades}</td>
                 <td class="py-2.5 px-3 text-right font-bold ${s.winRate >= 50 ? 'text-winGreen' : 'text-slate-300'}">${s.winRate}%</td>
@@ -2656,15 +2670,27 @@ window.DeltaApp = (function() {
   }
 
   function saveAppSettings() {
-    const token = document.getElementById('ghTokenInput')?.value.trim();
-    const owner = document.getElementById('ghOwnerInput')?.value.trim();
-    const repo = document.getElementById('ghRepoInput')?.value.trim();
-    const geminiKey = document.getElementById('geminiKeyInput')?.value.trim();
+    const token = document.getElementById('ghTokenInput')?.value.trim() || '';
+    const owner = document.getElementById('ghOwnerInput')?.value.trim() || '';
+    const repo = document.getElementById('ghRepoInput')?.value.trim() || '';
+    const geminiKey = document.getElementById('geminiKeyInput')?.value.trim() || '';
 
     if (token) localStorage.setItem(DeltaConfig.STORAGE_KEYS.GH_PAT, token);
+    else localStorage.removeItem(DeltaConfig.STORAGE_KEYS.GH_PAT);
+
     if (owner) localStorage.setItem(DeltaConfig.STORAGE_KEYS.GH_OWNER, owner);
+    else localStorage.removeItem(DeltaConfig.STORAGE_KEYS.GH_OWNER);
+
     if (repo) localStorage.setItem(DeltaConfig.STORAGE_KEYS.GH_REPO, repo);
+    else localStorage.removeItem(DeltaConfig.STORAGE_KEYS.GH_REPO);
+
+    const prevGeminiKey = localStorage.getItem(DeltaConfig.STORAGE_KEYS.GEMINI_KEY) || '';
     if (geminiKey) localStorage.setItem(DeltaConfig.STORAGE_KEYS.GEMINI_KEY, geminiKey);
+    else localStorage.removeItem(DeltaConfig.STORAGE_KEYS.GEMINI_KEY);
+
+    if (prevGeminiKey !== geminiKey && window.DeltaCoach && typeof DeltaCoach.resetModelCache === 'function') {
+      DeltaCoach.resetModelCache();
+    }
 
     toggleGhSettings();
     alert("Settings saved locally!");
@@ -2696,19 +2722,29 @@ window.DeltaApp = (function() {
       keysToPurge.forEach(k => localStorage.removeItem(k));
       localStorage.setItem('dtj_schema_version', '3.5.7');
 
-      // 3. Clear Service Worker Cache Storage
+      // 3. Delete IndexedDB store so stale trades/tags don't linger
+      if (window.indexedDB) {
+        await new Promise((resolve) => {
+          const req = indexedDB.deleteDatabase('DeltaJournalDB');
+          req.onsuccess = resolve;
+          req.onerror = resolve;
+          req.onblocked = resolve;
+        });
+      }
+
+      // 4. Clear Service Worker Cache Storage
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map(k => caches.delete(k)));
       }
 
-      // 4. Reset chart engine state
+      // 5. Reset chart engine state
       if (window.DeltaLiveChart && typeof DeltaLiveChart.clearTradeState === 'function') {
         DeltaLiveChart.clearTradeState();
       }
 
-      // 5. Force hard refresh
-      window.location.reload(true);
+      // 6. Force hard refresh
+      window.location.reload();
     } catch (err) {
       console.warn("Notice during cache clear:", err);
       window.location.reload();

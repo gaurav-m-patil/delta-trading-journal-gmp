@@ -43,8 +43,25 @@
   transform: translateX(0) !important;
 }
 
-#aiSidebar, #ghSettingsModal, #imageViewerModal {
+#ghSettingsModal, #imageViewerModal {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
 }
 
 /* Tag Pills */
@@ -65,7 +82,8 @@
   filter: brightness(1.15);
 }
 .smc-tag-pill.active {
-  ring: 2px solid #ffffff;
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 /* Edge Tier Badges */

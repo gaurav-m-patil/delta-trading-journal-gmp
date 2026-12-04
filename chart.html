@@ -2,13 +2,14 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <title>Delta India Live Chart Terminal · BTC/USD 15m</title>
   <meta name="theme-color" content="#080b11">
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/app.css?v=3.6.3">
+  <link rel="stylesheet" href="css/app.css?v=4.0.0">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -36,7 +37,7 @@
     }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col font-sans select-none">
+<body class="h-[100dvh] w-screen flex flex-col font-sans select-none overflow-hidden">
   <!-- Cybernetic Screen Execution Pulse -->
   <div id="cyberPulseOverlay"></div>
 
@@ -121,7 +122,7 @@
   </header>
 
   <!-- Live Chart Canvas Area -->
-  <main style="height: calc(100vh - 56px); width: 100%; position: relative; overflow: hidden; background: #0b0f17;" class="flex-1 relative w-full h-[calc(100vh-56px)] bg-[#0b0f17] overflow-hidden">
+  <main style="width: 100%; position: relative; overflow: hidden; background: #0b0f17;" class="flex-1 min-h-0 relative w-full bg-[#0b0f17] overflow-hidden">
     <!-- TradingView OHLCV Legend in Top-Left Corner -->
     <div id="tvChartLegend" class="absolute top-2 left-3 z-20 pointer-events-none flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-300">
       <div class="flex items-center gap-1.5 font-bold text-white">
@@ -138,10 +139,10 @@
       </div>
     </div>
 
-    <div id="tvLiveChartContainer" style="width: 100%; height: 100%; position: relative; min-height: 450px;" class="w-full h-full min-h-[450px] relative"></div>
+    <div id="tvLiveChartContainer" style="width: 100%; height: 100%; position: relative;" class="w-full h-full min-h-[280px] relative"></div>
 
-    <!-- Floating Compact Trade Cockpit Bar (Hidden on Mobile by default / Sleek Collapsible Toggle) -->
-    <div id="tvPositionToolCockpit" class="hidden sm:flex absolute top-10 left-3 max-w-xl p-2 sm:p-2.5 rounded-xl glass-cockpit shadow-2xl flex-col sm:flex-row items-center justify-between gap-2 z-20 transition-all font-mono border border-borderDark/80 backdrop-blur-md bg-slate-900/85">
+    <!-- Floating Compact Trade Cockpit Bar (Accessible on Mobile & Desktop) -->
+    <div id="tvPositionToolCockpit" class="flex absolute bottom-2 left-2 right-2 sm:bottom-auto sm:right-auto sm:top-10 sm:left-3 max-w-xl p-2 sm:p-2.5 rounded-xl glass-cockpit shadow-2xl flex-col sm:flex-row items-center justify-between gap-2 z-20 transition-all font-mono border border-borderDark/80 backdrop-blur-md bg-slate-900/85">
       <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
         <div id="ptDirectionBadge" class="h-7 w-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
           <i class="fa-solid fa-radar animate-pulse"></i>
@@ -369,13 +370,13 @@
   </div>
 
   <!-- Scripts -->
-  <script src="vendor/lightweight-charts.js?v=3.7.0"></script>
-  <script src="js/config.js?v=3.7.0"></script>
-  <script src="js/db.js?v=3.7.0"></script>
-  <script src="js/smc-strategy.js?v=3.8.0"></script>
-  <script src="js/macro-sentinel.js?v=3.8.0"></script>
-  <script src="js/paper-fund.js?v=3.8.0"></script>
-  <script src="js/chart-engine.js?v=3.8.0"></script>
+  <script src="vendor/lightweight-charts.js?v=4.0.0"></script>
+  <script src="js/config.js?v=4.0.0"></script>
+  <script src="js/db.js?v=4.0.0"></script>
+  <script src="js/smc-strategy.js?v=4.0.0"></script>
+  <script src="js/macro-sentinel.js?v=4.0.0"></script>
+  <script src="js/paper-fund.js?v=4.0.0"></script>
+  <script src="js/chart-engine.js?v=4.0.0"></script>
 
   <script>
     function toggleHtml5Fullscreen() {
@@ -415,6 +416,9 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js?v=4.0.0').catch(() => {});
+      }
       setTimeout(() => {
         if (window.DeltaLiveChart) {
           DeltaLiveChart.initChart();

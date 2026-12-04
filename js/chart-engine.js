@@ -26,6 +26,20 @@ window.DeltaLiveChart = (function() {
   let wsHeartbeatInterval = null;
   let candleData = [];
 
+  let wsReconnectAttempt = 0;
+  let tickerPollInFlight = false;
+  let positionBoxRafId = null;
+  let resizeDebounceTimer = null;
+  let sharedAudioCtx = null;
+
+  function schedulePositionBoxRender(trade) {
+    if (positionBoxRafId !== null) return;
+    positionBoxRafId = window.requestAnimationFrame(() => {
+      positionBoxRafId = null;
+      renderPositionBox(trade);
+    });
+  }
+
   const ASSET_CONFIGS = {
     BTC: {
       asset: 'BTC',
@@ -155,6 +169,82 @@ window.DeltaLiveChart = (function() {
       const volVal = (v !== undefined && v !== null) ? (typeof v === 'object' ? v.value : v) : (c ? (candleVolumeMap.get(c.time) || c.volume) : 0);
       volEl.innerText = volVal ? Math.round(volVal).toLocaleString() : '--';
     }
+    updateTodayRangeBadge();
+  }
+
+  let candleTimerInterval = null;
+
+  function computeTodayRangeStats() {
+    if (!candleData || candleData.length < 10) return null;
+    const dayBuckets = new Map();
+    for (const bar of candleData) {
+      const d = new Date((bar.time + 19800) * 1000);
+      const key = `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+      const existing = dayBuckets.get(key);
+      if (!existing) {
+        dayBuckets.set(key, { hi: bar.high, lo: bar.low });
+      } else {
+        if (bar.high > existing.hi) existing.hi = bar.high;
+        if (bar.low < existing.lo) existing.lo = bar.low;
+      }
+    }
+    const keys = Array.from(dayBuckets.keys());
+    if (keys.length === 0) return null;
+    const todayKey = keys[keys.length - 1];
+    const todayRange = dayBuckets.get(todayKey).hi - dayBuckets.get(todayKey).lo;
+    const priorKeys = keys.slice(-9, -1);
+    let avgRange = todayRange;
+    if (priorKeys.length > 0) {
+      const sum = priorKeys.reduce((acc, k) => acc + (dayBuckets.get(k).hi - dayBuckets.get(k).lo), 0);
+      avgRange = sum / priorKeys.length;
+    }
+    const pctOfNorm = avgRange > 0 ? Math.round((todayRange / avgRange) * 100) : 100;
+    return { todayRange, avgRange, pctOfNorm, daysCount: priorKeys.length };
+  }
+
+  function updateTodayRangeBadge() {
+    const badge = document.getElementById('tvCandleRangeBadge');
+    if (!badge) return;
+    const stats = computeTodayRangeStats();
+    const rangeEl = document.getElementById('tvTodayRangeText');
+    if (rangeEl && stats) {
+      const prec = activeAsset === 'BTC' ? 0 : 2;
+      const tone = stats.pctOfNorm >= 115 ? 'text-amber-300' : (stats.pctOfNorm <= 70 ? 'text-slate-400' : 'text-emerald-300');
+      rangeEl.innerHTML = `<span class="text-slate-400">Range</span> <strong class="text-white">$${stats.todayRange.toFixed(prec)}</strong> <span class="${tone} font-bold">(${stats.pctOfNorm}%${stats.daysCount > 0 ? ` · ${stats.daysCount}d norm` : ''})</span>`;
+    }
+  }
+
+  function startCandleCountdownOverlay() {
+    const container = document.getElementById('tvLiveChartContainer');
+    if (!container) return;
+    if (!document.getElementById('tvCandleRangeBadge')) {
+      const el = document.createElement('div');
+      el.id = 'tvCandleRangeBadge';
+      el.className = 'absolute top-2 right-16 z-20 pointer-events-none hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/85 border border-borderDark/80 backdrop-blur-sm text-[10px] font-mono shadow-lg';
+      el.innerHTML = `
+        <span class="text-indigo-300 font-bold tabular-nums" id="tvCandleCountdownText">--:--</span>
+        <span class="text-slate-600">|</span>
+        <span id="tvTodayRangeText" class="text-slate-300">Range --</span>
+      `;
+      container.appendChild(el);
+    }
+    if (candleTimerInterval) clearInterval(candleTimerInterval);
+    const tfSecsMap = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 };
+    const tick = () => {
+      const cdEl = document.getElementById('tvCandleCountdownText');
+      if (!cdEl) return;
+      const period = tfSecsMap[activeTimeframe] || 900;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = period - (nowSec % period);
+      const h = Math.floor(rem / 3600);
+      const m = Math.floor((rem % 3600) / 60);
+      const s = rem % 60;
+      cdEl.textContent = h > 0
+        ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
+    tick();
+    candleTimerInterval = setInterval(tick, 1000);
   }
 
   let cachedDeltaTickers = null;
@@ -338,7 +428,10 @@ window.DeltaLiveChart = (function() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+          sharedAudioCtx = new AudioCtx();
+        }
+        const ctx = sharedAudioCtx;
         if (ctx.state === 'suspended') ctx.resume();
         const now = ctx.currentTime;
         const osc = ctx.createOscillator();
@@ -376,10 +469,11 @@ window.DeltaLiveChart = (function() {
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
           osc.start(now);
           osc.stop(now + 0.36);
-        } else if (type === 'click') {
+        } else {
+          // 'click' and 'modal' crisp UI feedback
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1200, now);
-          gain.gain.setValueAtTime(0.04, now);
+          osc.frequency.setValueAtTime(type === 'modal' ? 920 : 1200, now);
+          gain.gain.setValueAtTime(0.035, now);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
           osc.start(now);
           osc.stop(now + 0.05);
@@ -693,15 +787,19 @@ window.DeltaLiveChart = (function() {
       return distA - distB;
     });
 
+    const assetStep = (ASSET_CONFIGS[activeAsset] && ASSET_CONFIGS[activeAsset].strikeStep) || 200;
+    const atmTolerance = assetStep * 1.75;
+    const otmTolerance = assetStep * 2.25;
+
     const atmCandidate = nearestContracts[0];
-    const isLiveAtmMatch = atmCandidate && Math.abs(parseFloat(atmCandidate.strike_price) - spotPrice) <= 350;
+    const isLiveAtmMatch = atmCandidate && Math.abs(parseFloat(atmCandidate.strike_price) - spotPrice) <= atmTolerance;
 
     const nextOtmCandidate = nearestContracts.find(c => {
       const s = parseFloat(c.strike_price);
       if (isCall) {
-        return s > spotPrice && (s - spotPrice) <= 450;
+        return s > spotPrice && (s - spotPrice) <= otmTolerance;
       } else {
-        return s < spotPrice && (spotPrice - s) <= 450;
+        return s < spotPrice && (spotPrice - s) <= otmTolerance;
       }
     });
 
@@ -716,8 +814,8 @@ window.DeltaLiveChart = (function() {
       const dynGainPct = Math.max(65, Math.round((projPts / mark) * 100));
       const target = Math.round((mark + (mark * (dynGainPct / 100))) * 10) / 10;
       const targetGainPct = `+${dynGainPct}%`;
-      const tp1Price = Math.round(mark * 1.50 * 10) / 10;
-      const tp1GainPct = "+50.0%";
+      const tp1Price = Math.round(mark * 1.45 * 10) / 10;
+      const tp1GainPct = "+45.0%";
       const stop = Math.round((mark * 0.7) * 10) / 10;
       const bestBid = parseFloat(best.best_bid) || mark;
       const bestAsk = parseFloat(best.best_ask) || mark;
@@ -958,25 +1056,21 @@ window.DeltaLiveChart = (function() {
         tickMarkFormatter: (time, tickMarkType) => {
           const d = new Date(time * 1000);
           if (tickMarkType <= 2) {
-            // Day or month transition label (e.g. "16 Nov")
-            return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+            return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
           }
-          const hours = String(d.getHours()).padStart(2, '0');
-          const mins = String(d.getMinutes()).padStart(2, '0');
-          return `${hours}:${mins}`;
+          return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
         }
       },
       localization: {
         dateFormat: 'yyyy-MM-dd',
         timeFormatter: (time) => {
           const d = new Date(time * 1000);
-          const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
-          const day = d.toLocaleDateString('en-US', { day: '2-digit' });
-          const month = d.toLocaleDateString('en-US', { month: 'short' });
-          const year = d.toLocaleDateString('en-US', { year: '2-digit' });
-          const hours = String(d.getHours()).padStart(2, '0');
-          const mins = String(d.getMinutes()).padStart(2, '0');
-          return `${dayName} ${day} ${month} '${year}  ${hours}:${mins}`;
+          const dayName = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' });
+          const day = d.toLocaleDateString('en-US', { day: '2-digit', timeZone: 'Asia/Kolkata' });
+          const month = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'Asia/Kolkata' });
+          const year = d.toLocaleDateString('en-US', { year: '2-digit', timeZone: 'Asia/Kolkata' });
+          const hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
+          return `${dayName} ${day} ${month} '${year}  ${hm}`;
         }
       },
       rightPriceScale: {
@@ -1082,9 +1176,12 @@ window.DeltaLiveChart = (function() {
       }
     });
 
-    // Keep position box locked to candles during pan / zoom
-    chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
-      renderPositionBox(selectedTrade);
+    // Keep position box locked to candles during pan / zoom (rAF throttled) + lazy-load older history
+    chart.timeScale().subscribeVisibleLogicalRangeChange((logicalRange) => {
+      schedulePositionBoxRender(selectedTrade);
+      if (logicalRange && logicalRange.from < 25 && !isFetchingOlderHistory && !historyExhausted && candleData.length > 0) {
+        loadOlderHistoryChunk();
+      }
     });
 
     // Subscribe to chart clicks to select nearest verified trade for the active asset
@@ -1099,19 +1196,22 @@ window.DeltaLiveChart = (function() {
       }
     });
 
-    // Responsive window & container resizing
+    // Responsive window & container resizing (debounced)
     const updateChartDimensions = () => {
-      if (chart && container) {
-        const isStandalonePage = !!document.getElementById('btnFullscreenApi') || window.location.pathname.includes('chart.html');
-        const cH = container.clientHeight;
-        const targetHeight = Math.max(250, (isStandalonePage && cH > 200) ? cH : (cH > 480 ? cH : (window.innerWidth < 640 ? 350 : 430)));
-        const targetWidth = Math.max(300, container.clientWidth || (window.innerWidth > 32 ? (window.innerWidth - 32) : 800));
-        chart.applyOptions({
-          width: targetWidth,
-          height: targetHeight
-        });
-        renderPositionBox(selectedTrade);
-      }
+      clearTimeout(resizeDebounceTimer);
+      resizeDebounceTimer = setTimeout(() => {
+        if (chart && container) {
+          const isStandalonePage = !!document.getElementById('btnFullscreenApi') || window.location.pathname.includes('chart.html');
+          const cH = container.clientHeight;
+          const targetHeight = Math.max(250, (isStandalonePage && cH > 200) ? cH : (cH > 480 ? cH : (window.innerWidth < 640 ? 350 : 430)));
+          const targetWidth = Math.max(300, container.clientWidth || (window.innerWidth > 32 ? (window.innerWidth - 32) : 800));
+          chart.applyOptions({
+            width: targetWidth,
+            height: targetHeight
+          });
+          schedulePositionBoxRender(selectedTrade);
+        }
+      }, 60);
     };
 
     window.addEventListener('resize', updateChartDimensions);
@@ -1120,35 +1220,130 @@ window.DeltaLiveChart = (function() {
       try {
         const ro = new ResizeObserver((entries) => {
           if (!entries || !entries.length) return;
-          const entry = entries[0];
-          const w = Math.floor(entry.contentRect.width);
-          const h = Math.floor(entry.contentRect.height);
-          if (w > 50 && h > 50 && chart) {
-            const isStandalonePage = !!document.getElementById('btnFullscreenApi') || window.location.pathname.includes('chart.html');
-            const targetHeight = Math.max(250, (isStandalonePage && h > 200) ? h : (h > 480 ? h : (window.innerWidth < 640 ? 350 : 430)));
-            chart.applyOptions({ width: Math.max(300, w), height: targetHeight });
-            renderPositionBox(selectedTrade);
-          }
+          updateChartDimensions();
         });
         ro.observe(container);
       } catch (e) {}
     }
 
     isInitialized = true;
+    startCandleCountdownOverlay();
     loadTimeframe(activeTimeframe);
   }
 
   let deltaTickerPollInterval = null;
 
   let loadTimeframeSeq = 0;
+  let isFetchingOlderHistory = false;
+  let historyExhausted = false;
+  const deltaHistoryCache = new Map();
+
+  const DELTA_RES_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 };
 
   /**
-   * Loads historical candles and connects live WebSocket for selected timeframe.
+   * Fetches one paginated chunk (up to 2,000 candles) from Delta Exchange India /v2/history/candles.
+   */
+  async function fetchDeltaCandleChunk(deltaRes, symbol, startTs, endTs) {
+    const cacheKey = `${symbol}:${deltaRes}:${startTs}:${endTs}`;
+    if (deltaHistoryCache.has(cacheKey)) {
+      return deltaHistoryCache.get(cacheKey);
+    }
+    const deltaUrl = `https://api.india.delta.exchange/v2/history/candles?resolution=${deltaRes}&symbol=${symbol}&start=${startTs}&end=${endTs}`;
+    const res = await fetch(deltaUrl, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const json = await res.json();
+    if (!json || !json.result || !Array.isArray(json.result) || json.result.length === 0) {
+      return [];
+    }
+    const parsed = json.result.map(c => ({
+      time: c.time,
+      open: parseFloat(c.open),
+      high: parseFloat(c.high),
+      low: parseFloat(c.low),
+      close: parseFloat(c.close),
+      volume: parseFloat(c.volume || 0)
+    })).filter(c => !isNaN(c.close) && c.close > 0).sort((a, b) => a.time - b.time);
+
+    if (parsed.length > 0) {
+      deltaHistoryCache.set(cacheKey, parsed);
+    }
+    return parsed;
+  }
+
+  function mergeAndDedupCandles(existing, incoming) {
+    const map = new Map();
+    for (const c of incoming) map.set(c.time, c);
+    for (const c of existing) map.set(c.time, c);
+    return Array.from(map.values()).sort((a, b) => a.time - b.time);
+  }
+
+  /**
+   * Lazy-loads older 2,000-candle chunks from Delta Exchange when user scrolls/pans left.
+   */
+  async function loadOlderHistoryChunk() {
+    if (isFetchingOlderHistory || historyExhausted || !candleData.length) return;
+    isFetchingOlderHistory = true;
+    const seqAtStart = loadTimeframeSeq;
+    const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
+    const deltaRes = resMapDelta[activeTimeframe] || '15m';
+    const barSec = DELTA_RES_SECONDS[activeTimeframe] || 900;
+    const chunkSec = barSec * 1900; // stay safely under Delta's 2,000-candle per-request cap
+
+    try {
+      const oldestTime = candleData[0].time;
+      const chunkEnd = oldestTime - 1;
+      const chunkStart = Math.max(0, chunkEnd - chunkSec);
+      const older = await fetchDeltaCandleChunk(deltaRes, activeDeltaSymbol, chunkStart, chunkEnd);
+      if (seqAtStart !== loadTimeframeSeq) return;
+      if (!older || older.length === 0 || older[0].time >= oldestTime) {
+        historyExhausted = true;
+        return;
+      }
+
+      const prevCount = candleData.length;
+      candleData = mergeAndDedupCandles(candleData, older);
+      const addedCount = candleData.length - prevCount;
+      if (addedCount <= 0) {
+        historyExhausted = true;
+        return;
+      }
+
+      candleVolumeMap.clear();
+      candleData.forEach(c => candleVolumeMap.set(c.time, c.volume));
+      volumeCapThreshold = calculateVolumeCapThreshold(candleData);
+
+      const currentRange = chart ? chart.timeScale().getVisibleLogicalRange() : null;
+      if (candleSeries) candleSeries.setData(candleData);
+      if (volumeSeries) {
+        volumeSeries.setData(candleData.map(c => ({
+          time: c.time,
+          value: getSoftCappedVolume(c.volume),
+          color: c.close >= c.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)'
+        })));
+      }
+      // Preserve viewport position after prepending older bars
+      if (chart && currentRange) {
+        chart.timeScale().setVisibleLogicalRange({
+          from: currentRange.from + addedCount,
+          to: currentRange.to + addedCount
+        });
+      }
+    } catch (e) {
+      console.warn("Lazy history load notice:", e);
+    } finally {
+      isFetchingOlderHistory = false;
+    }
+  }
+
+  /**
+   * Loads full paginated historical candles and connects live WebSocket for selected timeframe.
    * Uses Delta Exchange India (Primary - 100% reliable in India) with Binance as secondary fallback.
    */
   async function loadTimeframe(tf) {
     const currentSeq = ++loadTimeframeSeq;
     activeTimeframe = tf;
+    isFetchingOlderHistory = false;
+    historyExhausted = false;
     updateTimeframeButtons(tf);
 
     // 1. Close existing live WebSocket stream and polling if active
@@ -1162,43 +1357,32 @@ window.DeltaLiveChart = (function() {
     }
 
     const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
-    const lookbackSecMap = { '1m': 43200, '5m': 172800, '15m': 345600, '1h': 1296000, '4h': 3888000, '1D': 15552000 };
     const deltaRes = resMapDelta[tf] || '15m';
-    const end = Math.floor(Date.now() / 1000);
-    const start = end - (lookbackSecMap[tf] || 345600);
+    const barSec = DELTA_RES_SECONDS[tf] || 900;
+    const chunkSec = barSec * 1900; // 1,900 bars per request (< 2,000 Delta limit)
+    const initialChunks = (tf === '1D' || tf === '4h') ? 2 : 3; // Up to 5,700 candles on initial load
 
     let loadedBars = null;
 
-    // 2a. PRIMARY: Delta Exchange India Native Historical Candles (100% unblocked in India)
+    // 2a. PRIMARY: Delta Exchange India Paginated Historical Candles
     try {
-      const deltaUrl = `https://api.india.delta.exchange/v2/history/candles?resolution=${deltaRes}&symbol=${activeDeltaSymbol}&start=${start}&end=${end}`;
-      const res = await fetch(deltaUrl, { cache: 'no-store' });
-      if (res.ok) {
-        const json = await res.json();
-        if (json && json.result && Array.isArray(json.result) && json.result.length > 0) {
-          // Delta returns newest first; sort ascending for TradingView Lightweight Charts
-          const sorted = json.result.map(c => ({
-            time: c.time,
-            open: parseFloat(c.open),
-            high: parseFloat(c.high),
-            low: parseFloat(c.low),
-            close: parseFloat(c.close),
-            volume: parseFloat(c.volume || 0)
-          })).sort((a, b) => a.time - b.time);
-
-          // Deduplicate and filter out any invalid values
-          const clean = [];
-          const seen = new Set();
-          for (const c of sorted) {
-            if (!seen.has(c.time) && !isNaN(c.close) && c.close > 0) {
-              seen.add(c.time);
-              clean.push(c);
-            }
-          }
-          if (clean.length > 15) {
-            loadedBars = clean;
-          }
+      let combined = [];
+      let cursorEnd = Math.floor(Date.now() / 1000);
+      for (let page = 0; page < initialChunks; page++) {
+        const cursorStart = Math.max(0, cursorEnd - chunkSec);
+        const batch = await fetchDeltaCandleChunk(deltaRes, activeDeltaSymbol, cursorStart, cursorEnd);
+        if (currentSeq !== loadTimeframeSeq) return;
+        if (!batch || batch.length === 0) {
+          historyExhausted = true;
+          break;
         }
+        combined = mergeAndDedupCandles(combined, batch);
+        const minTime = batch[0].time;
+        if (minTime >= cursorEnd) break;
+        cursorEnd = minTime - 1;
+      }
+      if (combined.length > 15) {
+        loadedBars = combined;
       }
     } catch (e) {
       console.warn("Delta Exchange India candles fetch notice:", e);
@@ -1226,12 +1410,13 @@ window.DeltaLiveChart = (function() {
       }
     }
 
-    // 2c. TERTIARY: Coinbase Public BTC-USD Feed (100% open CORS worldwide)
-    if (!loadedBars) {
+    // 2c. TERTIARY: Coinbase Public Feed (asset-aware; skipped if asset has no Coinbase product)
+    const cbProduct = ASSET_CONFIGS[activeAsset] && ASSET_CONFIGS[activeAsset].coinbaseProduct;
+    if (!loadedBars && cbProduct) {
       try {
         const granMap = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 21600, '1D': 86400 };
         const gran = granMap[tf] || 900;
-        const cbRes = await fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${gran}`);
+        const cbRes = await fetch(`https://api.exchange.coinbase.com/products/${cbProduct}/candles?granularity=${gran}`);
         if (cbRes.ok) {
           const cbBars = await cbRes.json();
           // Coinbase returns [time, low, high, open, close, volume] sorted newest first
@@ -1310,8 +1495,15 @@ window.DeltaLiveChart = (function() {
         clearInterval(deltaTickerPollInterval);
         return;
       }
+      if (tickerPollInFlight) return;
+      tickerPollInFlight = true;
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
       try {
-        const res = await fetch(`https://api.india.delta.exchange/v2/tickers/${pollerDeltaSymbol}`, { cache: 'no-store' });
+        const res = await fetch(`https://api.india.delta.exchange/v2/tickers/${pollerDeltaSymbol}`, {
+          cache: 'no-store',
+          signal: ctrl ? ctrl.signal : undefined
+        });
         if (res.ok) {
           const json = await res.json();
           if (json && json.result && json.result.mark_price && activeAsset === pollerAsset) {
@@ -1323,7 +1515,11 @@ window.DeltaLiveChart = (function() {
             }
           }
         }
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        if (timer) clearTimeout(timer);
+        tickerPollInFlight = false;
+      }
     }, 3500);
   }
 
@@ -1372,6 +1568,7 @@ window.DeltaLiveChart = (function() {
 
       ws.onopen = () => {
         if (ws !== wsConnection) return;
+        wsReconnectAttempt = 0;
         wsLastTickTime = Date.now();
         const badge = document.getElementById('wsLiveBadge');
         if (badge) {
@@ -1428,13 +1625,18 @@ window.DeltaLiveChart = (function() {
             priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${updatedCandle.close >= updatedCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
           }
 
-          // If candle closed, refresh analysis
+          // If candle closed, refresh analysis without duplicating last timestamp
           if (k.x) {
-            candleData.push(updatedCandle);
+            const lastBar = candleData[candleData.length - 1];
+            if (lastBar && lastBar.time === updatedCandle.time) {
+              candleData[candleData.length - 1] = updatedCandle;
+            } else {
+              candleData.push(updatedCandle);
+            }
             runSMCAnalysisAndBacktest();
           } else {
-            // Keep position box aligned with live ticks
-            if (selectedTrade) renderPositionBox(selectedTrade);
+            // Keep position box aligned with live ticks (rAF throttled)
+            if (selectedTrade) schedulePositionBoxRender(selectedTrade);
           }
         } catch (e) {
           console.error("WS parse error:", e);
@@ -1443,6 +1645,8 @@ window.DeltaLiveChart = (function() {
 
       ws.onclose = () => {
         if (ws !== wsConnection) return;
+        wsReconnectAttempt = Math.min(wsReconnectAttempt + 1, 5);
+        const delayMs = Math.min(30000, 3000 * Math.pow(1.5, wsReconnectAttempt - 1));
         const badge = document.getElementById('wsLiveBadge');
         if (badge) {
           badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30";
@@ -1450,7 +1654,7 @@ window.DeltaLiveChart = (function() {
         }
         setTimeout(() => {
           if (ws === wsConnection && activeTimeframe) connectLiveWebSocket(TIMEFRAME_MAP[activeTimeframe] || '15m');
-        }, 3000);
+        }, delayMs);
       };
     } catch (err) {
       console.warn("WebSocket init notice:", err);
@@ -2586,7 +2790,7 @@ window.DeltaLiveChart = (function() {
                   </div>
                   <div>
                     <div class="flex items-center justify-between">
-                      <span>• <strong class="text-indigo-300">Stage 2 (75% Milestone Ratchet):</strong> At 75% target path ($59,191 spot), lock minimum +100% floor on remaining 50% runner.</span>
+                      <span>• <strong class="text-indigo-300">Stage 2 (75% Milestone Ratchet):</strong> At 75% target path ($${((trade.entry || 0) + (((trade.tp || 0) - (trade.entry || 0)) * 0.75)).toLocaleString('en-US', { maximumFractionDigits: 2 })} spot), lock minimum +100% floor on remaining 50% runner.</span>
                       <span class="text-[9px] ${isTier2Locked ? 'text-indigo-300 font-bold' : 'text-slate-400'}">${isTier2Locked ? '✓ ENGAGED' : 'MONITORING SPOT'}</span>
                     </div>
                   </div>
@@ -2800,23 +3004,26 @@ Expected Profit: +50% Option Gross / +40% Net`;
         // Apply institutional anti-clustering deduplication and plot distinct verified markers
         applyVerifiedChartMarkers(assetTrades);
 
-        // Start automated background polling (every 25s) so trades alerted on Telegram map to the chart in real time
+        // Start automated background polling (every 25s) so any active/resolved trade updates sync to chart & cockpit
         if (!window._sentinelFirestorePollInterval) {
           window._sentinelFirestorePollInterval = setInterval(async () => {
             try {
               if (window.DeltaDB && typeof DeltaDB.fetchSignalTradesFromFirestore === 'function') {
                 const fresh = await DeltaDB.fetchSignalTradesFromFirestore();
                 if (fresh && fresh.length > 0) {
-                  const currLen = currentMasterTrades ? currentMasterTrades.length : 0;
-                  const freshLen = fresh.length;
-                  const latestFreshTime = fresh[0] ? fresh[0].time : 0;
-                  const latestCurrTime = (currentMasterTrades && currentMasterTrades[0]) ? currentMasterTrades[0].time : 0;
-                  const latestFreshOutcome = fresh[0] ? fresh[0].outcome : "";
-                  const latestCurrOutcome = (currentMasterTrades && currentMasterTrades[0]) ? currentMasterTrades[0].outcome : "";
-                  if (freshLen !== currLen || latestFreshTime !== latestCurrTime || latestFreshOutcome !== latestCurrOutcome) {
-                    console.log("[ChartEngine] Live Sentinel trade update synchronized from Firestore (diff detected):", freshLen);
+                  const sigFn = (list) => (list || []).slice(0, 50).map(t => `${t.id}:${t.outcome}:${!!t.reachedTp1}:${t.markPrice || 0}`).join('|');
+                  if (sigFn(fresh) !== sigFn(currentMasterTrades)) {
+                    console.log("[ChartEngine] Live Sentinel trade update synchronized from Firestore (diff detected):", fresh.length);
                     currentMasterTrades = fresh;
                     const freshFiltered = filterTradesForActiveAsset(fresh);
+                    if (selectedTrade) {
+                      const updatedSel = freshFiltered.find(t => t.id === selectedTrade.id);
+                      if (updatedSel) {
+                        selectedTrade = updatedSel;
+                        updatePositionToolCockpit(updatedSel);
+                        schedulePositionBoxRender(updatedSel);
+                      }
+                    }
                     renderTradesTable(freshFiltered);
                     applyVerifiedChartMarkers(freshFiltered);
                   }

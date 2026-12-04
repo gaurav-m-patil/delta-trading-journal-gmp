@@ -4,8 +4,37 @@ import json
 import hmac
 import hashlib
 import base64
+import tempfile
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from datetime import datetime, timezone, timedelta
+
+def _build_http_session():
+    session = requests.Session()
+    retry = Retry(total=3, backoff_factor=0.6, status_forcelist=[429, 500, 502, 503, 504])
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+HTTP_SESSION = _build_http_session()
+
+def atomic_write_json(path, payload, indent=2):
+    parent = os.path.dirname(os.path.abspath(path)) or "."
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=indent)
+        os.replace(tmp_path, path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
 
 API_KEY = os.environ.get("DELTA_API_KEY", "").strip()
 API_SECRET = os.environ.get("DELTA_API_SECRET", "").strip()
@@ -31,11 +60,12 @@ def get_signature(secret, method, path, query=""):
 
 def get_ts_us(item):
     ts_str = str(item.get("created_at") or item.get("updated_at") or "")
-    if "T" in ts_str: return int(datetime.fromisoformat(ts_str.replace("Z", "+00:00")).timestamp() * 1000000)
+    if "T" in ts_str:
+        return int(datetime.fromisoformat(ts_str.replace("Z", "+00:00")).timestamp() * 1000000)
     try:
         num = int(ts_str)
         return num * 1000000 if num < 10**12 else num
-    except:
+    except (ValueError, TypeError):
         return int(time.time() * 1000000)
 
 def extract_api_data(path, existing_items=None):
@@ -360,9 +390,8 @@ def main():
     raw_dump["wallet_txs"] = wallet_txs
     raw_dump["orders"] = orders
 
-    # 2. Save local bootstrap JSON
-    with open(RAW_DATA_FILE, "w") as f:
-        json.dump(raw_dump, f, indent=2)
+    # 2. Save local bootstrap JSON atomically
+    atomic_write_json(RAW_DATA_FILE, raw_dump, indent=2)
 
     # 3. Incremental Zero-Cost Sync to Firebase Firestore (last 4 days active window)
     if orders:

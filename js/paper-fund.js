@@ -34,14 +34,30 @@ window.DeltaPaperFund = (function() {
     return raw ? parseFloat(raw) : DEFAULT_CAPITAL;
   }
 
+  const lastPortfolioByAsset = {};
+
   function resetPortfolio(asset = null) {
     const keyCap = asset ? `${STORAGE_KEY_CUSTOM_CAPITAL}_${asset}` : STORAGE_KEY_CUSTOM_CAPITAL;
     const keyRisk = asset ? `${STORAGE_KEY_RISK_MODEL}_${asset}` : STORAGE_KEY_RISK_MODEL;
     localStorage.setItem(keyCap, DEFAULT_CAPITAL.toString());
     localStorage.setItem(keyRisk, 'BALANCED');
-    if (window.DeltaLiveChart && typeof DeltaLiveChart.clearTradeState === 'function') {
-      DeltaLiveChart.clearTradeState();
+    if (asset && lastPortfolioByAsset[asset.toUpperCase()]) {
+      delete lastPortfolioByAsset[asset.toUpperCase()];
     }
+  }
+
+  function resolveTpPrices(opt, buyPrice, exitOpt) {
+    const tp1Price = (opt && opt.tp1Price > 0) ? opt.tp1Price : Math.round(buyPrice * 1.45 * 10) / 10;
+    const tp2Price = (opt && opt.targetPrice > 0) ? opt.targetPrice : (exitOpt || Math.round(buyPrice * 2.00 * 10) / 10);
+    return { tp1Price, tp2Price };
+  }
+
+  function getPortfolio(asset = null) {
+    if (asset) {
+      const key = String(asset).toUpperCase();
+      if (lastPortfolioByAsset[key]) return lastPortfolioByAsset[key];
+    }
+    return lastRenderedPortfolio || null;
   }
 
   /**
@@ -107,8 +123,7 @@ window.DeltaPaperFund = (function() {
 
       if (isSkipped) {
         if (estOutcome === "WIN") {
-          const tp1Price = (opt && opt.tp1Price > 0) ? opt.tp1Price : Math.round(buyPrice * 1.50 * 10) / 10;
-          const tp2Price = (opt && opt.targetPrice > 0) ? opt.targetPrice : (t.exitOpt || Math.round(buyPrice * 1.50 * 10) / 10);
+          const { tp1Price, tp2Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
           estSellPrice = Math.round(((tp1Price * 0.5) + (tp2Price * 0.5)) * 10) / 10;
         } else {
           estSellPrice = (opt && opt.stopPrice > 0) ? opt.stopPrice : Math.round(buyPrice * 0.7 * 10) / 10;
@@ -116,20 +131,21 @@ window.DeltaPaperFund = (function() {
         estPnlPts = Math.round((estSellPrice - buyPrice) * 10) / 10;
         const estPnlPct = buyPrice > 0 ? (estPnlPts / buyPrice) : 0;
         estPnlPctStr = `${estPnlPts >= 0 ? '+' : ''}${(estPnlPct * 100).toFixed(1)}%`;
-        const simMarginInr = Math.round(currentBalance * allocPct);
+        const simMarginInr = Math.round(Math.max(0, currentBalance) * allocPct);
         const simGrossInr = Math.round(simMarginInr * estPnlPct);
-        estNetPnlInr = simGrossInr > 0 ? (simGrossInr - Math.round(simGrossInr * 0.15)) : simGrossInr;
+        const simFeeInr = simGrossInr > 0 ? Math.round(simGrossInr * 0.15) : Math.round(simMarginInr * 0.005);
+        estNetPnlInr = simGrossInr - simFeeInr;
       }
 
       if (t.outcome === "WIN") {
-        // Scaled Exit: 50% booked at TP1 (+50%), remaining 50% runner closed at TP2 (structural target)
-        const tp1Price = (opt && opt.tp1Price > 0) ? opt.tp1Price : Math.round(buyPrice * 1.50 * 10) / 10;
-        const tp2Price = (opt && opt.targetPrice > 0) ? opt.targetPrice : (t.exitOpt || Math.round(buyPrice * 1.50 * 10) / 10);
+        // Scaled Exit: 50% booked at TP1 (+45%), remaining 50% runner closed at TP2 (structural target)
+        const { tp1Price, tp2Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
         sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(((tp1Price * 0.5) + (tp2Price * 0.5)) * 10) / 10;
         isResolved = true;
       } else if (t.outcome === "BE_WIN") {
-        // Trailed Stop-Loss Simulation (50% locked at TP1 (+50%), remainder exited at Breakeven -> Net +25%)
-        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round((buyPrice * 1.25) * 10) / 10;
+        // Trailed Stop-Loss Simulation (50% locked at TP1, remainder exited at Breakeven)
+        const { tp1Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
+        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(((tp1Price * 0.5) + (buyPrice * 0.5)) * 10) / 10;
         isResolved = true;
       } else if (t.outcome === "LOSS") {
         sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : ((opt && opt.stopPrice > 0) ? opt.stopPrice : Math.round(buyPrice * 0.7 * 10) / 10);
@@ -139,12 +155,12 @@ window.DeltaPaperFund = (function() {
         sellPrice = estSellPrice;
         isResolved = true;
       } else if (t.outcome === "TIMEOUT") {
-        sellPrice = Math.round(buyPrice * 0.82 * 10) / 10;
+        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(buyPrice * 0.90 * 10) / 10;
         isResolved = true;
       } else {
         // ACTIVE
         const isTp1Reached = !!(t.reachedTp1 || t.reached_tp1);
-        const tp1Price = (opt && opt.tp1Price > 0) ? opt.tp1Price : Math.round(buyPrice * 1.50 * 10) / 10;
+        const { tp1Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
         const currentLive = (opt && opt.markPrice > 0) ? opt.markPrice : ((t.markPrice && t.markPrice > 0) ? t.markPrice : buyPrice);
         if (isTp1Reached) {
           // 50% booked at TP1, 50% active runner at current live mark
@@ -160,13 +176,13 @@ window.DeltaPaperFund = (function() {
       const pnlPctStr = isSkipped ? estPnlPctStr : `${pnlPts >= 0 ? '+' : ''}${(pnlPct * 100).toFixed(1)}%`;
 
       // Real Position allocation in INR for this setup (Zero capital at risk if Estimation / skipped by 2-SL rule)
-      const allocatedInr = isSkipped ? 0 : Math.round(currentBalance * allocPct);
+      const allocatedInr = isSkipped ? 0 : Math.round(Math.max(0, currentBalance) * allocPct);
 
       // Delta Exchange India transaction fee + 18% GST modeling
       const grossPnlInr = isSkipped ? 0 : Math.round(allocatedInr * pnlPct);
-      // Profitable option fee: ~12-15% of gross profits; Loss fee: 0.4% maker/taker
+      // Profitable option fee: ~12-15% of gross profits; Loss fee: 0.5% maker/taker + GST
       const feeInr = isSkipped ? 0 : (grossPnlInr > 0 ? Math.round(grossPnlInr * 0.15) : Math.round(allocatedInr * 0.005));
-      const netPnlInr = isSkipped ? 0 : (grossPnlInr > 0 ? (grossPnlInr - feeInr) : grossPnlInr);
+      const netPnlInr = isSkipped ? 0 : (grossPnlInr - feeInr);
 
       if (isResolved) {
         if (!isSkipped) {
@@ -211,7 +227,7 @@ window.DeltaPaperFund = (function() {
     const maxDrawdownPct = peakEquity > 0 ? Math.round((maxDrawdownInr / peakEquity) * 1000) / 10 : 0;
     const currentEquity = currentBalance + unrealizedPnlInr;
 
-    return {
+    const result = {
       startingCapital,
       currentBalance,
       currentEquity,
@@ -228,6 +244,11 @@ window.DeltaPaperFund = (function() {
       asset: targetAsset,
       trades: processedTrades
     };
+    if (targetAsset) {
+      lastPortfolioByAsset[targetAsset.toUpperCase()] = result;
+    }
+    lastRenderedPortfolio = result;
+    return result;
   }
 
   let lastRenderedContainerId = null;
@@ -383,10 +404,10 @@ window.DeltaPaperFund = (function() {
                   <i class="fa-solid fa-shield-halved"></i> 🛡️ Risk Guard: 🟢 Normal (${todayLosses}/2 Limit)
                 </span>
               `}
-              <button onclick="DeltaPaperFund.promptRiskModelChange()" class="px-3 py-1.5 rounded-xl bg-panelDark hover:bg-borderDark text-slate-300 text-xs font-bold transition-colors flex items-center gap-1.5 border border-borderDark">
+              <button onclick="DeltaPaperFund.promptRiskModelChange('${portfolio.asset || ''}')" class="px-3 py-1.5 rounded-xl bg-panelDark hover:bg-borderDark text-slate-300 text-xs font-bold transition-colors flex items-center gap-1.5 border border-borderDark">
                 <i class="fa-solid fa-sliders text-indigo-400"></i> Mode: ${portfolio.riskModel}
               </button>
-              <button onclick="DeltaPaperFund.resetPortfolioPrompt()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-colors flex items-center gap-1.5">
+              <button onclick="DeltaPaperFund.resetPortfolioPrompt('${portfolio.asset || ''}')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-colors flex items-center gap-1.5">
                 <i class="fa-solid fa-rotate-left"></i> Reset ₹1L
               </button>
             </div>
@@ -744,6 +765,7 @@ window.DeltaPaperFund = (function() {
     setRiskModel,
     getStartingCapital,
     resetPortfolio,
+    getPortfolio,
     calculatePortfolio,
     renderExecutiveBanner,
     renderPaperPortfolioTab,

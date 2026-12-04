@@ -191,8 +191,8 @@ window.DeltaDB = (function() {
         pos.sellValue += (order.filledSize * fillPrice);
       }
 
-      // Check if position closed
-      if (Math.abs(pos.netPosition) < 1e-6 || (pos.buySize > 0 && pos.sellSize >= pos.buySize)) {
+      // Check if position closed (net position returned to zero)
+      if (Math.abs(pos.netPosition) < 1e-6) {
         const { dayKey, monthKey } = getIstDayKey(pos.lastTime);
         const baseBrokerage = pos.total_fee / 1.18;
         const gst = pos.total_fee - baseBrokerage;
@@ -202,7 +202,7 @@ window.DeltaDB = (function() {
         const avgEntry = pos.buySize > 0 ? (pos.buyValue / pos.buySize) : 0;
         const avgExit = pos.sellSize > 0 ? (pos.sellValue / pos.sellSize) : 0;
 
-        const tradeId = `trd_${pos.symbol}_${pos.lastTime.getTime()}`;
+        const tradeId = `trd_${pos.symbol.replace(/-/g, '_')}_${pos.lastTime.getTime()}`;
 
         closedTrades.push({
           id: tradeId,
@@ -246,7 +246,7 @@ window.DeltaDB = (function() {
         const gst = pos.total_fee - baseBrokerage;
         const netPnl = pos.gross_pnl - pos.total_fee;
         const holdDurationSec = Math.max(0, Math.round((pos.lastTime - pos.startTime) / 1000));
-        const tradeId = `trd_${pos.symbol}_${pos.lastTime.getTime()}`;
+        const tradeId = `trd_${pos.symbol.replace(/-/g, '_')}_${pos.lastTime.getTime()}`;
 
         closedTrades.push({
           id: tradeId,
@@ -410,9 +410,6 @@ window.DeltaDB = (function() {
           const syncDate = new Date(isoSync);
           if (!isNaN(syncDate.getTime())) {
             localStorage.setItem(DeltaConfig.STORAGE_KEYS.LAST_SYNC, syncDate.toISOString());
-            if (typeof checkSyncFreshness === 'function') {
-              checkSyncFreshness();
-            }
           }
         } catch (e) {}
       }
@@ -426,29 +423,30 @@ window.DeltaDB = (function() {
 
       let newlyAdded = 0;
       let updatedCount = 0;
+      const toPersist = [];
 
       for (const t of freshTrades) {
         const existing = localMap.get(t.id);
         if (!existing) {
-          // Brand new trade (e.g. today's newly synced trade)
-          await putToStore(STORE_TRADES, t);
           localMap.set(t.id, t);
+          toPersist.push(t);
           newlyAdded++;
-        } else {
-          // Check if status or PnL was updated from an open to closed position
-          if (existing.status !== t.status || Math.abs((existing.net_pnl || 0) - (t.net_pnl || 0)) > 0.01) {
-            const merged = {
-              ...t,
-              tags: existing.tags || [],
-              notes: existing.notes || "",
-              screenshots: existing.screenshots || [],
-              executionDiscipline: existing.executionDiscipline || 5
-            };
-            await putToStore(STORE_TRADES, merged);
-            localMap.set(t.id, merged);
-            updatedCount++;
-          }
+        } else if (existing.status !== t.status || Math.abs((existing.net_pnl || 0) - (t.net_pnl || 0)) > 0.01) {
+          const merged = {
+            ...t,
+            tags: existing.tags || [],
+            notes: existing.notes || "",
+            screenshots: existing.screenshots || [],
+            executionDiscipline: existing.executionDiscipline || 5
+          };
+          localMap.set(t.id, merged);
+          toPersist.push(merged);
+          updatedCount++;
         }
+      }
+
+      if (toPersist.length > 0) {
+        await bulkInsertTrades(Array.from(localMap.values()));
       }
 
       if (newlyAdded > 0 || updatedCount > 0 || forceNotify || inMemoryTrades.length === 0) {
@@ -611,13 +609,17 @@ window.DeltaDB = (function() {
       if (progressCallback) progressCallback(committed, total);
     }
 
-    // Also commit aggregated daily summaries for fast 0-cost reads
-    const dailyBatch = firestoreDb.batch();
-    Object.values(inMemoryDailyMap).forEach(d => {
-      const docRef = firestoreDb.collection(DeltaConfig.FIRESTORE_COLLECTIONS.DAILY_METRICS).doc(d.dateKey);
-      dailyBatch.set(docRef, d, { merge: true });
-    });
-    await dailyBatch.commit();
+    // Also commit aggregated daily summaries in 500-op chunks
+    const dailyValues = Object.values(inMemoryDailyMap);
+    for (let i = 0; i < dailyValues.length; i += 450) {
+      const dailyChunk = dailyValues.slice(i, i + 450);
+      const dailyBatch = firestoreDb.batch();
+      dailyChunk.forEach(d => {
+        const docRef = firestoreDb.collection(DeltaConfig.FIRESTORE_COLLECTIONS.DAILY_METRICS).doc(d.dateKey);
+        dailyBatch.set(docRef, d, { merge: true });
+      });
+      await dailyBatch.commit();
+    }
 
     localStorage.setItem(DeltaConfig.STORAGE_KEYS.LAST_SYNC, new Date().toISOString());
     return committed;
@@ -726,11 +728,16 @@ window.DeltaDB = (function() {
       `"${(t.tags || []).join('; ')}"`,
       `"${(t.notes || '').replace(/"/g, '""')}"`
     ]);
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const csvString = [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const dlAnchorElem = document.createElement('a');
-    dlAnchorElem.setAttribute("href", encodeURI(csvContent));
+    dlAnchorElem.setAttribute("href", url);
     dlAnchorElem.setAttribute("download", `delta_trades_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(dlAnchorElem);
     dlAnchorElem.click();
+    document.body.removeChild(dlAnchorElem);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // -------------------------------------------------------------
@@ -773,7 +780,7 @@ window.DeltaDB = (function() {
       const targetGainPct = existing?.optionTargetGainPct || t.realOption?.targetGainPct || t.targetGainPct || "+50.0%";
       const targetPrice = existing?.optionTargetPrice || t.realOption?.targetPrice || (entryOpt * 1.5);
       const stopPrice = existing?.optionStopPrice || t.realOption?.stopPrice || (entryOpt * 0.7);
-      const exitOpt = existing?.optionExitLockedMark || existing?.optionSellPrice || t.optionExitLockedMark || t.optionSellPrice || (t.outcome === 'WIN' ? targetPrice : (t.outcome === 'LOSS' ? stopPrice : (t.outcome === 'TIMEOUT' ? Math.round(entryOpt * 0.82 * 10) / 10 : (t.realOption?.markPrice || entryOpt))));
+      const exitOpt = existing?.optionExitLockedMark || existing?.optionSellPrice || t.optionExitLockedMark || t.optionSellPrice || (t.outcome === 'WIN' ? targetPrice : (t.outcome === 'LOSS' ? stopPrice : (t.outcome === 'TIMEOUT' ? Math.round(entryOpt * 0.90 * 10) / 10 : (t.realOption?.markPrice || entryOpt))));
 
       const docData = {
         id: t.id,
@@ -971,6 +978,10 @@ window.DeltaDB = (function() {
         if (fetchedAny && Object.keys(registry).length > 0) {
           localStorage.setItem(SIGNAL_STORAGE_KEY, JSON.stringify(registry));
           fetchedList = Object.values(registry).sort((a, b) => b.time - a.time);
+          if (!allTime) {
+            const cutoff = Math.floor(Date.now() / 1000) - (2 * 86400);
+            fetchedList = fetchedList.filter(item => (item.time || 0) >= cutoff);
+          }
           console.log(`[DeltaDB] Direct REST Sync Success: ${fetchedList.length} verified trades loaded from Firestore.`);
           return fetchedList;
         }
