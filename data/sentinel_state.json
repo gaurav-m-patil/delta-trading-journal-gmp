@@ -25,10 +25,137 @@
   "last_alerted_trade_id_XAUT": "cloud_xaut_v20a_pb_long_1796319900",
   "last_trade_time_XAUT": 1796333901,
   "last_trade_direction_XAUT": "LONG",
-  "last_scalp_id_BTC": "scalp5m_btc_pe_1796362200",
+  "last_scalp_id_BTC": "scalp5m_btc_pe_1796394600",
   "active_scalp_trades": {
-    "BTC": null,
-    "ETH": null
+    "BTC": {
+      "id": "scalp5m_btc_pe_1796394600",
+      "name": "BTC 5m Swing EMA21 Pullback (PE +20%)",
+      "asset": "BTC",
+      "direction": "SHORT",
+      "time": 1796394600,
+      "entry": 51800.0,
+      "tp": 51676.0,
+      "sl": 51924.0,
+      "initial_sl": 51924.0,
+      "slDist": 124.0,
+      "rr": "1:1.0 (+20% Scalp)",
+      "rsi": 47.7,
+      "rvol": 1.41,
+      "quantScore": 80,
+      "adx": 28.3,
+      "isScalp5m": true,
+      "rationale": {
+        "pattern": "5m Swing EMA21 Pullback (PE +20%)",
+        "levelTested": "5m Swing / EMA21 ($51,961)",
+        "confirmation": "5m close below EMA9 with ADX 28.3 & 1.41x RVOL",
+        "htfAlignment": "1H: BEARISH",
+        "absorption": "5m Swing Scalper \u00b7 +20% Option TP / -20% SL \u00b7 ADX 28.3"
+      },
+      "option": {
+        "symbol": "P-BTC-50800-051226",
+        "strike": 50800.0,
+        "strike_tier": "2x Sweet-Spot OTM-1 (Delta ~0.38)",
+        "mark_price": 805.5,
+        "buy_zone": "$775.0 - $825.0",
+        "tp1_price": 966.6,
+        "tp1_pct": "+20.0%",
+        "target_price": 966.6,
+        "target_pct": "+20.0%",
+        "stop_price": 644.4,
+        "eff_delta": 0.39,
+        "mark_iv": 115.2,
+        "iv_rating": "ELEVATED (IV 115.2% \u00b7 Scalp Focus)",
+        "iv_badge": "\ud83d\udd34 ELEVATED"
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 805.5
+    },
+    "ETH": {
+      "id": "scalp5m_eth_pe_1796394600",
+      "name": "ETH 5m Swing Sweep Scalp (PE +20%)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1796394600,
+      "entry": 1586.25,
+      "tp": 1581.81,
+      "sl": 1590.69,
+      "initial_sl": 1590.69,
+      "slDist": 4.44,
+      "rr": "1:1.0 (+20% Scalp)",
+      "rsi": 58.5,
+      "rvol": 1.57,
+      "quantScore": 80,
+      "adx": 22.7,
+      "isScalp5m": true,
+      "rationale": {
+        "pattern": "5m Swing Sweep Scalp (PE +20%)",
+        "levelTested": "5m Swing / EMA21 ($1,583.47)",
+        "confirmation": "5m close below EMA9 with ADX 22.7 & 1.57x RVOL",
+        "htfAlignment": "1H: BEARISH",
+        "absorption": "5m Swing Scalper \u00b7 +20% Option TP / -20% SL \u00b7 ADX 22.7"
+      },
+      "option": {
+        "symbol": "P-ETH-1560-051226",
+        "strike": 1560.0,
+        "strike_tier": "2x Sweet-Spot OTM-1 (Delta ~0.39)",
+        "mark_price": 24.8,
+        "buy_zone": "$22.9 - $25.7",
+        "tp1_price": 29.8,
+        "tp1_pct": "+20.0%",
+        "target_price": 29.8,
+        "target_pct": "+20.0%",
+        "stop_price": 19.8,
+        "eff_delta": 0.4,
+        "mark_iv": 109.3,
+        "iv_rating": "ELEVATED (IV 109.3% \u00b7 Scalp Focus)",
+        "iv_badge": "\ud83d\udd34 ELEVATED"
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 24.8
+    }
   },
-  "last_scalp_id_ETH": "scalp5m_eth_pe_1796366700"
+  "last_scalp_id_ETH": "scalp5m_eth_pe_1796394600",
+  "adaptive_engine": {
+    "params": {
+      "BTC": {
+        "adx_min": 22.0,
+        "rvol_max": 3.2,
+        "mc_min_odds": 25.0
+      },
+      "ETH": {
+        "adx_min": 22.0,
+        "rvol_max": 3.2,
+        "mc_min_odds": 25.0
+      },
+      "XAUT": {
+        "adx_min": 22.0,
+        "rvol_max": 3.2,
+        "mc_min_odds": 25.0
+      }
+    },
+    "stats": {
+      "total_reviewed": 0,
+      "wins": 0,
+      "losses": 0,
+      "timeouts": 0,
+      "streak": 0
+    },
+    "setup_stats": {},
+    "session_stats": {},
+    "learning_log": []
+  }
 }
