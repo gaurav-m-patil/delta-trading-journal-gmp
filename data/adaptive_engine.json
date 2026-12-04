@@ -1,9 +1,9 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 22.0,
-      "rvol_max": 3.2,
-      "mc_min_odds": 25.0
+      "adx_min": 21.75,
+      "rvol_max": 3.25,
+      "mc_min_odds": 24.5
     },
     "ETH": {
       "adx_min": 21.75,
@@ -17,27 +17,41 @@
     }
   },
   "stats": {
-    "total_reviewed": 2,
-    "wins": 2,
+    "total_reviewed": 3,
+    "wins": 3,
     "losses": 0,
     "timeouts": 0,
-    "streak": 2
+    "streak": 3
   },
   "setup_stats": {
     "5M_SCALP": {
-      "wins": 2,
+      "wins": 3,
       "losses": 0,
       "timeouts": 0
     }
   },
   "session_stats": {
     "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}": {
-      "wins": 2,
+      "wins": 3,
       "losses": 0,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "11:34 PM \u00b7 04 Dec 2026 IST",
+      "trade_id": "cloud_btc_v20a_smc_short_1796394600",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "5M_SCALP",
+      "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
+      "outcome": "WIN",
+      "root_cause": "CLEAN_TREND_CAPTURE",
+      "lesson": "Clean 5M_SCALP win (3W streak); gently relaxed BTC gates.",
+      "param_change": "ADX 22.0->21.75, RVOL 3.2->3.25, MC 25.0%->24.5%",
+      "adx": 23.1,
+      "rvol": 1.73
+    },
     {
       "time_ist": "08:08 PM \u00b7 04 Dec 2026 IST",
       "trade_id": "scalp5m_eth_pe_1796394600",
@@ -67,5 +81,5 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-04T14:38:25.813936+00:00"
+  "updated_at": "2026-12-04T18:04:35.619743+00:00"
 }
