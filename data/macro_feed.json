@@ -1,43 +1,7 @@
 {
-  "generated_at": "2026-12-04T13:34:20.029504+00:00",
-  "generated_ts": 1796391259,
+  "generated_at": "2026-12-04T13:36:22.412903+00:00",
+  "generated_ts": 1796391380,
   "upcoming": [
-    {
-      "title": "Average Hourly Earnings m/m",
-      "impact": "HIGH",
-      "ts": 1796391000,
-      "dateIst": "Fri 04 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.3%",
-      "previous": "0.4%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Non-Farm Employment Change",
-      "impact": "HIGH",
-      "ts": 1796391000,
-      "dateIst": "Fri 04 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "92K",
-      "previous": "165K",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Unemployment Rate",
-      "impact": "HIGH",
-      "ts": 1796391000,
-      "dateIst": "Fri 04 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "4.1%",
-      "previous": "4.1%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD down -> BTC & Gold UP",
-      "lowerRule": "Lower than forecast -> USD up -> BTC & Gold DOWN"
-    },
     {
       "title": "Prelim UoM Consumer Sentiment",
       "impact": "MEDIUM",
@@ -64,6 +28,48 @@
     }
   ],
   "past": [
+    {
+      "title": "Average Hourly Earnings m/m",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.3%",
+      "previous": "0.4%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "92K",
+      "previous": "165K",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Unemployment Rate",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "4.1%",
+      "previous": "4.1%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD down -> BTC & Gold UP",
+      "lowerRule": "Lower than forecast -> USD up -> BTC & Gold DOWN",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "ISM Services PMI",
       "impact": "MEDIUM",
