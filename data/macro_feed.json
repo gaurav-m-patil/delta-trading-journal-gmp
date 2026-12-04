@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-04T15:04:21.416470+00:00",
-  "generated_ts": 1796396660,
-  "upcoming": [
+  "generated_at": "2026-12-04T15:06:23.807635+00:00",
+  "generated_ts": 1796396782,
+  "upcoming": [],
+  "past": [
     {
       "title": "Prelim UoM Consumer Sentiment",
       "impact": "MEDIUM",
@@ -12,7 +13,9 @@
       "previous": "51.0",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Prelim UoM Inflation Expectations",
@@ -24,10 +27,10 @@
       "previous": "4.3%",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "Average Hourly Earnings m/m",
       "impact": "HIGH",
