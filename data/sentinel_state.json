@@ -9,7 +9,7 @@
     "entry": 51296.0,
     "tp": 49449.0,
     "tp1": 50142.0,
-    "sl": 52219.0,
+    "sl": 51158.0,
     "initial_sl": 52219.0,
     "slDist": 923.0,
     "rr": "1:2.0",
@@ -67,7 +67,10 @@
       "tp_bias": "Maximum DOEV Runner Potential"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 831.6
+    "optionEntryLockedMark": 831.6,
+    "barsHeld": 14,
+    "reached_tp1": true,
+    "trailed_stop": 51158.0
   },
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
@@ -89,7 +92,7 @@
       "entry": 51296.0,
       "tp": 49449.0,
       "tp1": 50142.0,
-      "sl": 52219.0,
+      "sl": 51158.0,
       "initial_sl": 52219.0,
       "slDist": 923.0,
       "rr": "1:2.0",
@@ -147,7 +150,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 831.6
+      "optionEntryLockedMark": 831.6,
+      "barsHeld": 14,
+      "reached_tp1": true,
+      "trailed_stop": 51158.0
     },
     "ETH": null,
     "XAUT": null
