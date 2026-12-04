@@ -292,8 +292,10 @@ window.DeltaApp = (function() {
       }
     }
 
-    if (dossierCont && dossierCont.innerHTML.trim() === '') {
-      if (window.DeltaCoach && typeof DeltaCoach.generateOfflineSelfImprovingReport === 'function') {
+    if (dossierCont) {
+      if (window.DeltaCoach && typeof DeltaCoach.loadAndRenderAdaptiveEngine === 'function') {
+        DeltaCoach.loadAndRenderAdaptiveEngine('selfImprovingDossierContainer');
+      } else if (dossierCont.innerHTML.trim() === '' && window.DeltaCoach && typeof DeltaCoach.generateOfflineSelfImprovingReport === 'function') {
         dossierCont.innerHTML = DeltaCoach.generateOfflineSelfImprovingReport(analysis, catalyst);
       }
     }

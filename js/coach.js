@@ -458,6 +458,111 @@ Give me your high-impact coaching review based strictly on this quantitative pro
     `;
   }
 
+  async function fetchAdaptiveEngineState() {
+    let best = null;
+    try {
+      const localRes = await fetch('data/adaptive_engine.json', { cache: 'no-store' });
+      if (localRes.ok) {
+        const localJson = await localRes.json();
+        if (localJson && localJson.params) best = localJson;
+      }
+    } catch (e) {}
+
+    try {
+      const cfg = (window.DeltaConfig && DeltaConfig.FIREBASE_CONFIG) || {};
+      if (cfg.apiKey && cfg.projectId) {
+        const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/GP_DTJ_settings/adaptive_engine?key=${cfg.apiKey}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const doc = await res.json();
+          const rawJson = doc?.fields?.payloadJson?.stringValue;
+          if (rawJson) {
+            const fsJson = JSON.parse(rawJson);
+            const fsTs = fsJson.updated_at ? new Date(fsJson.updated_at).getTime() : 0;
+            const localTs = (best && best.updated_at) ? new Date(best.updated_at).getTime() : 0;
+            if (!best || fsTs > localTs) best = fsJson;
+          }
+        }
+      }
+    } catch (e) {}
+    return best;
+  }
+
+  function renderAdaptiveEngineSection(ae) {
+    if (!ae || !ae.params) {
+      return `
+        <div class="p-3.5 rounded-xl bg-brandDark border border-indigo-500/30 text-xs text-slate-400 font-mono">
+          <i class="fa-solid fa-dna text-indigo-400 mr-1.5"></i> <strong>Live Self-Improving Memory:</strong> Active in Cloud Sentinel. Post-trade autopsies & bounded parameter adaptations will appear here after the next resolved trade.
+        </div>
+      `;
+    }
+    const stats = ae.stats || {};
+    const params = ae.params || {};
+    const logs = Array.isArray(ae.learning_log) ? ae.learning_log : [];
+
+    const paramCards = ['BTC', 'ETH', 'XAUT'].map(a => {
+      const p = params[a] || { adx_min: 22.0, rvol_max: 3.2, mc_min_odds: 25.0 };
+      return `
+        <div class="p-2.5 rounded-xl bg-panelDark/70 border border-borderDark font-mono text-[11px]">
+          <div class="font-bold text-white mb-1">${a} Adaptive Gates</div>
+          <div class="flex justify-between text-slate-400"><span>ADX Floor:</span><strong class="text-indigo-300">${p.adx_min}</strong></div>
+          <div class="flex justify-between text-slate-400"><span>RVOL Cap:</span><strong class="text-cyan-300">${p.rvol_max}x</strong></div>
+          <div class="flex justify-between text-slate-400"><span>MC Odds:</span><strong class="text-emerald-300">${p.mc_min_odds}%</strong></div>
+        </div>
+      `;
+    }).join('');
+
+    const logRows = logs.length === 0
+      ? `<div class="text-xs text-slate-500 font-mono py-2">No resolved trades reviewed yet.</div>`
+      : logs.slice(0, 8).map(l => {
+          const isWin = l.outcome === 'WIN' || l.outcome === 'BE_WIN';
+          const badge = isWin
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+          return `
+            <div class="p-2.5 rounded-lg bg-panelDark/60 border border-borderDark/70 text-xs space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded border font-bold ${badge}">${escapeHtml(l.asset)} · ${escapeHtml(l.outcome)}</span>
+                  <span class="text-indigo-300 font-bold">${escapeHtml(l.root_cause)}</span>
+                </div>
+                <span class="text-slate-500">${escapeHtml(l.time_ist)}</span>
+              </div>
+              <div class="text-slate-200">${escapeHtml(l.lesson)}</div>
+              <div class="text-[10px] font-mono text-amber-300">Adaptation: ${escapeHtml(l.param_change)}</div>
+            </div>
+          `;
+        }).join('');
+
+    return `
+      <div class="p-4 rounded-xl bg-brandDark border border-indigo-500/30 space-y-3 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borderDark/60 pb-2">
+          <span class="font-bold text-white text-sm flex items-center gap-2">
+            <i class="fa-solid fa-dna text-indigo-400"></i> Live Post-Trade Self-Improving Engine
+          </span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            Reviewed: ${stats.total_reviewed || 0} (${stats.wins || 0}W / ${stats.losses || 0}L / ${stats.timeouts || 0}T)
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${paramCards}</div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Recent Post-Trade Autopsies & Lessons</div>
+          ${logRows}
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadAndRenderAdaptiveEngine(targetElementId) {
+    const container = document.getElementById(targetElementId);
+    if (!container) return;
+    const analysis = window.DeltaLiveChart ? DeltaLiveChart.getCurrentAnalysis() : null;
+    const catalyst = window.DeltaMacroSentinel ? DeltaMacroSentinel.getLatestCatalyst() : null;
+    const adaptiveState = await fetchAdaptiveEngineState();
+    const adaptiveHtml = renderAdaptiveEngineSection(adaptiveState);
+    container.innerHTML = adaptiveHtml + generateOfflineSelfImprovingReport(analysis, catalyst);
+  }
+
   /**
    * Autonomous AI Research Agent (Hermes Quant Mode - Slide 05 & 07)
    */
@@ -468,13 +573,15 @@ Give me your high-impact coaching review based strictly on this quantitative pro
     const apiKey = localStorage.getItem(DeltaConfig.STORAGE_KEYS.GEMINI_KEY) || "";
     const analysis = window.DeltaLiveChart ? DeltaLiveChart.getCurrentAnalysis() : null;
     const catalyst = window.DeltaMacroSentinel ? DeltaMacroSentinel.getLatestCatalyst() : null;
+    const adaptiveState = await fetchAdaptiveEngineState();
+    const adaptiveHtml = renderAdaptiveEngineSection(adaptiveState);
 
     const trades = analysis?.trades || [];
     const evaluation = analysis?.evaluation || {};
     const stats = analysis?.stats || {};
 
     if (!apiKey.trim()) {
-      container.innerHTML = generateOfflineSelfImprovingReport(analysis, catalyst);
+      container.innerHTML = adaptiveHtml + generateOfflineSelfImprovingReport(analysis, catalyst);
       return;
     }
 
@@ -529,14 +636,14 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
       const rawText = await callGemini(apiKey, systemPrompt, userPrompt, 0.15, 1800);
       if (reqToken !== activeAgentToken) return;
       const renderedMarkdown = typeof marked !== 'undefined' ? sanitizeRenderedHtml(marked.parse(rawText)) : escapeHtml(rawText);
-      container.innerHTML = `
+      container.innerHTML = adaptiveHtml + `
         <div class="prose prose-invert prose-sm max-w-none text-slate-300 text-xs leading-relaxed space-y-3 font-sans">
           ${renderedMarkdown}
         </div>
       `;
     } catch (err) {
       console.warn("Hermes Agent API fallback:", err);
-      container.innerHTML = `
+      container.innerHTML = adaptiveHtml + `
         <div class="mb-3 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs flex justify-between items-center font-mono">
           <div class="flex items-center gap-2">
             <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -553,6 +660,7 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
     generateOfflineDiagnostic,
     buildSystemAndUserPrompt,
     runSelfImprovingQuantAgent,
+    loadAndRenderAdaptiveEngine,
     generateOfflineSelfImprovingReport,
     resetModelCache
   };

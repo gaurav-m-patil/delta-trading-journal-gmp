@@ -46,6 +46,7 @@ DELTA_BASE = "https://api.india.delta.exchange"
 BINANCE_BASE = "https://api.binance.com"
 RAW_DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "raw_data.json")
 MACRO_FEED_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "macro_feed.json")
+ADAPTIVE_ENGINE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "adaptive_engine.json")
 
 
 def sync_delta_account_trades_if_new(state):
@@ -1066,7 +1067,177 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
     }
 
 
-def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None):
+def _default_adaptive_params():
+    return {
+        "adx_min": 22.0,
+        "rvol_max": 3.2,
+        "mc_min_odds": 25.0
+    }
+
+
+def ensure_adaptive_engine_state(state):
+    """Ensures bounded self-improving state exists on state['adaptive_engine']."""
+    ae = state.get("adaptive_engine")
+    if not isinstance(ae, dict):
+        ae = {}
+    params = ae.get("params")
+    if not isinstance(params, dict):
+        params = {}
+    for a in ("BTC", "ETH", "XAUT"):
+        if not isinstance(params.get(a), dict):
+            params[a] = _default_adaptive_params()
+        else:
+            p = params[a]
+            p["adx_min"] = round(max(20.0, min(28.0, float(p.get("adx_min", 22.0)))), 2)
+            p["rvol_max"] = round(max(2.0, min(3.5, float(p.get("rvol_max", 3.2)))), 2)
+            p["mc_min_odds"] = round(max(22.0, min(38.0, float(p.get("mc_min_odds", 25.0)))), 1)
+    ae["params"] = params
+    if not isinstance(ae.get("stats"), dict):
+        ae["stats"] = {"total_reviewed": 0, "wins": 0, "losses": 0, "timeouts": 0, "streak": 0}
+    if not isinstance(ae.get("setup_stats"), dict):
+        ae["setup_stats"] = {}
+    if not isinstance(ae.get("session_stats"), dict):
+        ae["session_stats"] = {}
+    if not isinstance(ae.get("learning_log"), list):
+        ae["learning_log"] = []
+    state["adaptive_engine"] = ae
+    return ae
+
+
+def get_adaptive_asset_params(state, asset):
+    ae = ensure_adaptive_engine_state(state)
+    return ae["params"].get(asset, _default_adaptive_params())
+
+
+def sync_adaptive_engine_to_firestore(adaptive_engine):
+    """Persists bounded adaptive engine telemetry locally (data/adaptive_engine.json) and to Firestore."""
+    try:
+        _atomic_write_json(ADAPTIVE_ENGINE_PATH, adaptive_engine, indent=2)
+    except Exception:
+        pass
+    try:
+        doc_url = f"https://firestore.googleapis.com/v1/projects/{FIREBASE_PROJECT}/databases/(default)/documents/GP_DTJ_settings/adaptive_engine?key={FIREBASE_KEY}"
+        fs_body = {
+            "fields": {
+                "payloadJson": {"stringValue": json.dumps(adaptive_engine)},
+                "updatedAt": {"stringValue": datetime.now(timezone.utc).isoformat()}
+            }
+        }
+        requests.patch(doc_url, json=fs_body, timeout=10)
+    except Exception:
+        pass
+
+
+def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label="V20-A 15m"):
+    """
+    Post-Trade Forensic Autopsy & Bounded Self-Adaptation:
+    Runs after EVERY closed trade (WIN, BE_WIN, LOSS, TIMEOUT), diagnoses root cause
+    or edge reinforcement, nudges bounded filters safely, and logs the lesson.
+    """
+    ae = ensure_adaptive_engine_state(state)
+    p = ae["params"].setdefault(asset, _default_adaptive_params())
+    stats = ae["stats"]
+
+    adx = float(trade.get("adx") or 0.0)
+    rvol = float(trade.get("rvol") or 0.0)
+    mc_odds = float(trade.get("mc_win_odds") or 0.0)
+    session = str(trade.get("session") or "Unknown")
+    setup_key = "5M_SCALP" if "5m" in engine_label.lower() else ("SMC_SweepDisp" if "smc" in str(trade.get("id", "")).lower() else "EMA21_PB")
+
+    stats["total_reviewed"] = int(stats.get("total_reviewed", 0)) + 1
+    is_win = outcome in ("WIN", "BE_WIN")
+
+    if outcome == "TIMEOUT":
+        stats["timeouts"] = int(stats.get("timeouts", 0)) + 1
+        stats["streak"] = 0
+    elif is_win:
+        stats["wins"] = int(stats.get("wins", 0)) + 1
+        stats["streak"] = max(1, int(stats.get("streak", 0)) + 1)
+    else:
+        stats["losses"] = int(stats.get("losses", 0)) + 1
+        stats["streak"] = min(-1, int(stats.get("streak", 0)) - 1)
+
+    for bucket_map, key in ((ae["setup_stats"], setup_key), (ae["session_stats"], session)):
+        b = bucket_map.setdefault(key, {"wins": 0, "losses": 0, "timeouts": 0})
+        if outcome == "TIMEOUT":
+            b["timeouts"] = int(b.get("timeouts", 0)) + 1
+        elif is_win:
+            b["wins"] = int(b.get("wins", 0)) + 1
+        else:
+            b["losses"] = int(b.get("losses", 0)) + 1
+
+    old_adx, old_rvol, old_mc = p["adx_min"], p["rvol_max"], p["mc_min_odds"]
+    root_cause = ""
+    lesson = ""
+
+    if outcome == "TIMEOUT":
+        root_cause = "THETA_CONSOLIDATION"
+        p["adx_min"] = round(min(28.0, p["adx_min"] + 0.5), 2)
+        p["mc_min_odds"] = round(min(38.0, p["mc_min_odds"] + 0.5), 1)
+        lesson = f"Stalled in {session}; raised {asset} ADX floor & MC odds to require stronger impulse."
+    elif not is_win:
+        if 0 < adx < 25.0:
+            root_cause = "CHOP_LOW_ADX"
+            p["adx_min"] = round(min(28.0, p["adx_min"] + 0.75), 2)
+            lesson = f"Choppy entry (ADX {adx:.1f}); raised {asset} ADX floor to {p['adx_min']}."
+        elif rvol >= 2.2:
+            root_cause = "CLIMAX_SPIKE_REVERSAL"
+            p["rvol_max"] = round(max(2.0, p["rvol_max"] - 0.15), 2)
+            lesson = f"Exhaustion spike ({rvol:.2f}x RVOL); tightened {asset} RVOL cap to {p['rvol_max']}x."
+        elif 0 < mc_odds < 32.0:
+            root_cause = "WEAK_MC_ODDS"
+            p["mc_min_odds"] = round(min(38.0, p["mc_min_odds"] + 1.0), 1)
+            lesson = f"Marginal MC odds ({mc_odds:.1f}%); raised {asset} MC floor to {p['mc_min_odds']}%."
+        else:
+            root_cause = "STOP_SWEPT_OR_REVERSAL"
+            p["adx_min"] = round(min(28.0, p["adx_min"] + 0.25), 2)
+            lesson = f"{setup_key} stopped in {session}; nudged {asset} ADX floor to {p['adx_min']}."
+    elif outcome == "BE_WIN":
+        root_cause = "TP1_DERISK_SAVED_BE"
+        lesson = f"TP1 derisk protected capital when {session} reversed; BE lock validated."
+    else:
+        root_cause = "CLEAN_TREND_CAPTURE"
+        if stats["streak"] >= 2:
+            p["adx_min"] = round(max(20.0, p["adx_min"] - 0.25), 2)
+            p["rvol_max"] = round(min(3.5, p["rvol_max"] + 0.05), 2)
+            p["mc_min_odds"] = round(max(22.0, p["mc_min_odds"] - 0.5), 1)
+            lesson = f"Clean {setup_key} win ({stats['streak']}W streak); gently relaxed {asset} gates."
+        else:
+            lesson = f"Clean {setup_key} win in {session} (ADX {adx:.1f}, RVOL {rvol:.2f}x); edge reinforced."
+
+    deltas = []
+    if p["adx_min"] != old_adx:
+        deltas.append(f"ADX {old_adx}->{p['adx_min']}")
+    if p["rvol_max"] != old_rvol:
+        deltas.append(f"RVOL {old_rvol}->{p['rvol_max']}")
+    if p["mc_min_odds"] != old_mc:
+        deltas.append(f"MC {old_mc}%->{p['mc_min_odds']}%")
+    param_change = ", ".join(deltas) if deltas else "Hold current gates"
+
+    log_entry = {
+        "time_ist": get_now_ist_str(),
+        "trade_id": str(trade.get("id") or ""),
+        "asset": asset,
+        "engine": engine_label,
+        "setup": setup_key,
+        "session": session,
+        "outcome": outcome,
+        "root_cause": root_cause,
+        "lesson": lesson,
+        "param_change": param_change,
+        "adx": round(adx, 1),
+        "rvol": round(rvol, 2)
+    }
+    ae["learning_log"].insert(0, log_entry)
+    ae["learning_log"] = ae["learning_log"][:30]
+    ae["updated_at"] = datetime.now(timezone.utc).isoformat()
+    state["adaptive_engine"] = ae
+    sync_adaptive_engine_to_firestore(ae)
+    print(f"[AdaptiveEngine] {asset} {outcome} ({root_cause}) -> {param_change} | {lesson}")
+    return log_entry
+
+
+def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, adaptive_params=None):
     """
     Institutional Sentinel V20-B Champion Engine (90-Day Validated: +143.2% ROI, PF 1.77, OOS PF 1.95):
     1. Dual Higher-Timeframe Alignment (4H + 1H must agree on BULLISH or BEARISH).
@@ -1099,20 +1270,28 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None):
             print(f"[V20-B] ⏸️ Skipping {asset}: 02:30-05:30 IST dead drift.")
             return None
 
-    # 2. Quant Indicators (Closed Candles Only)
+    # 2. Quant Indicators (Closed Candles Only) + Adaptive Self-Improving Gates
+    ap = adaptive_params or _default_adaptive_params()
+    adx_floor = float(ap.get("adx_min", 22.0))
+    rvol_cap = float(ap.get("rvol_max", 3.2))
+    mc_floor = float(ap.get("mc_min_odds", 25.0))
+
     default_atr = 200.0 if asset == "BTC" else (15.0 if asset == "ETH" else 8.0)
     atr_series = calculate_atr_series(closed_candles, 14)
     atr14 = atr_series[-1] if atr_series and atr_series[-1] > 0 else default_atr
     adx14 = calculate_adx(closed_candles, 14)
 
-    if adx14 < 22.0:
-        print(f"[V20-B] ⏸️ Skipping {asset}: ADX={adx14:.1f} < 22.0 (Chop filter).")
+    if adx14 < adx_floor:
+        print(f"[V20-B] ⏸️ Skipping {asset}: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
         return None
 
     rsi = calculate_rsi(closed_candles, 14)
     volumes = [c["volume"] for c in closed_candles[-21:-1]]
     vol_sma = sum(volumes) / max(len(volumes), 1)
     rvol = round(last_closed["volume"] / vol_sma, 2) if vol_sma > 0 else 1.0
+    if rvol > rvol_cap:
+        print(f"[V20-B] ⏸️ Skipping {asset}: RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter).")
+        return None
 
     _, vwap_z = calculate_session_vwap_z(closed_candles)
     _, squeeze_fired = calculate_ttm_squeeze(closed_candles, atr_series)
@@ -1239,8 +1418,8 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None):
                     break
     tm_resolved = max(1, tm_tp_first + tm_sl_first)
     tm_win_odds = round((tm_tp_first / tm_resolved) * 100.0, 1)
-    if tm_win_odds < 25.0 and len(bar_rets) >= 20:
-        print(f"[TimeMachine] ⏸️ Skipping {asset} {direction}: MC Target-First odds {tm_win_odds}% < 25% (Seed 19).")
+    if tm_win_odds < mc_floor and len(bar_rets) >= 20:
+        print(f"[TimeMachine] ⏸️ Skipping {asset} {direction}: MC Target-First odds {tm_win_odds}% < {mc_floor:.1f}% (Adaptive Seed 19).")
         return None
 
     # Conviction Score (informational + sizing tier)
@@ -1277,6 +1456,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None):
         "rvol": rvol,
         "quantScore": q_score,
         "adx": round(adx14, 1),
+        "mc_win_odds": tm_win_odds,
         "vwapZ": round(vwap_z, 2),
         "squeezeFired": squeeze_fired,
         "fundingRate": round(telemetry.get("funding_rate", 0.0), 6),
@@ -1453,6 +1633,7 @@ BARS     : {bars_held} x 5m ({bars_held * 5} mins)
                 active_scalp["exitPrice"] = cur_price
                 active_scalp["optionSellPrice"] = sell_p
                 active_scalp["optionExitLockedMark"] = sell_p
+                run_post_trade_autopsy_and_adapt(state, active_scalp, asset, outcome, engine_label="5M Scalper")
                 sync_trade_to_firestore(active_scalp)
                 active_scalps[asset] = None
                 state["active_scalp_trades"] = active_scalps
@@ -2121,6 +2302,7 @@ TODAY'S SCORECARD:
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
+                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "WIN", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -2194,6 +2376,7 @@ TODAY'S SCORECARD:
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
+                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "BE_WIN", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -2257,6 +2440,7 @@ TODAY'S SCORECARD:
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
+                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "LOSS", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -2300,6 +2484,7 @@ ACTION     : Closed cleanly to protect capital from Theta decay
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
+                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "TIMEOUT", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -2335,8 +2520,8 @@ ACTION     : Closed cleanly to protect capital from Theta decay
         htf_4h_trend = fetch_htf_trend_4h(asset)
         print(f"[Sentinel] HTF 4H {asset}: {htf_4h_trend['label']} | 1H: {htf_trend['label']}")
 
-        # Evaluate V20-B Setup
-        setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend)
+        # Evaluate V20-B Setup with Live Adaptive Parameters
+        setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend, adaptive_params=get_adaptive_asset_params(state, asset))
 
         # Idea 6: Single-Crypto Lock (1 active crypto trade between BTC & ETH; XAUT Gold runs independently)
         if setup and asset in ["BTC", "ETH"]:

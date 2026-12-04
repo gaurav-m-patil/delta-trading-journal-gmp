@@ -1,4 +1,4 @@
-const CACHE_NAME = 'delta-journal-v4.0.0';
+const CACHE_NAME = 'delta-journal-v4.0.1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('raw_data.json') || url.pathname.includes('sentinel_state.json') || url.pathname.includes('macro_feed.json')) return;
+  if (url.pathname.includes('raw_data.json') || url.pathname.includes('sentinel_state.json') || url.pathname.includes('macro_feed.json') || url.pathname.includes('adaptive_engine.json')) return;
 
   e.respondWith(
     fetch(req)

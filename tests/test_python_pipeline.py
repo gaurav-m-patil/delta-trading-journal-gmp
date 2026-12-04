@@ -100,6 +100,26 @@ class TestPipelineHardening(unittest.TestCase):
         unemp_rule = cloud_sentinel._derive_event_bias_rules("Unemployment Rate")
         self.assertIn("USD down", unemp_rule["higher_rule"])
 
+    def test_post_trade_autopsy_adapts_on_loss_and_win_within_bounds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_ae_path = cloud_sentinel.ADAPTIVE_ENGINE_PATH
+            cloud_sentinel.ADAPTIVE_ENGINE_PATH = os.path.join(tmp, "adaptive_engine.json")
+            try:
+                state = {}
+                loss_trade = {"id": "t_loss", "adx": 22.5, "rvol": 1.4, "mc_win_odds": 35.0, "session": "London"}
+                entry_loss = cloud_sentinel.run_post_trade_autopsy_and_adapt(state, loss_trade, "BTC", "LOSS")
+                self.assertEqual(entry_loss["root_cause"], "CHOP_LOW_ADX")
+                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 22.75)
+
+                win_trade = {"id": "t_win_1", "adx": 29.0, "rvol": 1.6, "mc_win_odds": 42.0, "session": "New York"}
+                cloud_sentinel.run_post_trade_autopsy_and_adapt(state, win_trade, "BTC", "WIN")
+                entry_win2 = cloud_sentinel.run_post_trade_autopsy_and_adapt(state, win_trade, "BTC", "WIN")
+                self.assertEqual(entry_win2["root_cause"], "CLEAN_TREND_CAPTURE")
+                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 22.5)
+                self.assertEqual(state["adaptive_engine"]["stats"]["total_reviewed"], 3)
+            finally:
+                cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
+
 
 if __name__ == "__main__":
     unittest.main()
