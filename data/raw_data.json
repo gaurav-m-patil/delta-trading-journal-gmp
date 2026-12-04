@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04 13:56:34 UTC",
+  "generated_at": "2026-12-04 13:58:23 UTC",
   "wallet_txs": [
     {
       "balance": "0.00009071",
@@ -18,6 +18,89 @@
     }
   ],
   "orders": [
+    {
+      "trail_amount": null,
+      "product": {
+        "id": 168195,
+        "symbol": "P-XAUT-3690-041226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "XAUT",
+          "precision": 8,
+          "minimum_precision": 3
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXAUTUSD"
+        },
+        "contract_unit_currency": "XAUT"
+      },
+      "state": "closed",
+      "scalper_size": null,
+      "quote_size": null,
+      "unfilled_size": 0,
+      "post_offers_fee_rate": null,
+      "time_in_force": "gtc",
+      "fee_reason": null,
+      "paid_commission": "2.8098042",
+      "margin_mode": "isolated",
+      "credits_used": "0",
+      "user_id": 27404882,
+      "product_symbol": "P-XAUT-3690-041226",
+      "limit_price": "8.5",
+      "bracket_take_profit_limit_price": null,
+      "product_id": 168195,
+      "updated_at": "2026-12-04T13:57:05.675903Z",
+      "final_fee": null,
+      "stop_order_type": null,
+      "actual_fee_rate": null,
+      "cancellation_reason": null,
+      "options_premium_cap": null,
+      "mmp": "disabled",
+      "fees_calculated": null,
+      "bracket_stop_loss_price": null,
+      "bracket_take_profit_price": null,
+      "fee_by_voucher": null,
+      "average_fill_price": "8.5",
+      "stop_trigger_method": null,
+      "referral_fee_discount": null,
+      "side": "buy",
+      "bracket_stop_loss_limit_price": null,
+      "commission": "0",
+      "gst_rate": null,
+      "stop_price": null,
+      "size": 8004,
+      "applied_fee_rate": null,
+      "id": 1744587173,
+      "reduce_only": false,
+      "meta_data": {
+        "cashflow": "-68.034",
+        "ip": "103.171.51.192",
+        "net_pnl": "-2.80980420",
+        "otc": false,
+        "pnl": "0",
+        "source": "mobile_app"
+      },
+      "bracket_trail_amount": null,
+      "created_at": "2026-12-04T13:56:30.829752Z",
+      "order_type": "limit_order",
+      "options_index_price": null,
+      "client_order_id": null,
+      "bracket_order": null,
+      "options_premium_amount": null
+    },
     {
       "product_id": 168195,
       "cancellation_reason": "cancelled_by_user",
