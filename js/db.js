@@ -202,7 +202,7 @@ window.DeltaDB = (function() {
         const avgEntry = pos.buySize > 0 ? (pos.buyValue / pos.buySize) : 0;
         const avgExit = pos.sellSize > 0 ? (pos.sellValue / pos.sellSize) : 0;
 
-        const tradeId = `trd_${pos.symbol.replace(/-/g, '_')}_${pos.lastTime.getTime()}`;
+        const tradeId = `trd_${pos.symbol}_${pos.lastTime.getTime()}`;
 
         closedTrades.push({
           id: tradeId,
@@ -246,7 +246,7 @@ window.DeltaDB = (function() {
         const gst = pos.total_fee - baseBrokerage;
         const netPnl = pos.gross_pnl - pos.total_fee;
         const holdDurationSec = Math.max(0, Math.round((pos.lastTime - pos.startTime) / 1000));
-        const tradeId = `trd_${pos.symbol.replace(/-/g, '_')}_${pos.lastTime.getTime()}`;
+        const tradeId = `trd_${pos.symbol}_${pos.lastTime.getTime()}`;
 
         closedTrades.push({
           id: tradeId,
@@ -419,7 +419,23 @@ window.DeltaDB = (function() {
 
       let localTrades = await getAllFromStore(STORE_TRADES);
       const localMap = new Map();
-      localTrades.forEach(t => localMap.set(t.id, t));
+      let dedupedLegacyCount = 0;
+      const freshIdSet = new Set(freshTrades.map(t => t.id));
+      localTrades.forEach(t => {
+        // Self-heal: if an underscore-ID duplicate exists alongside the canonical hyphen-ID trade, merge enrichment & drop duplicate
+        const altHyphenId = t.id && t.id.startsWith('trd_') ? `trd_${t.symbol}_${t.sortTime}` : null;
+        if (altHyphenId && altHyphenId !== t.id && freshIdSet.has(altHyphenId)) {
+          dedupedLegacyCount++;
+          const prev = localMap.get(altHyphenId);
+          if (prev) {
+            prev.tags = (prev.tags && prev.tags.length) ? prev.tags : (t.tags || []);
+            prev.notes = prev.notes || t.notes || "";
+            prev.screenshots = (prev.screenshots && prev.screenshots.length) ? prev.screenshots : (t.screenshots || []);
+          }
+          return;
+        }
+        localMap.set(t.id, t);
+      });
 
       let newlyAdded = 0;
       let updatedCount = 0;
@@ -445,11 +461,11 @@ window.DeltaDB = (function() {
         }
       }
 
-      if (toPersist.length > 0) {
-        await bulkInsertTrades(Array.from(localMap.values()));
+      if (toPersist.length > 0 || dedupedLegacyCount > 0) {
+        await clearAndBulkInsertTrades(Array.from(localMap.values()));
       }
 
-      if (newlyAdded > 0 || updatedCount > 0 || forceNotify || inMemoryTrades.length === 0) {
+      if (newlyAdded > 0 || updatedCount > 0 || dedupedLegacyCount > 0 || forceNotify || inMemoryTrades.length === 0) {
         inMemoryTrades = Array.from(localMap.values()).sort((a, b) => b.sortTime - a.sortTime);
         const { dailyMap, monthlyMap } = buildAggregations(inMemoryTrades);
         inMemoryDailyMap = dailyMap;
@@ -509,6 +525,25 @@ window.DeltaDB = (function() {
       const tradeStore = tx.objectStore(STORE_TRADES);
       const dailyStore = tx.objectStore(STORE_DAILY);
 
+      trades.forEach(t => tradeStore.put(t));
+
+      const { dailyMap } = buildAggregations(trades);
+      Object.values(dailyMap).forEach(d => dailyStore.put(d));
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e);
+    });
+  }
+
+  function clearAndBulkInsertTrades(trades) {
+    return new Promise((resolve, reject) => {
+      if (!dbInstance) return resolve();
+      const tx = dbInstance.transaction([STORE_TRADES, STORE_DAILY], "readwrite");
+      const tradeStore = tx.objectStore(STORE_TRADES);
+      const dailyStore = tx.objectStore(STORE_DAILY);
+
+      tradeStore.clear();
+      dailyStore.clear();
       trades.forEach(t => tradeStore.put(t));
 
       const { dailyMap } = buildAggregations(trades);
