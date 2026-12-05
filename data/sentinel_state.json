@@ -22,7 +22,7 @@
       "entry": 1398.65,
       "tp": 1349.5,
       "tp1": 1367.93,
-      "sl": 1423.23,
+      "sl": 1394.96,
       "initial_sl": 1423.23,
       "slDist": 24.58,
       "rr": "1:2.0",
@@ -83,7 +83,10 @@
       "skipped": true,
       "isEstimation": true,
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 24.0
+      "optionEntryLockedMark": 24.0,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 1394.96
     },
     "XAUT": null
   },
