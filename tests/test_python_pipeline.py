@@ -120,6 +120,25 @@ class TestPipelineHardening(unittest.TestCase):
             finally:
                 cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
 
+    def test_5m_dynamic_runner_scales_with_adx_and_rvol(self):
+        normal = cloud_sentinel.compute_5m_dynamic_runner(22.0, 1.0)
+        self.assertEqual(normal["tp1_pct"], 30.0)
+        self.assertEqual(normal["runner_pct"], 50.0)
+        strong = cloud_sentinel.compute_5m_dynamic_runner(27.0, 1.1)
+        self.assertEqual(strong["runner_pct"], 65.0)
+        explosive = cloud_sentinel.compute_5m_dynamic_runner(35.0, 1.5)
+        self.assertEqual(explosive["runner_pct"], 80.0)
+
+    def test_ema21_trailing_stop_advances_only_in_trade_direction(self):
+        self.assertFalse(cloud_sentinel.ENABLE_5M_SCALPER)
+        self.assertEqual(cloud_sentinel.SL_BREATHING_MULT, 1.35)
+        down_candles = [{"close": 50000 - i * 100} for i in range(30)]
+        trailed_short = cloud_sentinel.compute_ema21_trailing_stop(down_candles, "SHORT", 49800.0, "BTC")
+        self.assertLess(trailed_short, 49800.0)
+        up_candles = [{"close": 45000 + i * 100} for i in range(30)]
+        trailed_long = cloud_sentinel.compute_ema21_trailing_stop(up_candles, "LONG", 45200.0, "BTC")
+        self.assertGreater(trailed_long, 45200.0)
+
 
 if __name__ == "__main__":
     unittest.main()

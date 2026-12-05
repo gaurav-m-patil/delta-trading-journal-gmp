@@ -48,6 +48,10 @@ RAW_DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
 MACRO_FEED_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "macro_feed.json")
 ADAPTIVE_ENGINE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "adaptive_engine.json")
 
+ENABLE_5M_SCALPER = False
+SL_BREATHING_MULT = 1.35
+EMA_TRAIL_PERIOD = 21
+
 
 def sync_delta_account_trades_if_new(state):
     """
@@ -1389,7 +1393,8 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         raw_dist = (close_p - sweep_sl_anchor + atr14 * 0.8) if direction == "LONG" else (sweep_sl_anchor - close_p + atr14 * 0.8)
     else:
         raw_dist = (close_p - low + atr14 * 0.8) if direction == "LONG" else (high - close_p + atr14 * 0.8)
-    sl_dist = min(close_p * max_sl_pct, max(raw_dist, close_p * min_sl_pct))
+    base_sl_dist = min(close_p * max_sl_pct, max(raw_dist, close_p * min_sl_pct))
+    sl_dist = min(close_p * max_sl_pct * 1.25, base_sl_dist * SL_BREATHING_MULT)
 
     entry_v = round(close_p, prec)
     sl_v = round(entry_v - sl_dist if direction == "LONG" else entry_v + sl_dist, prec)
@@ -1451,7 +1456,8 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         "sl": sl_v,
         "initial_sl": sl_v,
         "slDist": round(sl_dist, prec),
-        "rr": "1:2.0",
+        "uncappedRunner": True,
+        "rr": "1:2.0+ (Uncapped EMA21)",
         "rsi": round(rsi, 1),
         "rvol": rvol,
         "quantScore": q_score,
@@ -1472,6 +1478,15 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         }
     }
     return trade
+
+
+def compute_5m_dynamic_runner(adx14, rvol):
+    """Dynamic 5m runner calibration: TP1 +30% (book 50% + BE), Stage 2 trails +50% to +80%."""
+    if adx14 > 32.0:
+        return {"tp1_pct": 30.0, "runner_pct": 80.0, "tier": "Explosive"}
+    if adx14 >= 25.0 or rvol >= 1.3:
+        return {"tp1_pct": 30.0, "runner_pct": 65.0, "tier": "Strong"}
+    return {"tp1_pct": 30.0, "runner_pct": 50.0, "tier": "Normal"}
 
 
 def evaluate_5m_swing_scalper(candles_5m, htf_1h_trend, asset="BTC"):
@@ -1550,12 +1565,18 @@ def evaluate_5m_swing_scalper(candles_5m, htf_1h_trend, asset="BTC"):
         return None
 
     prec = 2 if asset in ["ETH", "XAUT"] else 0
-    # Spot move equivalent for +20% / -20% on OTM-1 sweet-spot strike (~0.24% BTC, ~0.28% ETH, ~0.16% XAUT)
+    # Base 1.0R spot move (~0.24% BTC, ~0.28% ETH, ~0.16% XAUT) -> -20% SL, +30% TP1 (1.5R), +50..+80% TP2
     spot_pct = 0.0024 if asset == "BTC" else (0.0028 if asset == "ETH" else 0.0016)
-    move_pts = round(close_p * spot_pct, prec)
+    sl_pts = round(close_p * spot_pct, prec)
+    dyn = compute_5m_dynamic_runner(adx14, rvol)
+    tp1_mult = dyn["tp1_pct"] / 20.0      # 1.5x for +30%
+    tp2_mult = dyn["runner_pct"] / 20.0   # 2.5x..4.0x for +50%..+80%
+
     entry_v = round(close_p, prec)
-    tp_v = round(entry_v + move_pts if direction == "LONG" else entry_v - move_pts, prec)
-    sl_v = round(entry_v - move_pts if direction == "LONG" else entry_v + move_pts, prec)
+    tp1_v = round(entry_v + sl_pts * tp1_mult if direction == "LONG" else entry_v - sl_pts * tp1_mult, prec)
+    tp_v = round(entry_v + sl_pts * tp2_mult if direction == "LONG" else entry_v - sl_pts * tp2_mult, prec)
+    sl_v = round(entry_v - sl_pts if direction == "LONG" else entry_v + sl_pts, prec)
+    blended_pct = round(0.5 * dyn["tp1_pct"] + 0.5 * dyn["runner_pct"], 1)
 
     return {
         "id": f"scalp5m_{asset.lower()}_{'ce' if direction == 'LONG' else 'pe'}_{bar_time}",
@@ -1564,30 +1585,59 @@ def evaluate_5m_swing_scalper(candles_5m, htf_1h_trend, asset="BTC"):
         "direction": direction,
         "time": bar_time,
         "entry": entry_v,
+        "tp1": tp1_v,
         "tp": tp_v,
         "sl": sl_v,
         "initial_sl": sl_v,
-        "slDist": move_pts,
-        "rr": "1:1.0 (+20% Scalp)",
+        "slDist": sl_pts,
+        "runnerPct": dyn["runner_pct"],
+        "tp1Pct": dyn["tp1_pct"],
+        "blendedPct": blended_pct,
+        "tierLabel": dyn["tier"],
+        "rr": f"1:{round(tp2_mult, 1)} (+{blended_pct}% Blended)",
         "rsi": round(rsi14, 1),
         "rvol": rvol,
-        "quantScore": 80,
+        "quantScore": 82,
         "adx": round(adx14, 1),
         "isScalp5m": True,
         "rationale": {
             "pattern": setup_label,
             "levelTested": f"5m Swing / EMA21 ({format_asset_price(ema21, asset)})",
-            "confirmation": f"5m close {'above' if direction == 'LONG' else 'below'} EMA9 with ADX {adx14:.1f} & {rvol}x RVOL",
+            "confirmation": f"5m close {'above' if direction == 'LONG' else 'below'} EMA9 with ADX {adx14:.1f} & {rvol}x RVOL ({dyn['tier']})",
             "htfAlignment": f"1H: {htf1h_bias}",
-            "absorption": f"5m Swing Scalper · +20% Option TP / -20% SL · ADX {adx14:.1f}"
+            "absorption": f"5m Dynamic Runner · TP1 +{dyn['tp1_pct']:.0f}% -> TP2 +{dyn['runner_pct']:.0f}% / -20% SL · ADX {adx14:.1f}"
         }
     }
 
 
+def compute_ema21_trailing_stop(
+    candles: list[dict[str, float]],
+    direction: str,
+    current_stop: float,
+    asset: str,
+) -> float:
+    """Trails runner stop behind 15m EMA21 on closed candles without an upper cap."""
+    closed = candles[:-1] if len(candles) > 1 else candles
+    if len(closed) < EMA_TRAIL_PERIOD + 2:
+        return current_stop
+    closes = [float(c["close"]) for c in closed]
+    ema21 = calculate_ema(closes, EMA_TRAIL_PERIOD)
+    last_close = closes[-1]
+    prec = 2 if asset in ("ETH", "XAUT") else 0
+    if direction == "LONG" and last_close > ema21 and ema21 > current_stop:
+        return round(ema21, prec)
+    if direction == "SHORT" and last_close < ema21 and ema21 < current_stop:
+        return round(ema21, prec)
+    return current_stop
+
+
 def run_5m_swing_scalper(state, bot_token, chat_id, current_session, circuit_breaker_active):
-    """Manages active 5m Swing +20% Scalps on BTC & ETH (Mon-Fri) for N qualified setups/day."""
+    """Manages any open 5m scalps; skips new entries when ENABLE_5M_SCALPER is False."""
     active_scalps = state.get("active_scalp_trades", {})
     for asset in ["BTC", "ETH"]:
+        active_scalp = active_scalps.get(asset)
+        if not ENABLE_5M_SCALPER and not active_scalp:
+            continue
         candles_5m = fetch_asset_candles(asset, resolution="5m", lookback_sec=6 * 3600)
         if not candles_5m or len(candles_5m) < 60:
             continue
@@ -1595,31 +1645,75 @@ def run_5m_swing_scalper(state, bot_token, chat_id, current_session, circuit_bre
         cur_price = candles_5m[-1]["close"]
         cur_high = candles_5m[-1]["high"]
         cur_low = candles_5m[-1]["low"]
-        active_scalp = active_scalps.get(asset)
 
-        # 1. Monitor active 5m scalp exit (+20% TP / -20% SL / 16-bar 80m timeout)
+        # 1. Monitor active 5m scalp (Stage 1 TP1 +30% -> BE Lock -> Stage 2 Dynamic Runner)
         if active_scalp:
             entry = active_scalp["entry"]
+            tp1 = active_scalp.get("tp1", active_scalp["tp"])
             tp = active_scalp["tp"]
             sl = active_scalp["sl"]
             direction = active_scalp["direction"]
             opt = active_scalp.get("option", {})
             contract = opt.get("symbol", f"Delta {asset} Option")
             buy_p = float(opt.get("mark_price", 50.0))
-            tp_p = round(buy_p * 1.20, 1)
-            sl_p = round(buy_p * 0.80, 1)
+            tp1_pct = float(active_scalp.get("tp1Pct", 30.0))
+            runner_pct = float(active_scalp.get("runnerPct", 50.0))
+            tp1_p = float(opt.get("tp1_price", round(buy_p * (1.0 + tp1_pct / 100.0), 1)))
+            tp2_p = float(opt.get("target_price", round(buy_p * (1.0 + runner_pct / 100.0), 1)))
+            sl_p = float(opt.get("stop_price", round(buy_p * 0.80, 1)))
             bars_held = max(1, int((candles_5m[-1]["time"] - int(active_scalp["time"])) // 300) + 1)
             active_scalp["barsHeld"] = bars_held
 
+            # Stage 1: TP1 +30% Hit -> Book 50% & Move SL to Breakeven
+            hit_tp1 = (cur_high >= tp1) if direction == "LONG" else (cur_low <= tp1)
+            if hit_tp1 and not active_scalp.get("reachedTp1", False):
+                active_scalp["reachedTp1"] = True
+                active_scalp["sl"] = entry
+                sl = entry
+                tp1_msg = f"""🎯 <b>5M SCALP TP1 HIT (+{tp1_pct:.0f}%) · {asset}</b>
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<pre>
+CONTRACT : {contract}
+ACTION   : Book 50% at ${tp1_p:.1f} (+{tp1_pct:.0f}%)
+RUNNER   : 50% trailing to ${tp2_p:.1f} (+{runner_pct:.0f}%)
+STOP     : Moved to Breakeven (${buy_p:.1f})
+</pre>
+⏰ <b>{get_now_ist_str()}</b>"""
+                send_telegram_message(bot_token, chat_id, tp1_msg)
+                sync_trade_to_firestore(active_scalp)
+                active_scalps[asset] = active_scalp
+                state["active_scalp_trades"] = active_scalps
+                save_sentinel_state(state)
+
             hit_tp = (cur_high >= tp) if direction == "LONG" else (cur_low <= tp)
             hit_sl = (cur_low <= sl) if direction == "LONG" else (cur_high >= sl)
-            is_to = (not hit_tp and not hit_sl and bars_held >= 16)
+            is_to = (not hit_tp and not hit_sl and bars_held >= 20)
 
             if hit_tp or hit_sl or is_to:
-                outcome = "WIN" if hit_tp else ("LOSS" if hit_sl else "TIMEOUT")
-                sell_p = tp_p if hit_tp else (sl_p if hit_sl else round(buy_p * 0.95, 1))
-                pct_str = "+20.0%" if hit_tp else ("-20.0%" if hit_sl else "-5.0%")
-                emoji = "⚡🎯" if hit_tp else ("🛑" if hit_sl else "⏳")
+                reached_tp1 = bool(active_scalp.get("reachedTp1", False))
+                if hit_tp:
+                    outcome = "WIN"
+                    sell_p = round(0.5 * tp1_p + 0.5 * tp2_p, 1)
+                    net_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                elif hit_sl and reached_tp1:
+                    outcome = "BE_WIN"
+                    sell_p = round(0.5 * tp1_p + 0.5 * buy_p, 1)
+                    net_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                elif hit_sl:
+                    outcome = "LOSS"
+                    sell_p = sl_p
+                    net_pct = -20.0
+                elif reached_tp1:
+                    outcome = "BE_WIN"
+                    sell_p = round(0.5 * tp1_p + 0.5 * buy_p, 1)
+                    net_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                else:
+                    outcome = "TIMEOUT"
+                    sell_p = round(buy_p * 0.95, 1)
+                    net_pct = -5.0
+
+                pct_str = f"{net_pct:+.1f}%"
+                emoji = "⚡🎯" if outcome == "WIN" else ("🛡️" if outcome == "BE_WIN" else ("🛑" if outcome == "LOSS" else "⏳"))
                 msg = f"""{emoji} <b>5M SWING SCALP {outcome} ({pct_str}) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>
@@ -1652,10 +1746,13 @@ BARS     : {bars_held} x 5m ({bars_held * 5} mins)
 
         opt = fetch_delta_option_contract(scalp["direction"], cur_price, abs(scalp["tp"] - scalp["entry"]), asset=asset)
         buy_p = float(opt.get("mark_price", 50.0))
-        opt["tp1_price"] = round(buy_p * 1.20, 1)
-        opt["tp1_pct"] = "+20.0%"
-        opt["target_price"] = round(buy_p * 1.20, 1)
-        opt["target_pct"] = "+20.0%"
+        tp1_pct = float(scalp.get("tp1Pct", 30.0))
+        runner_pct = float(scalp.get("runnerPct", 50.0))
+        blended_pct = float(scalp.get("blendedPct", 40.0))
+        opt["tp1_price"] = round(buy_p * (1.0 + tp1_pct / 100.0), 1)
+        opt["tp1_pct"] = f"+{tp1_pct:.0f}%"
+        opt["target_price"] = round(buy_p * (1.0 + runner_pct / 100.0), 1)
+        opt["target_pct"] = f"+{runner_pct:.0f}%"
         opt["stop_price"] = round(buy_p * 0.80, 1)
         scalp["option"] = opt
         scalp["session"] = current_session
@@ -1667,12 +1764,14 @@ BARS     : {bars_held} x 5m ({bars_held * 5} mins)
 
         side_txt = "BUY CALL (CE)" if scalp["direction"] == "LONG" else "BUY PUT (PE)"
         est_txt = " (ESTIMATION)" if circuit_breaker_active else ""
-        msg = f"""⚡ <b>5M SWING SCALP · {side_txt} · {asset}{est_txt}</b>
+        msg = f"""⚡ <b>5M DYNAMIC SCALP · {side_txt} · {asset}{est_txt}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>
 CONTRACT : {opt['symbol']}
 BUY ZONE : ${buy_p:.1f}
-TARGET   : ${opt['target_price']:.1f} (+20.0% Quick Lock)
+TP1 (50%): ${opt['tp1_price']:.1f} (+{tp1_pct:.0f}% ➔ Lock BE)
+TP2 (50%): ${opt['target_price']:.1f} (+{runner_pct:.0f}% {scalp['tierLabel']} Runner)
+BLENDED  : +{blended_pct:.1f}% Gross Potential
 STOP     : ${opt['stop_price']:.1f} (-20.0% Hard Stop)
 SETUP    : {scalp['rationale']['pattern']}
 </pre>
@@ -2077,50 +2176,41 @@ def run_sentinel():
             active_trade["barsHeld"] = bars_held
             is_timeout = False
 
-            # 1. Full TP2 Win Evaluation (Spot target cleared OR option reached full target)
-            if favorable >= spot_dist or (cur_high >= tp if direction == "LONG" else cur_low <= tp) or (live_opt_mark >= target_p and target_p > 0):
-                is_win = True
-
-            # 2. TP1 Derisk Evaluation (45% spot expansion cleared OR option limit price reached)
-            elif not reached_tp1 and (favorable >= tp1_dist or (live_opt_mark >= tp1_p and tp1_p > 0)):
+            # 1. TP1 Derisk Evaluation (1.25R spot expansion cleared OR option limit price reached)
+            if not reached_tp1 and (favorable >= tp1_dist or (live_opt_mark >= tp1_p and tp1_p > 0)):
                 is_tp1_derisk = True
 
-            # 3. Method 3: Milestone Tier 2 Profit Lock (1.35R = >= 53% of 2.55R TP2 expansion reached)
-            elif reached_tp1 and progress_pct >= 0.53 and not locked_tier2:
-                is_tier2_lock = True
+            # 2. Uncapped EMA21 Runner Trail (Replaces fixed TP2 cap so 4R-22R trends run!)
+            elif reached_tp1:
+                if progress_pct >= 0.53 and not locked_tier2:
+                    is_tier2_lock = True
+                new_ema_stop = compute_ema21_trailing_stop(candles, direction, trailed_stop, asset)
+                if new_ema_stop != trailed_stop:
+                    trailed_stop = new_ema_stop
+                    active_trade["trailed_stop"] = trailed_stop
+                    active_trade["sl"] = trailed_stop
+                    sync_trade_to_firestore(active_trade)
+                    save_sentinel_state(state)
 
-            # 4. Trailing Stop Management & Invalidation Check
-            if not is_win and not is_tp1_derisk:
+            # 3. Stop / Runner Exit Check
+            if not is_tp1_derisk:
                 if not reached_tp1:
-                    # Pre-TP1: Invalidation strictly at hard structural SL
                     if direction == "LONG" and (cur_low <= sl or current_price <= sl):
                         is_loss = True
                     elif direction == "SHORT" and (cur_high >= sl or current_price >= sl):
                         is_loss = True
                 else:
-                    # Post-TP1: Dynamic Structure Trailing Stop
-                    if locked_tier2 and len(candles) >= 3:
-                        if direction == "LONG":
-                            # Trail behind structural low of previous 2 closed candles
-                            prev_structural_low = min(candles[-2]["low"], candles[-3]["low"])
-                            if prev_structural_low > trailed_stop:
-                                trailed_stop = round(prev_structural_low, 2 if asset in ["ETH", "XAUT"] else 0)
-                                active_trade["trailed_stop"] = trailed_stop
+                    if direction == "LONG" and (current_price <= trailed_stop or cur_low <= initial_sl):
+                        runner_r = (trailed_stop - entry) / max(1e-6, sl_dist)
+                        if runner_r >= 1.5:
+                            is_win = True
                         else:
-                            # Trail above structural high of previous 2 closed candles
-                            prev_structural_high = max(candles[-2]["high"], candles[-3]["high"])
-                            if prev_structural_high < trailed_stop:
-                                trailed_stop = round(prev_structural_high, 2 if asset in ["ETH", "XAUT"] else 0)
-                                active_trade["trailed_stop"] = trailed_stop
-
-                    # Post-TP1 Trailing Exit Evaluation
-                    if direction == "LONG":
-                        retest_tolerance = trailed_stop - (sl_dist * 0.10)
-                        if current_price <= retest_tolerance or cur_low <= initial_sl:
                             is_be_win = True
-                    else:
-                        retest_tolerance = trailed_stop + (sl_dist * 0.10)
-                        if current_price >= retest_tolerance or cur_high >= initial_sl:
+                    elif direction == "SHORT" and (current_price >= trailed_stop or cur_high >= initial_sl):
+                        runner_r = (entry - trailed_stop) / max(1e-6, sl_dist)
+                        if runner_r >= 1.5:
+                            is_win = True
+                        else:
                             is_be_win = True
 
             # 5. V20-B 48-Bar (12h) Horizon Timeout Defense
@@ -2253,7 +2343,9 @@ RUNNER MANAGEMENT:
                 if not is_est:
                     daily_counts["wins"] += 1
                 tp1_exit = tp1_p
-                tp2_exit = target_p
+                runner_r_val = ((trailed_stop - entry) / max(1e-6, sl_dist)) if direction == "LONG" else ((entry - trailed_stop) / max(1e-6, sl_dist))
+                est_runner_opt = round(buy_p * (1.0 + max(1.0, runner_r_val) * 0.45), 1)
+                tp2_exit = max(target_p, live_opt_mark) if live_opt_mark > 0 else max(target_p, est_runner_opt)
                 sell_p = round((tp1_exit * 0.5) + (tp2_exit * 0.5), 1)
                 blended_pct = round(((sell_p - buy_p) / buy_p) * 100, 1)
                 alloc_info = calculate_trade_allocation(asset, buy_p)
