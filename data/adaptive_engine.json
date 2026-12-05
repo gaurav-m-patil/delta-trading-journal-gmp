@@ -1,7 +1,7 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 21.75,
+      "adx_min": 22.0,
       "rvol_max": 3.25,
       "mc_min_odds": 24.5
     },
@@ -17,16 +17,16 @@
     }
   },
   "stats": {
-    "total_reviewed": 4,
+    "total_reviewed": 5,
     "wins": 3,
-    "losses": 1,
+    "losses": 2,
     "timeouts": 0,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "5M_SCALP": {
       "wins": 3,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 0
     }
   },
@@ -35,9 +35,28 @@
       "wins": 3,
       "losses": 1,
       "timeouts": 0
+    },
+    "{'name': 'Asia Session (05:30 - 13:30 IST)', 'code': 'ASIA', 'flag': '\ud83c\udf10', 'volatility': 'Moderate (Mean-Reversion & S/R Sweeps)', 'tp_bias': 'Scalp Focus (TP1 priority)'}": {
+      "wins": 0,
+      "losses": 1,
+      "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "01:02 PM \u00b7 05 Dec 2026 IST",
+      "trade_id": "cloud_btc_v20a_pb_short_1796448600",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "5M_SCALP",
+      "session": "{'name': 'Asia Session (05:30 - 13:30 IST)', 'code': 'ASIA', 'flag': '\ud83c\udf10', 'volatility': 'Moderate (Mean-Reversion & S/R Sweeps)', 'tp_bias': 'Scalp Focus (TP1 priority)'}",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "5M_SCALP stopped in {'name': 'Asia Session (05:30 - 13:30 IST)', 'code': 'ASIA', 'flag': '\ud83c\udf10', 'volatility': 'Moderate (Mean-Reversion & S/R Sweeps)', 'tp_bias': 'Scalp Focus (TP1 priority)'}; nudged BTC ADX floor to 22.0.",
+      "param_change": "ADX 21.75->22.0",
+      "adx": 42.4,
+      "rvol": 1.16
+    },
     {
       "time_ist": "12:02 AM \u00b7 05 Dec 2026 IST",
       "trade_id": "scalp5m_eth_pe_1796408700",
@@ -95,5 +114,5 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-04T18:32:24.390065+00:00"
+  "updated_at": "2026-12-05T07:32:28.349587+00:00"
 }
