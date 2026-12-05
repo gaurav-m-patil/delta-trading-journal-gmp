@@ -1,10 +1,130 @@
 {
-  "generated_at": "2026-12-05T01:32:26.409920+00:00",
-  "generated_ts": 1796434346,
+  "generated_at": "2026-12-05T01:34:17.859258+00:00",
+  "generated_ts": 1796434456,
   "upcoming": [],
-  "past": [],
+  "past": [
+    {
+      "title": "Prelim UoM Consumer Sentiment",
+      "impact": "MEDIUM",
+      "ts": 1796396400,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "53.4",
+      "previous": "51.0",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Prelim UoM Inflation Expectations",
+      "impact": "MEDIUM",
+      "ts": 1796396400,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "",
+      "previous": "4.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Average Hourly Earnings m/m",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.3%",
+      "previous": "0.4%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Non-Farm Employment Change",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "92K",
+      "previous": "165K",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Unemployment Rate",
+      "impact": "HIGH",
+      "ts": 1796391000,
+      "dateIst": "Fri 04 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "4.1%",
+      "previous": "4.1%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD down -> BTC & Gold UP",
+      "lowerRule": "Lower than forecast -> USD up -> BTC & Gold DOWN",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "ISM Services PMI",
+      "impact": "MEDIUM",
+      "ts": 1796310000,
+      "dateIst": "Thu 03 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "54.6",
+      "previous": "54.5",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "ISM Manufacturing PMI",
+      "impact": "MEDIUM",
+      "ts": 1796137200,
+      "dateIst": "Tue 01 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "55.0",
+      "previous": "55.5",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "JOLTS Job Openings",
+      "impact": "MEDIUM",
+      "ts": 1796137200,
+      "dateIst": "Tue 01 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "7.44M",
+      "previous": "7.52M",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    }
+  ],
   "wire": {
     "crypto": [
+      {
+        "title": "Margin calls are going out across the industry as bitcoin nosedives, Maple Finance says",
+        "url": "https://www.coindesk.com/business/2026/12/04/margin-calls-are-going-out-across-the-industry-as-bitcoin-nosedives-maple-finance-says",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1796434383
+      },
       {
         "title": "Custody firm Anchorage says it was never Trump Media's bitcoin custodian, despite SEC filings",
         "url": "https://www.coindesk.com/markets/2026/12/04/custody-firm-anchorage-says-it-was-never-trump-media-s-bitcoin-custodian-despite-sec-filings",
@@ -53,13 +173,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1796397031
-      },
-      {
-        "title": "U.S. unexpectedly lost 6,000 jobs in November even as unemployment rate dropped to 4%",
-        "url": "https://www.coindesk.com/markets/2026/12/04/u-s-lost-6-000-jobs-in-november-even-as-unemployment-rate-dropped-to-4",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1796391152
       }
     ],
     "macro": [
