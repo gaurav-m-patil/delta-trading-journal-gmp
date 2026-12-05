@@ -6,89 +6,21 @@
     "date": "2026-12-05",
     "trades_given": 2,
     "wins": 0,
-    "losses": 1
+    "losses": 2
   },
   "telegram_handshake_sent": true,
   "last_trade_time": 1796449587,
   "last_trade_direction": "SHORT",
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v20a_pb_short_1796462100",
-      "name": "ETH Bearish MTF EMA21 Pullback (V20-A)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1796462100,
-      "entry": 1392.25,
-      "tp": 1340.98,
-      "tp1": 1360.21,
-      "sl": 1417.88,
-      "initial_sl": 1417.88,
-      "slDist": 25.63,
-      "rr": "1:2.0",
-      "rsi": 46.2,
-      "rvol": 3.17,
-      "quantScore": 92,
-      "adx": 24.2,
-      "mc_win_odds": 67.3,
-      "vwapZ": -0.49,
-      "squeezeFired": false,
-      "fundingRate": 0.004916,
-      "oiChange6h": 802341.25,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1388.8,
-        "ema20": 1445.83,
-        "ema50": 1513.42
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1388.8,
-        "ema20": 1537.58,
-        "ema50": 1606.0
-      },
-      "rationale": {
-        "pattern": "Bearish MTF EMA21 Pullback",
-        "levelTested": "15m EMA21 ($1,406.45) in 4H+1H BEARISH Trend",
-        "confirmation": "Closed back below EMA9 ($1,405.09) with ADX 24.2 & 3.17x RVOL",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 92/100 \u00b7 TM Odds 67.3% \u00b7 ADX 24.2 \u00b7 VWAP Z -0.49 \u00b7 3.17x RVOL"
-      },
-      "option": {
-        "symbol": "P-ETH-1380-061226",
-        "strike": 1380.0,
-        "strike_tier": "2x Sweet-Spot OTM-1 (Delta ~0.43)",
-        "mark_price": 20.9,
-        "buy_zone": "$19.6 - $22.3",
-        "tp1_price": 30.3,
-        "tp1_pct": "+45.0%",
-        "target_price": 45.8,
-        "target_pct": "+119.1%",
-        "stop_price": 14.6,
-        "eff_delta": 0.49,
-        "mark_iv": 84.3,
-        "iv_rating": "ELEVATED (IV 84.3% \u00b7 Scalp Focus)",
-        "iv_badge": "\ud83d\udd34 ELEVATED"
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 20.9
-    },
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1796448600",
   "last_trade_time_BTC": 1796455948,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v20a_pb_short_1796462100",
-  "last_trade_time_ETH": 1796463047,
+  "last_trade_time_ETH": 1796466031,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v20a_pb_long_1796319900",
   "last_trade_time_XAUT": 1796333901,
@@ -107,7 +39,7 @@
         "mc_min_odds": 24.5
       },
       "ETH": {
-        "adx_min": 22.0,
+        "adx_min": 22.75,
         "rvol_max": 3.25,
         "mc_min_odds": 24.5
       },
@@ -118,16 +50,16 @@
       }
     },
     "stats": {
-      "total_reviewed": 5,
+      "total_reviewed": 6,
       "wins": 3,
-      "losses": 2,
+      "losses": 3,
       "timeouts": 0,
-      "streak": -2
+      "streak": -3
     },
     "setup_stats": {
       "5M_SCALP": {
         "wins": 3,
-        "losses": 2,
+        "losses": 3,
         "timeouts": 0
       }
     },
@@ -141,9 +73,28 @@
         "wins": 0,
         "losses": 1,
         "timeouts": 0
+      },
+      "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}": {
+        "wins": 0,
+        "losses": 1,
+        "timeouts": 0
       }
     },
     "learning_log": [
+      {
+        "time_ist": "03:50 PM \u00b7 05 Dec 2026 IST",
+        "trade_id": "cloud_eth_v20a_pb_short_1796462100",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "5M_SCALP",
+        "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 24.2); raised ETH ADX floor to 22.75.",
+        "param_change": "ADX 22.0->22.75",
+        "adx": 24.2,
+        "rvol": 3.17
+      },
       {
         "time_ist": "01:02 PM \u00b7 05 Dec 2026 IST",
         "trade_id": "cloud_btc_v20a_pb_short_1796448600",
@@ -215,6 +166,6 @@
         "rvol": 1.41
       }
     ],
-    "updated_at": "2026-12-05T07:32:28.349587+00:00"
+    "updated_at": "2026-12-05T10:20:30.700328+00:00"
   }
 }

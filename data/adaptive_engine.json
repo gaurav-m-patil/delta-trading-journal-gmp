@@ -6,7 +6,7 @@
       "mc_min_odds": 24.5
     },
     "ETH": {
-      "adx_min": 22.0,
+      "adx_min": 22.75,
       "rvol_max": 3.25,
       "mc_min_odds": 24.5
     },
@@ -17,16 +17,16 @@
     }
   },
   "stats": {
-    "total_reviewed": 5,
+    "total_reviewed": 6,
     "wins": 3,
-    "losses": 2,
+    "losses": 3,
     "timeouts": 0,
-    "streak": -2
+    "streak": -3
   },
   "setup_stats": {
     "5M_SCALP": {
       "wins": 3,
-      "losses": 2,
+      "losses": 3,
       "timeouts": 0
     }
   },
@@ -40,9 +40,28 @@
       "wins": 0,
       "losses": 1,
       "timeouts": 0
+    },
+    "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}": {
+      "wins": 0,
+      "losses": 1,
+      "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "03:50 PM \u00b7 05 Dec 2026 IST",
+      "trade_id": "cloud_eth_v20a_pb_short_1796462100",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "5M_SCALP",
+      "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 24.2); raised ETH ADX floor to 22.75.",
+      "param_change": "ADX 22.0->22.75",
+      "adx": 24.2,
+      "rvol": 3.17
+    },
     {
       "time_ist": "01:02 PM \u00b7 05 Dec 2026 IST",
       "trade_id": "cloud_btc_v20a_pb_short_1796448600",
@@ -114,5 +133,5 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-05T07:32:28.349587+00:00"
+  "updated_at": "2026-12-05T10:20:30.700328+00:00"
 }
