@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05 19:42:24 UTC",
+  "generated_at": "2026-12-05 19:48:30 UTC",
   "wallet_txs": [
     {
       "balance": "0.00006272",
@@ -18,6 +18,87 @@
     }
   ],
   "orders": [
+    {
+      "stop_price": null,
+      "fee_by_voucher": null,
+      "paid_commission": "0",
+      "user_id": 27404882,
+      "state": "cancelled",
+      "client_order_id": null,
+      "quote_size": null,
+      "options_index_price": null,
+      "options_premium_cap": null,
+      "applied_fee_rate": null,
+      "order_type": "limit_order",
+      "bracket_trail_amount": null,
+      "cancellation_reason": "cancelled_by_user",
+      "fee_reason": null,
+      "bracket_stop_loss_price": null,
+      "scalper_size": null,
+      "post_offers_fee_rate": null,
+      "updated_at": "2026-12-05T19:46:52.107169Z",
+      "margin_mode": "isolated",
+      "bracket_take_profit_limit_price": null,
+      "product": {
+        "id": 169678,
+        "symbol": "P-ETH-1290-061226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "ETH",
+          "precision": 18,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.01",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEETHUSD"
+        },
+        "contract_unit_currency": "ETH"
+      },
+      "actual_fee_rate": null,
+      "time_in_force": "gtc",
+      "stop_trigger_method": null,
+      "referral_fee_discount": null,
+      "reduce_only": false,
+      "mmp": "disabled",
+      "credits_used": "0",
+      "bracket_stop_loss_limit_price": null,
+      "fees_calculated": null,
+      "commission": "0",
+      "bracket_order": null,
+      "product_id": 169678,
+      "limit_price": "19.5",
+      "size": 70,
+      "options_premium_amount": null,
+      "final_fee": null,
+      "stop_order_type": null,
+      "trail_amount": null,
+      "id": 1750116944,
+      "created_at": "2026-12-05T19:41:53.286580Z",
+      "side": "buy",
+      "meta_data": {
+        "ip": "2404:bd00:3:ddd0:31fd:ff9b:aa0c:ef16",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "mobile_app"
+      },
+      "unfilled_size": 70,
+      "product_symbol": "P-ETH-1290-061226",
+      "bracket_take_profit_price": null,
+      "gst_rate": null,
+      "average_fill_price": null
+    },
     {
       "stop_price": null,
       "paid_commission": "0",
