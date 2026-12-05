@@ -17,15 +17,15 @@
     }
   },
   "stats": {
-    "total_reviewed": 7,
-    "wins": 4,
+    "total_reviewed": 8,
+    "wins": 5,
     "losses": 3,
     "timeouts": 0,
-    "streak": 1
+    "streak": 2
   },
   "setup_stats": {
     "5M_SCALP": {
-      "wins": 4,
+      "wins": 5,
       "losses": 3,
       "timeouts": 0
     }
@@ -42,12 +42,26 @@
       "timeouts": 0
     },
     "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}": {
-      "wins": 1,
+      "wins": 2,
       "losses": 1,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "05:30 PM \u00b7 05 Dec 2026 IST",
+      "trade_id": "cloud_eth_v20a_pb_short_1796470200",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "5M_SCALP",
+      "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when {'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'} reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 24.0,
+      "rvol": 0.8
+    },
     {
       "time_ist": "05:24 PM \u00b7 05 Dec 2026 IST",
       "trade_id": "cloud_btc_v20a_pb_short_1796467500",
@@ -147,5 +161,5 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-05T11:54:27.883565+00:00"
+  "updated_at": "2026-12-05T12:00:46.512346+00:00"
 }
