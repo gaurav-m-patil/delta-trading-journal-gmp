@@ -6,7 +6,7 @@
       "mc_min_odds": 24.5
     },
     "ETH": {
-      "adx_min": 22.75,
+      "adx_min": 23.5,
       "rvol_max": 3.25,
       "mc_min_odds": 24.5
     },
@@ -17,23 +17,23 @@
     }
   },
   "stats": {
-    "total_reviewed": 8,
+    "total_reviewed": 9,
     "wins": 5,
-    "losses": 3,
+    "losses": 4,
     "timeouts": 0,
-    "streak": 2
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
       "wins": 5,
-      "losses": 3,
+      "losses": 4,
       "timeouts": 0
     }
   },
   "session_stats": {
     "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}": {
       "wins": 3,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 0
     },
     "{'name': 'Asia Session (05:30 - 13:30 IST)', 'code': 'ASIA', 'flag': '\ud83c\udf10', 'volatility': 'Moderate (Mean-Reversion & S/R Sweeps)', 'tp_bias': 'Scalp Focus (TP1 priority)'}": {
@@ -48,6 +48,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "06:50 AM \u00b7 06 Dec 2026 IST",
+      "trade_id": "cloud_eth_v20a_pb_short_1796498100",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "5M_SCALP",
+      "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 22.8); raised ETH ADX floor to 23.5.",
+      "param_change": "ADX 22.75->23.5",
+      "adx": 22.8,
+      "rvol": 0.62
+    },
     {
       "time_ist": "05:30 PM \u00b7 05 Dec 2026 IST",
       "trade_id": "cloud_eth_v20a_pb_short_1796470200",
@@ -161,5 +175,5 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-05T12:00:46.512346+00:00"
+  "updated_at": "2026-12-06T01:20:30.500856+00:00"
 }
