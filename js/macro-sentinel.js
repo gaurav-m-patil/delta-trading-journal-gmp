@@ -107,6 +107,7 @@ window.DeltaMacroSentinel = (function() {
     const istMs = nowDate.getTime() + (5.5 * 3600 * 1000);
     const d = new Date(istMs);
     return {
+      dayOfWeek: d.getUTCDay(),
       hours: d.getUTCHours(),
       minutes: d.getUTCMinutes(),
       seconds: d.getUTCSeconds(),
@@ -128,13 +129,15 @@ window.DeltaMacroSentinel = (function() {
   }
 
   /**
-   * Computes Tokyo, London, and New York session status & countdowns in IST
+   * Computes India, Tokyo, London, and New York session status & countdowns in IST (Mon-Fri only)
    */
   function getMarketSessionsStatus(nowDate = new Date()) {
-    const { totalMinutes, seconds } = getIstParts(nowDate);
-    const nowSecOfDay = totalMinutes * 60 + seconds;
+    const { dayOfWeek, totalMinutes, seconds } = getIstParts(nowDate);
+    const WEEK_SEC = 7 * 86400;
+    const nowWeekSec = dayOfWeek * 86400 + totalMinutes * 60 + seconds;
 
     const sessions = [
+      { name: 'India', openMin: 9 * 60 + 15, closeMin: 15 * 60 + 30, label: '9:15 AM–3:30 PM' },
       { name: 'Tokyo', openMin: 5 * 60 + 30, closeMin: 14 * 60 + 30, label: '5:30 AM–2:30 PM' },
       { name: 'London', openMin: 13 * 60 + 30, closeMin: 22 * 60 + 30, label: '1:30 PM–10:30 PM' },
       { name: 'New York', openMin: 18 * 60 + 30, closeMin: 27 * 60 + 30, label: '6:30 PM–3:30 AM' } // wraps past midnight
@@ -143,25 +146,33 @@ window.DeltaMacroSentinel = (function() {
     return sessions.map(s => {
       const openSec = s.openMin * 60;
       const closeSec = s.closeMin * 60;
-      let cur = nowSecOfDay;
-      if (s.closeMin >= 1440 && nowSecOfDay < (s.closeMin - 1440) * 60) {
-        cur += 86400;
+      let isOpen = false;
+      let diffSec = WEEK_SEC;
+
+      for (let d = 1; d <= 5; d++) {
+        const start = d * 86400 + openSec;
+        const end = d * 86400 + closeSec;
+        const cur = (end > WEEK_SEC && nowWeekSec < (end - WEEK_SEC)) ? nowWeekSec + WEEK_SEC : nowWeekSec;
+        if (cur >= start && cur < end) {
+          isOpen = true;
+          diffSec = end - cur;
+          break;
+        }
+        const untilOpen = (start - nowWeekSec + WEEK_SEC) % WEEK_SEC;
+        if (untilOpen > 0 && untilOpen < diffSec) {
+          diffSec = untilOpen;
+        }
       }
 
-      const isOpen = cur >= openSec && cur < closeSec;
-      let diffSec = 0;
-      if (isOpen) {
-        diffSec = closeSec - cur;
-      } else {
-        diffSec = cur < openSec ? (openSec - cur) : (86400 - cur + openSec);
-      }
-      const h = Math.floor(diffSec / 3600);
+      const days = Math.floor(diffSec / 86400);
+      const h = Math.floor((diffSec % 86400) / 3600);
       const m = Math.floor((diffSec % 3600) / 60);
+      const countdown = days > 0 ? `${days}d ${h}h ${m}m` : `${h}h ${m}m`;
       return {
         name: s.name,
         label: s.label,
         isOpen,
-        countdown: `${h}h ${m}m`
+        countdown
       };
     });
   }

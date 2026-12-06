@@ -118,10 +118,17 @@ const macroCtx = loadBrowserModule('js/macro-sentinel.js', {
   setInterval: () => 0,
   clearInterval: () => {}
 });
-const sessions = macroCtx.DeltaMacroSentinel.getMarketSessionsStatus(new Date('2026-12-04T09:00:00Z')); // 14:30 IST
-assert.strictEqual(sessions.length, 3);
-assert.strictEqual(sessions[0].name, 'Tokyo');
-assert.strictEqual(sessions[1].name, 'London');
-assert.strictEqual(sessions[1].isOpen, true);
-assert.strictEqual(sessions[2].name, 'New York');
-console.log('PASS: DeltaMacroSentinel IST session status');
+const sessions = macroCtx.DeltaMacroSentinel.getMarketSessionsStatus(new Date('2026-12-04T09:00:00Z')); // Fri 14:30 IST
+assert.strictEqual(sessions.length, 4);
+assert.strictEqual(sessions[0].name, 'India');
+assert.strictEqual(sessions[0].isOpen, true);
+assert.strictEqual(sessions[1].name, 'Tokyo');
+assert.strictEqual(sessions[1].isOpen, false);
+assert.strictEqual(sessions[2].name, 'London');
+assert.strictEqual(sessions[2].isOpen, true);
+assert.strictEqual(sessions[3].name, 'New York');
+assert.strictEqual(sessions[3].isOpen, false);
+
+const sundaySessions = macroCtx.DeltaMacroSentinel.getMarketSessionsStatus(new Date('2026-12-06T16:19:03Z')); // Sun 21:49 IST
+assert(sundaySessions.every(s => s.isOpen === false), 'All traditional market sessions must be closed on Sunday');
+console.log('PASS: DeltaMacroSentinel IST & weekend-aware session status');
