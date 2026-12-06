@@ -447,6 +447,9 @@
       <button id="subTabBtn_LOG" onclick="DeltaApp.switchInsightsSubTab('LOG')" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-white bg-transparent flex items-center justify-center gap-1.5 shrink-0">
         <i class="fa-solid fa-list-check"></i> Trade Audit Log
       </button>
+      <button id="subTabBtn_PROJECTION" onclick="DeltaApp.switchInsightsSubTab('PROJECTION')" class="flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all text-slate-400 hover:text-white bg-transparent flex items-center justify-center gap-1.5 shrink-0">
+        <i class="fa-solid fa-indian-rupee-sign text-emerald-400"></i> Projection & INR
+      </button>
     </div>
 
     <!-- SUB-VIEW 1: PERFORMANCE TRAJECTORY & CALENDAR -->
@@ -720,6 +723,8 @@
       </section>
     </div>
 
+    <!-- SUB-VIEW 5: CAPITAL TRAJECTORY & INR REALITY CHECK -->
+    <div id="subView_PROJECTION" class="hidden space-y-6">
     <!-- ======================================================== -->
     <!-- CAPITAL TRAJECTORY & WEALTH HARVEST PROJECTIONS (NEW)    -->
     <!-- Dynamic Tiered Compounding & Systematic Bank Vault Skims -->
@@ -1000,6 +1005,7 @@
         </div>
       </div>
     </section>
+    </div>
   </div>
 
   <!-- ========================================== -->
@@ -1664,14 +1670,13 @@
   <script src="js/smc-strategy.js?v=4.0.0"></script>
   <script src="js/macro-sentinel.js?v=4.0.0"></script>
   <script src="js/paper-fund.js?v=4.0.0"></script>
-  <script src="js/chart-engine.js?v=4.0.0"></script>
+  <script src="js/chart-engine.js?v=4.1.0"></script>
   <script src="js/quant.js?v=4.0.0"></script>
-  <script src="js/coach.js?v=4.0.1"></script>
-  <script src="js/planner.js?v=4.0.1"></script>
-  <script src="js/app.js?v=4.0.1"></script>
+  <script src="js/coach.js?v=4.1.0"></script>
+  <script src="js/app.js?v=4.1.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=4.0.1').then(function(reg) {
+      navigator.serviceWorker.register('sw.js?v=4.1.0').then(function(reg) {
         reg.update();
       });
     }

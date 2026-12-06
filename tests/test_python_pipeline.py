@@ -139,6 +139,30 @@ class TestPipelineHardening(unittest.TestCase):
         trailed_long = cloud_sentinel.compute_ema21_trailing_stop(up_candles, "LONG", 45200.0, "BTC")
         self.assertGreater(trailed_long, 45200.0)
 
+    def test_v21_filters_and_clean_session_setup_classification(self):
+        self.assertEqual(cloud_sentinel.ADX_EXHAUSTION_CAP, 38.0)
+        self.assertEqual(cloud_sentinel.VWAP_Z_EXTREME_CAP, 2.2)
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_ae_path = cloud_sentinel.ADAPTIVE_ENGINE_PATH
+            cloud_sentinel.ADAPTIVE_ENGINE_PATH = os.path.join(tmp, "adaptive_engine.json")
+            try:
+                state = {}
+                trade = {
+                    "id": "cloud_eth_v20a_pb_short_1796470200",
+                    "adx": 24.0,
+                    "rvol": 1.3,
+                    "mc_win_odds": 35.0,
+                    "session": {"name": "London Session (13:30 - 19:00 IST)", "code": "LONDON"}
+                }
+                entry = cloud_sentinel.run_post_trade_autopsy_and_adapt(
+                    state, trade, "ETH", "BE_WIN", engine_label="V20-A 15m"
+                )
+                self.assertEqual(entry["setup"], "EMA21_PB")
+                self.assertEqual(entry["session"], "London Session (13:30 - 19:00 IST)")
+                self.assertNotIn("{", entry["lesson"])
+            finally:
+                cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
+
 
 if __name__ == "__main__":
     unittest.main()

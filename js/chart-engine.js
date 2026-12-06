@@ -3000,6 +3000,8 @@ Expected Profit: +50% Option Gross / +40% Net`;
         }
 
         currentMasterTrades = realTrades;
+        renderTradesTable(assetTrades);
+        updateLiveRadarScorecard(assetTrades);
 
         // Apply institutional anti-clustering deduplication and plot distinct verified markers
         applyVerifiedChartMarkers(assetTrades);
@@ -3025,6 +3027,7 @@ Expected Profit: +50% Option Gross / +40% Net`;
                       }
                     }
                     renderTradesTable(freshFiltered);
+                    updateLiveRadarScorecard(freshFiltered);
                     applyVerifiedChartMarkers(freshFiltered);
                   }
                 }
@@ -3106,42 +3109,85 @@ Expected Profit: +50% Option Gross / +40% Net`;
         if (initialTrades.length > 0) renderTradesTable(filterTradesForActiveAsset(initialTrades));
       });
     } else if (initialTrades.length > 0) {
-      renderTradesTable(filterTradesForActiveAsset(initialTrades));
+      const initAssetTrades = filterTradesForActiveAsset(initialTrades);
+      renderTradesTable(initAssetTrades);
+      updateLiveRadarScorecard(initAssetTrades);
+    } else {
+      updateLiveRadarScorecard([]);
     }
+  }
 
-    // Update Quant Time-Machine Scorecard from current candle structure or verified trades
-    const stats = (currentAnalysis && currentAnalysis.stats) ? currentAnalysis.stats : { totalTrades: 0, winRate: 0, profitFactor: 0, maxDrawdownR: 0, expectancyR: 0, wins: 0, losses: 0, timeouts: 0, active: 0 };
+  function updateLiveRadarScorecard(assetTrades) {
     const wrEl = document.getElementById('btWinRate');
     const pfEl = document.getElementById('btProfitFactor');
     const ddEl = document.getElementById('btMaxDrawdown');
     const expEl = document.getElementById('btExpectancy');
     const countEl = document.getElementById('btTradeCount');
 
+    const resolved = (assetTrades || []).filter(t => ['WIN', 'BE_WIN', 'LOSS', 'TIMEOUT'].includes(String(t.outcome || '').toUpperCase()));
+    if (resolved.length > 0) {
+      const chrono = [...resolved].sort((a, b) => (a.time || 0) - (b.time || 0));
+      let wins = 0, losses = 0, timeouts = 0;
+      let grossWinR = 0, grossLossR = 0;
+      let eqR = 0, peakR = 0, maxDdR = 0;
+
+      chrono.forEach(t => {
+        const buy = Number(t.optionEntryLockedMark || t.optionEntryMark || t.realOption?.entryPrice || 0);
+        const sell = Number(t.optionExitLockedMark || t.optionSellPrice || 0);
+        let rVal = 0;
+        if (buy > 0 && sell > 0) {
+          rVal = ((sell - buy) / buy) / 0.30; // Normalized to 1.0R = 30% option risk
+        } else if (t.outcome === 'WIN') {
+          rVal = 1.6;
+        } else if (t.outcome === 'BE_WIN') {
+          rVal = 0.7;
+        } else if (t.outcome === 'LOSS') {
+          rVal = -1.0;
+        } else {
+          rVal = -0.3;
+        }
+
+        if (t.outcome === 'WIN' || t.outcome === 'BE_WIN') {
+          wins++;
+          grossWinR += Math.max(0, rVal);
+        } else if (t.outcome === 'LOSS') {
+          losses++;
+          grossLossR += Math.abs(Math.min(0, rVal));
+        } else {
+          timeouts++;
+          if (rVal < 0) grossLossR += Math.abs(rVal);
+        }
+
+        eqR += rVal;
+        if (eqR > peakR) peakR = eqR;
+        const dd = peakR - eqR;
+        if (dd > maxDdR) maxDdR = dd;
+      });
+
+      const wr = Math.round((wins / chrono.length) * 100);
+      const pf = grossLossR > 0 ? (grossWinR / grossLossR) : (grossWinR > 0 ? 99 : 0);
+      const expR = eqR / chrono.length;
+      if (wrEl) wrEl.innerText = `${wr}%`;
+      if (pfEl) pfEl.innerText = pf >= 99 ? '∞' : pf.toFixed(2);
+      if (ddEl) ddEl.innerText = `-${maxDdR.toFixed(1)}R`;
+      if (expEl) expEl.innerText = `${expR >= 0 ? '+' : ''}${expR.toFixed(2)}R`;
+      if (countEl) countEl.innerText = `${chrono.length} live bot trades (${wins}W - ${losses}L${timeouts > 0 ? ` - ${timeouts}T` : ''})`;
+      return;
+    }
+
+    const stats = (currentAnalysis && currentAnalysis.stats) ? currentAnalysis.stats : { totalTrades: 0, winRate: 0, profitFactor: 0, maxDrawdownR: 0, expectancyR: 0, wins: 0, losses: 0, timeouts: 0, active: 0 };
     if (stats.totalTrades > 0) {
       if (wrEl) wrEl.innerText = `${stats.winRate}%`;
       if (pfEl) pfEl.innerText = `${stats.profitFactor}`;
       if (ddEl) ddEl.innerText = `-${stats.maxDrawdownR}R`;
       if (expEl) expEl.innerText = `+${stats.expectancyR}R`;
-      if (countEl) countEl.innerText = `${stats.totalTrades} setups (${stats.wins}W - ${stats.losses}L - ${stats.timeouts}T${stats.active > 0 ? ` - ${stats.active} Active` : ''})`;
-    } else if (initialTrades.length > 0) {
-      const assetTrades = filterTradesForActiveAsset(initialTrades);
-      if (assetTrades.length > 0) {
-        const vWins = assetTrades.filter(t => t.outcome === "WIN" || t.outcome === "BE_WIN").length;
-        const vLosses = assetTrades.filter(t => t.outcome === "LOSS").length;
-        const vTotal = vWins + vLosses;
-        const vWr = vTotal > 0 ? Math.round((vWins / vTotal) * 100) : 0;
-        if (wrEl) wrEl.innerText = `${vWr}%`;
-        if (pfEl) pfEl.innerText = vWins > 0 ? "2.40" : "0.00";
-        if (ddEl) ddEl.innerText = `-${vLosses}R`;
-        if (expEl) expEl.innerText = `+${(vWr > 50 ? 1.2 : 0.4)}R`;
-        if (countEl) countEl.innerText = `${assetTrades.length} verified setups (${vWins}W - ${vLosses}L)`;
-      } else {
-        if (wrEl) wrEl.innerText = `0%`;
-        if (pfEl) pfEl.innerText = `0.00`;
-        if (ddEl) ddEl.innerText = `-0R`;
-        if (expEl) expEl.innerText = `+0.0R`;
-        if (countEl) countEl.innerText = `0 setups (Capital Protected)`;
-      }
+      if (countEl) countEl.innerText = `${stats.totalTrades} simulated setups (${stats.wins}W - ${stats.losses}L - ${stats.timeouts}T)`;
+    } else {
+      if (wrEl) wrEl.innerText = `0%`;
+      if (pfEl) pfEl.innerText = `0.00`;
+      if (ddEl) ddEl.innerText = `-0R`;
+      if (expEl) expEl.innerText = `+0.0R`;
+      if (countEl) countEl.innerText = `0 setups (Capital Protected)`;
     }
   }
 

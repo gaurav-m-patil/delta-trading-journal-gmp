@@ -215,7 +215,7 @@ def sync_trades_to_firestore(orders, force_full=False, window_days=4):
             pos["sell_size"] += vo["filled_size"]
             pos["sell_val"] += (vo["filled_size"] * vo["avg_price"])
 
-        if abs(pos["net_pos"]) < 1e-5 or (pos["buy_size"] > 0 and pos["sell_size"] >= pos["buy_size"]):
+        if abs(pos["net_pos"]) < 1e-5:
             base_brokerage = pos["total_fee"] / 1.18
             gst = pos["total_fee"] - base_brokerage
             net_pnl = pos["gross_pnl"] - pos["total_fee"]

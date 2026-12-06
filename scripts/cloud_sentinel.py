@@ -51,6 +51,8 @@ ADAPTIVE_ENGINE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.absp
 ENABLE_5M_SCALPER = False
 SL_BREATHING_MULT = 1.35
 EMA_TRAIL_PERIOD = 21
+ADX_EXHAUSTION_CAP = 38.0
+VWAP_Z_EXTREME_CAP = 2.2
 
 
 def sync_delta_account_trades_if_new(state):
@@ -1145,8 +1147,13 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
     adx = float(trade.get("adx") or 0.0)
     rvol = float(trade.get("rvol") or 0.0)
     mc_odds = float(trade.get("mc_win_odds") or 0.0)
-    session = str(trade.get("session") or "Unknown")
-    setup_key = "5M_SCALP" if "5m" in engine_label.lower() else ("SMC_SweepDisp" if "smc" in str(trade.get("id", "")).lower() else "EMA21_PB")
+    raw_session = trade.get("session")
+    if isinstance(raw_session, dict):
+        session = str(raw_session.get("name") or raw_session.get("code") or "Unknown")
+    else:
+        session = str(raw_session or "Unknown")
+    is_5m_scalp = "5m scalper" in engine_label.lower() or "scalp5m" in str(trade.get("id", "")).lower()
+    setup_key = "5M_SCALP" if is_5m_scalp else ("SMC_SweepDisp" if "smc" in str(trade.get("id", "")).lower() else "EMA21_PB")
 
     stats["total_reviewed"] = int(stats.get("total_reviewed", 0)) + 1
     is_win = outcome in ("WIN", "BE_WIN")
@@ -1270,8 +1277,8 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             print("[V20-B] ⏸️ Skipping XAUT: Outside London/NY session (13:30-23:30 IST).")
             return None
     else:
-        if 150 <= total_mins < 330:
-            print(f"[V20-B] ⏸️ Skipping {asset}: 02:30-05:30 IST dead drift.")
+        if 0 <= total_mins < 330:
+            print(f"[V21] ⏸️ Skipping {asset}: 00:00-05:30 IST post-midnight chop/reversal window.")
             return None
 
     # 2. Quant Indicators (Closed Candles Only) + Adaptive Self-Improving Gates
@@ -1286,7 +1293,10 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     adx14 = calculate_adx(closed_candles, 14)
 
     if adx14 < adx_floor:
-        print(f"[V20-B] ⏸️ Skipping {asset}: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
+        print(f"[V21] ⏸️ Skipping {asset}: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
+        return None
+    if adx14 > ADX_EXHAUSTION_CAP:
+        print(f"[V21] ⏸️ Skipping {asset}: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
         return None
 
     rsi = calculate_rsi(closed_candles, 14)
@@ -1294,10 +1304,13 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     vol_sma = sum(volumes) / max(len(volumes), 1)
     rvol = round(last_closed["volume"] / vol_sma, 2) if vol_sma > 0 else 1.0
     if rvol > rvol_cap:
-        print(f"[V20-B] ⏸️ Skipping {asset}: RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter).")
+        print(f"[V21] ⏸️ Skipping {asset}: RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter).")
         return None
 
     _, vwap_z = calculate_session_vwap_z(closed_candles)
+    if abs(vwap_z) > VWAP_Z_EXTREME_CAP:
+        print(f"[V21] ⏸️ Skipping {asset}: |VWAP_Z|={abs(vwap_z):.2f} > {VWAP_Z_EXTREME_CAP:.1f} (Over-extended).")
+        return None
     _, squeeze_fired = calculate_ttm_squeeze(closed_candles, atr_series)
     telemetry = fetch_delta_market_telemetry(asset)
 
@@ -1898,7 +1911,7 @@ def build_and_save_macro_feed():
     raw_events = []
     for cal_url in (
         "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-        "https://nfs.faireconomy.media/ff_calendar_lastweek.json",
+        "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
     ):
         try:
             r = requests.get(cal_url, headers={"User-Agent": "DeltaJournalSentinel/1.0"}, timeout=10)

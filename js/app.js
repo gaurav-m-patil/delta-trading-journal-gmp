@@ -198,14 +198,16 @@ window.DeltaApp = (function() {
       CHARTS: document.getElementById('subView_CHARTS'),
       EDGE: document.getElementById('subView_EDGE'),
       COACH_AI: document.getElementById('subView_COACH_AI'),
-      LOG: document.getElementById('subView_LOG')
+      LOG: document.getElementById('subView_LOG'),
+      PROJECTION: document.getElementById('subView_PROJECTION')
     };
 
     const subBtns = {
       CHARTS: document.getElementById('subTabBtn_CHARTS'),
       EDGE: document.getElementById('subTabBtn_EDGE'),
       COACH_AI: document.getElementById('subTabBtn_COACH_AI'),
-      LOG: document.getElementById('subTabBtn_LOG')
+      LOG: document.getElementById('subTabBtn_LOG'),
+      PROJECTION: document.getElementById('subTabBtn_PROJECTION')
     };
 
     const activeCls = "flex-1 py-2 px-3 text-xs font-bold rounded-xl transition-all bg-indigo-600 text-white flex items-center justify-center gap-1.5 shadow-md shrink-0";
