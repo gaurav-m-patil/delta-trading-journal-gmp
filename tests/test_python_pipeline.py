@@ -163,6 +163,105 @@ class TestPipelineHardening(unittest.TestCase):
             finally:
                 cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
 
+    def test_v22_fvg_mitigation_long_short_and_htf_rejection(self):
+        atr14 = 100.0
+        # Build 15 candles: index 10..12 form FVG (k=12 -> c0=10, c2=12), last=14
+        base = [{"open": 1000.0, "high": 1010.0, "low": 990.0, "close": 1005.0} for _ in range(15)]
+        # Bullish FVG: c0 high=1010, c2 low=1080 (gap = 70 >= 0.5 * 100)
+        base[10] = {"open": 995.0, "high": 1010.0, "low": 990.0, "close": 1008.0}
+        base[11] = {"open": 1008.0, "high": 1085.0, "low": 1005.0, "close": 1082.0}
+        base[12] = {"open": 1082.0, "high": 1110.0, "low": 1080.0, "close": 1105.0}
+        base[13] = {"open": 1105.0, "high": 1112.0, "low": 1085.0, "close": 1090.0}
+        base[14] = {"open": 1050.0, "high": 1095.0, "low": 1045.0, "close": 1092.0}
+
+        res_long = cloud_sentinel.detect_fvg_mitigation_setup(base, "BULLISH", "BULLISH", atr14, 52.0, "BTC")
+        self.assertIsNotNone(res_long)
+        self.assertEqual(res_long["direction"], "LONG")
+        self.assertEqual(res_long["setup_type"], "FVG_MIT")
+        self.assertEqual(res_long["sweep_sl_anchor"], 1010.0)
+
+        # Misaligned HTF must reject
+        self.assertIsNone(cloud_sentinel.detect_fvg_mitigation_setup(base, "BULLISH", "BEARISH", atr14, 52.0, "BTC"))
+
+        # Bearish FVG: c0 low=1090, c2 high=1020 (gap = 70 >= 0.5 * 100)
+        bear = [{"open": 1100.0, "high": 1110.0, "low": 1090.0, "close": 1095.0} for _ in range(15)]
+        bear[10] = {"open": 1105.0, "high": 1110.0, "low": 1090.0, "close": 1092.0}
+        bear[11] = {"open": 1092.0, "high": 1095.0, "low": 1015.0, "close": 1018.0}
+        bear[12] = {"open": 1018.0, "high": 1020.0, "low": 990.0, "close": 995.0}
+        bear[13] = {"open": 995.0, "high": 1015.0, "low": 988.0, "close": 1010.0}
+        bear[14] = {"open": 1040.0, "high": 1045.0, "low": 1002.0, "close": 1005.0}
+
+        res_short = cloud_sentinel.detect_fvg_mitigation_setup(bear, "BEARISH", "BEARISH", atr14, 48.0, "BTC")
+        self.assertIsNotNone(res_short)
+        self.assertEqual(res_short["direction"], "SHORT")
+        self.assertEqual(res_short["setup_type"], "FVG_MIT")
+        self.assertEqual(res_short["sweep_sl_anchor"], 1090.0)
+
+    def test_v22_displacement_ob_long_short_and_weak_disp_rejection(self):
+        atr14 = 100.0
+        # Build 19 candles: k=12 -> ob=12, d1=13, d2=14; last=18
+        bull = [{"open": 1000.0, "high": 1015.0, "low": 995.0, "close": 1005.0} for _ in range(19)]
+        bull[12] = {"open": 1020.0, "high": 1025.0, "low": 990.0, "close": 1000.0}  # bearish OB (top=1020, bot=990)
+        bull[13] = {"open": 1000.0, "high": 1090.0, "low": 998.0, "close": 1085.0}
+        bull[14] = {"open": 1085.0, "high": 1165.0, "low": 1080.0, "close": 1160.0}  # disp = 160 >= 1.4 * 100
+        bull[18] = {"open": 1005.0, "high": 1040.0, "low": 1002.0, "close": 1035.0}  # retests <= 1020, closes >= 990
+
+        res_long = cloud_sentinel.detect_displacement_ob_setup(bull, "BULLISH", "BULLISH", atr14, 50.0, "BTC")
+        self.assertIsNotNone(res_long)
+        self.assertEqual(res_long["direction"], "LONG")
+        self.assertEqual(res_long["setup_type"], "DISP_OB")
+        self.assertEqual(res_long["sweep_sl_anchor"], 990.0)
+
+        # Insufficient displacement (< 1.4x ATR) must reject
+        weak = [dict(c) for c in bull]
+        weak[14] = {"open": 1085.0, "high": 1125.0, "low": 1080.0, "close": 1120.0}  # disp = 120 < 140
+        self.assertIsNone(cloud_sentinel.detect_displacement_ob_setup(weak, "BULLISH", "BULLISH", atr14, 50.0, "BTC"))
+
+        # Bearish Displacement OB
+        bear = [{"open": 1100.0, "high": 1110.0, "low": 1090.0, "close": 1095.0} for _ in range(19)]
+        bear[12] = {"open": 1080.0, "high": 1110.0, "low": 1075.0, "close": 1100.0}  # bullish OB (top=1110, bot=1080)
+        bear[13] = {"open": 1100.0, "high": 1102.0, "low": 1010.0, "close": 1015.0}
+        bear[14] = {"open": 1015.0, "high": 1020.0, "low": 945.0, "close": 950.0}    # disp = 150 >= 140
+        bear[18] = {"open": 1095.0, "high": 1098.0, "low": 1060.0, "close": 1065.0}  # retests >= 1080, closes <= 1110
+
+        res_short = cloud_sentinel.detect_displacement_ob_setup(bear, "BEARISH", "BEARISH", atr14, 48.0, "BTC")
+        self.assertIsNotNone(res_short)
+        self.assertEqual(res_short["direction"], "SHORT")
+        self.assertEqual(res_short["setup_type"], "DISP_OB")
+        self.assertEqual(res_short["sweep_sl_anchor"], 1110.0)
+
+    def test_v22_autopsy_setup_key_classification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orig_ae_path = cloud_sentinel.ADAPTIVE_ENGINE_PATH
+            cloud_sentinel.ADAPTIVE_ENGINE_PATH = os.path.join(tmp, "adaptive_engine.json")
+            try:
+                state = {}
+                fvg_trade = {
+                    "id": "cloud_btc_v22_fvg_long_1796500000",
+                    "adx": 25.0,
+                    "rvol": 1.2,
+                    "mc_win_odds": 62.0,
+                    "session": {"name": "NY Session", "code": "NY"}
+                }
+                e1 = cloud_sentinel.run_post_trade_autopsy_and_adapt(
+                    state, fvg_trade, "BTC", "WIN", engine_label="V22 FVG_OB"
+                )
+                self.assertEqual(e1["setup"], "FVG_MIT")
+
+                ob_trade = {
+                    "id": "cloud_eth_v22_dispob_short_1796500900",
+                    "adx": 26.0,
+                    "rvol": 1.4,
+                    "mc_win_odds": 60.0,
+                    "session": {"name": "London Session", "code": "LONDON"}
+                }
+                e2 = cloud_sentinel.run_post_trade_autopsy_and_adapt(
+                    state, ob_trade, "ETH", "BE_WIN", engine_label="V22 FVG_OB"
+                )
+                self.assertEqual(e2["setup"], "DISP_OB")
+            finally:
+                cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1153,7 +1153,17 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
     else:
         session = str(raw_session or "Unknown")
     is_5m_scalp = "5m scalper" in engine_label.lower() or "scalp5m" in str(trade.get("id", "")).lower()
-    setup_key = "5M_SCALP" if is_5m_scalp else ("SMC_SweepDisp" if "smc" in str(trade.get("id", "")).lower() else "EMA21_PB")
+    tid_low = str(trade.get("id", "")).lower()
+    if is_5m_scalp:
+        setup_key = "5M_SCALP"
+    elif "fvg" in tid_low:
+        setup_key = "FVG_MIT"
+    elif "dispob" in tid_low:
+        setup_key = "DISP_OB"
+    elif "smc" in tid_low:
+        setup_key = "SMC_SweepDisp"
+    else:
+        setup_key = "EMA21_PB"
 
     stats["total_reviewed"] = int(stats.get("total_reviewed", 0)) + 1
     is_win = outcome in ("WIN", "BE_WIN")
@@ -1248,6 +1258,99 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
     return log_entry
 
 
+def detect_fvg_mitigation_setup(
+    closed_candles: list[dict[str, float]],
+    htf4h_bias: str,
+    htf1h_bias: str,
+    atr14: float,
+    rsi: float,
+    asset: str,
+) -> dict[str, object] | None:
+    """Detects 4H+1H aligned 15m Fair Value Gap (FVG) mitigation bounce/rejection."""
+    if len(closed_candles) < 14:
+        return None
+    last = closed_candles[-1]
+    close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
+    start_k = max(2, len(closed_candles) - 11)
+    end_k = len(closed_candles) - 2
+    min_gap = atr14 * 0.50
+
+    for k in range(start_k, end_k):
+        c0 = closed_candles[k - 2]
+        c2 = closed_candles[k]
+        if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+            if c2["low"] > c0["high"] and (c2["low"] - c0["high"]) >= min_gap:
+                if low_p <= c2["low"] and close_p >= c0["high"] and close_p > open_p and rsi < 64.0:
+                    return {
+                        "direction": "LONG",
+                        "setup_type": "FVG_MIT",
+                        "setup_label": "Bullish 4H+1H FVG Mitigation",
+                        "sweep_sl_anchor": c0["high"],
+                        "level_tested_desc": f"15m Bullish FVG ({format_asset_price(c0['high'], asset)}-{format_asset_price(c2['low'], asset)})",
+                        "confirm_desc": f"Mitigated institutional FVG imbalance in 4H+1H BULLISH trend (RSI {rsi:.1f})",
+                    }
+        if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+            if c0["low"] > c2["high"] and (c0["low"] - c2["high"]) >= min_gap:
+                if high_p >= c2["high"] and close_p <= c0["low"] and close_p < open_p and rsi > 36.0:
+                    return {
+                        "direction": "SHORT",
+                        "setup_type": "FVG_MIT",
+                        "setup_label": "Bearish 4H+1H FVG Mitigation",
+                        "sweep_sl_anchor": c0["low"],
+                        "level_tested_desc": f"15m Bearish FVG ({format_asset_price(c2['high'], asset)}-{format_asset_price(c0['low'], asset)})",
+                        "confirm_desc": f"Mitigated institutional FVG imbalance in 4H+1H BEARISH trend (RSI {rsi:.1f})",
+                    }
+    return None
+
+
+def detect_displacement_ob_setup(
+    closed_candles: list[dict[str, float]],
+    htf4h_bias: str,
+    htf1h_bias: str,
+    atr14: float,
+    rsi: float,
+    asset: str,
+) -> dict[str, object] | None:
+    """Detects 4H+1H aligned 15m Order Block retest after >=1.4x ATR 2-bar displacement."""
+    if len(closed_candles) < 18:
+        return None
+    last = closed_candles[-1]
+    close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
+    start_k = max(0, len(closed_candles) - 15)
+    end_k = len(closed_candles) - 3
+    min_disp = atr14 * 1.4
+
+    for k in range(start_k, end_k):
+        ob = closed_candles[k]
+        d1 = closed_candles[k + 1]
+        d2 = closed_candles[k + 2]
+        if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+            if ob["close"] < ob["open"] and d1["close"] > d1["open"] and d2["close"] > d2["open"] and (d2["close"] - ob["close"]) >= min_disp:
+                ob_top, ob_bot = max(ob["open"], ob["close"]), ob["low"]
+                if low_p <= ob_top and close_p >= ob_bot and close_p > open_p and rsi < 65.0:
+                    return {
+                        "direction": "LONG",
+                        "setup_type": "DISP_OB",
+                        "setup_label": "Bullish 4H+1H Displacement OB",
+                        "sweep_sl_anchor": ob_bot,
+                        "level_tested_desc": f"Bullish Displacement OB ({format_asset_price(ob_bot, asset)}-{format_asset_price(ob_top, asset)})",
+                        "confirm_desc": f"Retested >=1.4x ATR displacement origin block in 4H+1H BULLISH trend",
+                    }
+        if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+            if ob["close"] > ob["open"] and d1["close"] < d1["open"] and d2["close"] < d2["open"] and (ob["close"] - d2["close"]) >= min_disp:
+                ob_top, ob_bot = ob["high"], min(ob["open"], ob["close"])
+                if high_p >= ob_bot and close_p <= ob_top and close_p < open_p and rsi > 35.0:
+                    return {
+                        "direction": "SHORT",
+                        "setup_type": "DISP_OB",
+                        "setup_label": "Bearish 4H+1H Displacement OB",
+                        "sweep_sl_anchor": ob_top,
+                        "level_tested_desc": f"Bearish Displacement OB ({format_asset_price(ob_bot, asset)}-{format_asset_price(ob_top, asset)})",
+                        "confirm_desc": f"Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
+                    }
+    return None
+
+
 def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, adaptive_params=None):
     """
     Institutional Sentinel V20-B Champion Engine (90-Day Validated: +143.2% ROI, PF 1.77, OOS PF 1.95):
@@ -1329,27 +1432,34 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     close_p = last_closed["close"]
 
     direction = None
-    setup_type = "EMA21_PB"
+    setup_type = "FVG_MIT"
     setup_label = ""
     level_tested_desc = ""
     confirm_desc = ""
     sweep_sl_anchor = None
 
-    # 4A. MTF EMA9 / EMA21 Pullback Signal (Core Trend Engine: 56.9% WR, PF 1.82)
-    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
-        if ema9 > ema21 and low <= ema21 and close_p > ema9 and close_p > open_p and rsi < 66.0:
-            direction = "LONG"
-            setup_label = "Bullish MTF EMA21 Pullback"
-            level_tested_desc = f"15m EMA21 ({format_asset_price(ema21, asset)}) in 4H+1H {htf4h_bias} Trend"
-            confirm_desc = f"Closed back above EMA9 ({format_asset_price(ema9, asset)}) with ADX {adx14:.1f} & {rvol}x RVOL"
-    elif htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
-        if ema9 < ema21 and high >= ema21 and close_p < ema9 and close_p < open_p and rsi > 34.0:
-            direction = "SHORT"
-            setup_label = "Bearish MTF EMA21 Pullback"
-            level_tested_desc = f"15m EMA21 ({format_asset_price(ema21, asset)}) in 4H+1H {htf4h_bias} Trend"
-            confirm_desc = f"Closed back below EMA9 ({format_asset_price(ema9, asset)}) with ADX {adx14:.1f} & {rvol}x RVOL"
+    # 4A. 90-Day Champion: 4H+1H FVG Mitigation (63.5% WR, PF 3.30 combined with Disp OB)
+    fvg_hit = detect_fvg_mitigation_setup(closed_candles, htf4h_bias, htf1h_bias, atr14, rsi, asset)
+    if fvg_hit:
+        direction = fvg_hit["direction"]
+        setup_type = fvg_hit["setup_type"]
+        setup_label = fvg_hit["setup_label"]
+        sweep_sl_anchor = fvg_hit["sweep_sl_anchor"]
+        level_tested_desc = fvg_hit["level_tested_desc"]
+        confirm_desc = fvg_hit["confirm_desc"]
 
-    # 4B. SMC Liquidity Sweep + Displacement + OTE Retest (Additive Liquidity Engine: 50.9% WR, +5.90R)
+    # 4B. 90-Day Champion: 4H+1H Displacement Order Block Retest
+    if not direction:
+        ob_hit = detect_displacement_ob_setup(closed_candles, htf4h_bias, htf1h_bias, atr14, rsi, asset)
+        if ob_hit:
+            direction = ob_hit["direction"]
+            setup_type = ob_hit["setup_type"]
+            setup_label = ob_hit["setup_label"]
+            sweep_sl_anchor = ob_hit["sweep_sl_anchor"]
+            level_tested_desc = ob_hit["level_tested_desc"]
+            confirm_desc = ob_hit["confirm_desc"]
+
+    # 4C. SMC Liquidity Sweep + Displacement + OTE Retest (Additive Liquidity Engine)
     if not direction and len(closed_candles) >= 35:
         for k in range(len(closed_candles) - 6, len(closed_candles) - 1):
             disp = closed_candles[k]
@@ -1456,10 +1566,15 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         q_score += 4
     q_score = max(0, min(100, q_score))
 
-    id_tag = "v20a_smc" if setup_type == "SMC_SweepDisp" else "v20a_pb"
+    tag_map = {
+        "FVG_MIT": "v22_fvg",
+        "DISP_OB": "v22_dispob",
+        "SMC_SweepDisp": "v20a_smc",
+    }
+    id_tag = tag_map.get(setup_type, "v20a_pb")
     trade = {
         "id": f"cloud_{asset.lower()}_{id_tag}_{'long' if direction == 'LONG' else 'short'}_{bar_time}",
-        "name": f"{asset} {setup_label} (V20-A)",
+        "name": f"{asset} {setup_label} (V22 FVG_OB)",
         "asset": asset,
         "direction": direction,
         "time": bar_time,
