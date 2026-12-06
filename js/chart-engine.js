@@ -1237,19 +1237,23 @@ window.DeltaLiveChart = (function() {
   let isFetchingOlderHistory = false;
   let historyExhausted = false;
   const deltaHistoryCache = new Map();
+  const assetSeriesCache = new Map();
+  const analysisCache = new Map();
+  let activeLoadAbortController = null;
+  let prefetchScheduled = false;
 
   const DELTA_RES_SECONDS = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 };
 
   /**
    * Fetches one paginated chunk (up to 2,000 candles) from Delta Exchange India /v2/history/candles.
    */
-  async function fetchDeltaCandleChunk(deltaRes, symbol, startTs, endTs) {
+  async function fetchDeltaCandleChunk(deltaRes, symbol, startTs, endTs, signal) {
     const cacheKey = `${symbol}:${deltaRes}:${startTs}:${endTs}`;
     if (deltaHistoryCache.has(cacheKey)) {
       return deltaHistoryCache.get(cacheKey);
     }
     const deltaUrl = `https://api.india.delta.exchange/v2/history/candles?resolution=${deltaRes}&symbol=${symbol}&start=${startTs}&end=${endTs}`;
-    const res = await fetch(deltaUrl, { cache: 'no-store' });
+    const res = await fetch(deltaUrl, { cache: 'no-store', signal });
     if (!res.ok) return [];
     const json = await res.json();
     if (!json || !json.result || !Array.isArray(json.result) || json.result.length === 0) {
@@ -1335,117 +1339,7 @@ window.DeltaLiveChart = (function() {
     }
   }
 
-  /**
-   * Loads full paginated historical candles and connects live WebSocket for selected timeframe.
-   * Uses Delta Exchange India (Primary - 100% reliable in India) with Binance as secondary fallback.
-   */
-  async function loadTimeframe(tf) {
-    const currentSeq = ++loadTimeframeSeq;
-    activeTimeframe = tf;
-    isFetchingOlderHistory = false;
-    historyExhausted = false;
-    updateTimeframeButtons(tf);
-
-    // 1. Close existing live WebSocket stream and polling if active
-    if (wsConnection) {
-      try { wsConnection.close(); } catch (e) {}
-      wsConnection = null;
-    }
-    if (deltaTickerPollInterval) {
-      clearInterval(deltaTickerPollInterval);
-      deltaTickerPollInterval = null;
-    }
-
-    const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
-    const deltaRes = resMapDelta[tf] || '15m';
-    const barSec = DELTA_RES_SECONDS[tf] || 900;
-    const chunkSec = barSec * 1900; // 1,900 bars per request (< 2,000 Delta limit)
-    const initialChunks = (tf === '1D' || tf === '4h') ? 2 : 3; // Up to 5,700 candles on initial load
-
-    let loadedBars = null;
-
-    // 2a. PRIMARY: Delta Exchange India Paginated Historical Candles
-    try {
-      let combined = [];
-      let cursorEnd = Math.floor(Date.now() / 1000);
-      for (let page = 0; page < initialChunks; page++) {
-        const cursorStart = Math.max(0, cursorEnd - chunkSec);
-        const batch = await fetchDeltaCandleChunk(deltaRes, activeDeltaSymbol, cursorStart, cursorEnd);
-        if (currentSeq !== loadTimeframeSeq) return;
-        if (!batch || batch.length === 0) {
-          historyExhausted = true;
-          break;
-        }
-        combined = mergeAndDedupCandles(combined, batch);
-        const minTime = batch[0].time;
-        if (minTime >= cursorEnd) break;
-        cursorEnd = minTime - 1;
-      }
-      if (combined.length > 15) {
-        loadedBars = combined;
-      }
-    } catch (e) {
-      console.warn("Delta Exchange India candles fetch notice:", e);
-    }
-
-    // 2b. SECONDARY: Binance REST Klines (if Delta was unreachable)
-    if (!loadedBars) {
-      try {
-        const interval = TIMEFRAME_MAP[tf] || '15m';
-        const restUrl = `https://api.binance.com/api/v3/klines?symbol=${activeSymbol}&interval=${interval}&limit=500`;
-        const res = await fetch(restUrl);
-        if (res.ok) {
-          const rawBars = await res.json();
-          loadedBars = rawBars.map(b => ({
-            time: Math.floor(b[0] / 1000),
-            open: parseFloat(b[1]),
-            high: parseFloat(b[2]),
-            low: parseFloat(b[3]),
-            close: parseFloat(b[4]),
-            volume: parseFloat(b[5])
-          }));
-        }
-      } catch (err) {
-        console.warn("Binance REST candles notice:", err);
-      }
-    }
-
-    // 2c. TERTIARY: Coinbase Public Feed (asset-aware; skipped if asset has no Coinbase product)
-    const cbProduct = ASSET_CONFIGS[activeAsset] && ASSET_CONFIGS[activeAsset].coinbaseProduct;
-    if (!loadedBars && cbProduct) {
-      try {
-        const granMap = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 21600, '1D': 86400 };
-        const gran = granMap[tf] || 900;
-        const cbRes = await fetch(`https://api.exchange.coinbase.com/products/${cbProduct}/candles?granularity=${gran}`);
-        if (cbRes.ok) {
-          const cbBars = await cbRes.json();
-          // Coinbase returns [time, low, high, open, close, volume] sorted newest first
-          if (Array.isArray(cbBars) && cbBars.length > 0) {
-            loadedBars = cbBars.map(b => ({
-              time: b[0],
-              open: parseFloat(b[3]),
-              high: parseFloat(b[2]),
-              low: parseFloat(b[1]),
-              close: parseFloat(b[4]),
-              volume: parseFloat(b[5] || 0)
-            })).sort((a, b) => a.time - b.time);
-          }
-        }
-      } catch (err) {
-        console.warn("Coinbase candles fallback notice:", err);
-      }
-    }
-
-    if (!loadedBars || loadedBars.length === 0) {
-      console.error("Unable to load candles from network providers.");
-      return;
-    }
-
-    // Drop stale response if a newer timeframe or asset request was triggered
-    if (currentSeq !== loadTimeframeSeq) {
-      return;
-    }
-
+  function applyLoadedBars(loadedBars, tf, connectLive = true) {
     candleData = loadedBars;
 
     // Fast Map for 100% accurate raw volume figures in legend
@@ -1467,7 +1361,7 @@ window.DeltaLiveChart = (function() {
 
     adjustVisibleRangeTo36Hours();
 
-    // Update Header Live Price immediately
+    // Update Header Live Price & Legend immediately
     const latestCandle = candleData[candleData.length - 1];
     const priceHeader = document.getElementById('chartLivePriceHeader');
     const prec = (activeAsset === 'BTC') ? 1 : 2;
@@ -1475,14 +1369,215 @@ window.DeltaLiveChart = (function() {
       priceHeader.innerText = `$${latestCandle.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
       priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${latestCandle.close >= latestCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
     }
+    if (latestCandle) {
+      updateChartLegend(latestCandle);
+    }
 
-    // 3. Execute Algorithmic SMC Confluence Analysis
-    runSMCAnalysisAndBacktest();
+    // 3. Defer heavy SMC analysis + live socket/polling until after first paint so tab switch is instant
+    if (connectLive) {
+      const seqForPostPaint = loadTimeframeSeq;
+      const interval = TIMEFRAME_MAP[tf] || '15m';
+      requestAnimationFrame(() => {
+        if (seqForPostPaint !== loadTimeframeSeq) return;
+        runSMCAnalysisAndBacktest();
+        connectLiveWebSocket(interval);
+        startDeltaTickerPoll();
+      });
+    } else {
+      runSMCAnalysisAndBacktest();
+    }
+  }
 
-    // 4. Connect Live Tick-by-Tick WebSocket & Delta Ticker Fallback
-    const interval = TIMEFRAME_MAP[tf] || '15m';
-    connectLiveWebSocket(interval);
-    startDeltaTickerPoll();
+  async function refreshCachedTipInBackground(assetKey, tf, deltaSymbol, deltaRes, barSec, seqAtStart) {
+    try {
+      const endTs = Math.floor(Date.now() / 1000);
+      const startTs = Math.max(0, endTs - barSec * 120);
+      const tipBars = await fetchDeltaCandleChunk(deltaRes, deltaSymbol, startTs, endTs);
+      if (!tipBars || tipBars.length === 0) return;
+
+      const cacheKey = `${assetKey}_${tf}`;
+      const existing = assetSeriesCache.get(cacheKey);
+      const merged = existing ? mergeAndDedupCandles(existing.bars, tipBars) : tipBars;
+      assetSeriesCache.set(cacheKey, { bars: merged, updatedAt: Date.now() });
+
+      if (seqAtStart === loadTimeframeSeq && activeAsset === assetKey && activeTimeframe === tf) {
+        candleData = merged;
+        candleVolumeMap.clear();
+        candleData.forEach(c => candleVolumeMap.set(c.time, c.volume));
+        volumeCapThreshold = calculateVolumeCapThreshold(candleData);
+        if (candleSeries) candleSeries.setData(candleData);
+        if (volumeSeries) {
+          volumeSeries.setData(candleData.map(c => ({
+            time: c.time,
+            value: getSoftCappedVolume(c.volume),
+            color: c.close >= c.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)'
+          })));
+        }
+        const latest = candleData[candleData.length - 1];
+        if (latest) {
+          const priceHeader = document.getElementById('chartLivePriceHeader');
+          const prec = (activeAsset === 'BTC') ? 1 : 2;
+          if (priceHeader) {
+            priceHeader.innerText = `$${latest.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+            priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${latest.close >= latest.open ? 'text-winGreen' : 'text-lossRed'}`;
+          }
+          updateChartLegend(latest);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function scheduleAssetPrefetch(tf) {
+    if (prefetchScheduled) return;
+    prefetchScheduled = true;
+    const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
+    const deltaRes = resMapDelta[tf] || '15m';
+    const barSec = DELTA_RES_SECONDS[tf] || 900;
+    const chunkSec = barSec * 1900;
+
+    setTimeout(async () => {
+      try {
+        const nowTs = Math.floor(Date.now() / 1000);
+        const startTs = Math.max(0, nowTs - chunkSec);
+        const targets = Object.keys(ASSET_CONFIGS).filter(k => !assetSeriesCache.has(`${k}_${tf}`));
+        await Promise.allSettled(targets.map(async (assetKey) => {
+          const cfg = ASSET_CONFIGS[assetKey];
+          const bars = await fetchDeltaCandleChunk(deltaRes, cfg.deltaSymbol, startTs, nowTs);
+          if (bars && bars.length > 15) {
+            assetSeriesCache.set(`${assetKey}_${tf}`, { bars, updatedAt: Date.now() });
+          }
+        }));
+      } finally {
+        prefetchScheduled = false;
+      }
+    }, 50);
+  }
+
+  /**
+   * Loads historical candles (instant from cache when available) and connects live WebSocket for selected timeframe.
+   * Uses Delta Exchange India (Primary) with Binance & Coinbase fallbacks.
+   */
+  async function loadTimeframe(tf) {
+    const currentSeq = ++loadTimeframeSeq;
+    activeTimeframe = tf;
+    isFetchingOlderHistory = false;
+    historyExhausted = false;
+    updateTimeframeButtons(tf);
+
+    if (activeLoadAbortController) {
+      try { activeLoadAbortController.abort(); } catch (e) {}
+    }
+    activeLoadAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const signal = activeLoadAbortController ? activeLoadAbortController.signal : undefined;
+
+    // 1. Close existing live WebSocket stream and polling if active
+    if (wsConnection) {
+      try { wsConnection.close(); } catch (e) {}
+      wsConnection = null;
+    }
+    if (deltaTickerPollInterval) {
+      clearInterval(deltaTickerPollInterval);
+      deltaTickerPollInterval = null;
+    }
+
+    const resMapDelta = { '1m': '1m', '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1D': '1d' };
+    const deltaRes = resMapDelta[tf] || '15m';
+    const barSec = DELTA_RES_SECONDS[tf] || 900;
+    const chunkSec = barSec * 1900; // 1,900 bars per request (< 2,000 Delta limit)
+    const seriesCacheKey = `${activeAsset}_${tf}`;
+
+    // 1a. FAST PATH: Instant Cache Hit (<15ms switch!)
+    const cachedSeries = assetSeriesCache.get(seriesCacheKey);
+    if (cachedSeries && cachedSeries.bars && cachedSeries.bars.length > 15) {
+      applyLoadedBars(cachedSeries.bars, tf, true);
+      if (Date.now() - cachedSeries.updatedAt > 15000) {
+        refreshCachedTipInBackground(activeAsset, tf, activeDeltaSymbol, deltaRes, barSec, currentSeq);
+      }
+      scheduleAssetPrefetch(tf);
+      return;
+    }
+
+    let loadedBars = null;
+
+    // 2a. PRIMARY: Single fast Delta Exchange India chunk (1,900 bars = ~20 days on 15m; older bars lazy-load on pan)
+    try {
+      const cursorEnd = Math.floor(Date.now() / 1000);
+      const cursorStart = Math.max(0, cursorEnd - chunkSec);
+      const batch = await fetchDeltaCandleChunk(deltaRes, activeDeltaSymbol, cursorStart, cursorEnd, signal);
+      if (currentSeq !== loadTimeframeSeq) return;
+      if (batch && batch.length > 15) {
+        loadedBars = batch;
+      } else if (!batch || batch.length === 0) {
+        historyExhausted = true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      console.warn("Delta Exchange India candles fetch notice:", e);
+    }
+
+    // 2b. SECONDARY: Binance REST Klines (if Delta was unreachable)
+    if (!loadedBars) {
+      try {
+        const interval = TIMEFRAME_MAP[tf] || '15m';
+        const restUrl = `https://api.binance.com/api/v3/klines?symbol=${activeSymbol}&interval=${interval}&limit=500`;
+        const res = await fetch(restUrl, { signal });
+        if (res.ok) {
+          const rawBars = await res.json();
+          loadedBars = rawBars.map(b => ({
+            time: Math.floor(b[0] / 1000),
+            open: parseFloat(b[1]),
+            high: parseFloat(b[2]),
+            low: parseFloat(b[3]),
+            close: parseFloat(b[4]),
+            volume: parseFloat(b[5])
+          }));
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn("Binance REST candles notice:", err);
+      }
+    }
+
+    // 2c. TERTIARY: Coinbase Public Feed (asset-aware; skipped if asset has no Coinbase product)
+    const cbProduct = ASSET_CONFIGS[activeAsset] && ASSET_CONFIGS[activeAsset].coinbaseProduct;
+    if (!loadedBars && cbProduct) {
+      try {
+        const granMap = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 21600, '1D': 86400 };
+        const gran = granMap[tf] || 900;
+        const cbRes = await fetch(`https://api.exchange.coinbase.com/products/${cbProduct}/candles?granularity=${gran}`, { signal });
+        if (cbRes.ok) {
+          const cbBars = await cbRes.json();
+          // Coinbase returns [time, low, high, open, close, volume] sorted newest first
+          if (Array.isArray(cbBars) && cbBars.length > 0) {
+            loadedBars = cbBars.map(b => ({
+              time: b[0],
+              open: parseFloat(b[3]),
+              high: parseFloat(b[2]),
+              low: parseFloat(b[1]),
+              close: parseFloat(b[4]),
+              volume: parseFloat(b[5] || 0)
+            })).sort((a, b) => a.time - b.time);
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn("Coinbase candles fallback notice:", err);
+      }
+    }
+
+    if (!loadedBars || loadedBars.length === 0) {
+      console.error("Unable to load candles from network providers.");
+      return;
+    }
+
+    // Drop stale response if a newer timeframe or asset request was triggered
+    if (currentSeq !== loadTimeframeSeq) {
+      return;
+    }
+
+    assetSeriesCache.set(seriesCacheKey, { bars: loadedBars, updatedAt: Date.now() });
+    applyLoadedBars(loadedBars, tf, true);
+    scheduleAssetPrefetch(tf);
   }
 
   function startDeltaTickerPoll() {
@@ -2952,13 +3047,21 @@ Expected Profit: +50% Option Gross / +40% Net`;
     // Macro Sentinel & Catalyst Bias Input (OpenBB / Bloomberg Model)
     const macroCatalyst = window.DeltaMacroSentinel ? DeltaMacroSentinel.getLatestCatalyst() : null;
 
-    // Run Algorithmic Multi-Regime Confluence Engine to detect structural zones & levels
-    currentAnalysis = DeltaSMCStrategy.runBacktest(candleData, {
-      asset: activeAsset,
-      lookback: activeTimeframe === '1m' ? 30 : 24,
-      highConvictionOnly: true,
-      macroCatalyst: macroCatalyst
-    });
+    // Run Algorithmic Multi-Regime Confluence Engine (cached by asset, tf, last bar, and catalyst key)
+    const lastBar = candleData[candleData.length - 1];
+    const macroTag = macroCatalyst ? `${macroCatalyst.bias || ''}:${macroCatalyst.ts || ''}` : 'none';
+    const analysisKey = `${activeAsset}_${activeTimeframe}_${lastBar ? lastBar.time : 0}_${candleData.length}_${macroTag}`;
+    if (analysisCache.has(analysisKey)) {
+      currentAnalysis = analysisCache.get(analysisKey);
+    } else {
+      currentAnalysis = DeltaSMCStrategy.runBacktest(candleData, {
+        asset: activeAsset,
+        lookback: activeTimeframe === '1m' ? 30 : 24,
+        highConvictionOnly: true,
+        macroCatalyst: macroCatalyst
+      });
+      analysisCache.set(analysisKey, currentAnalysis);
+    }
 
     // 1. Strictly render ONLY verified Sentinel / Firestore trades (zero phantom client-side backtest markers)
     if (candleSeries) {
@@ -3864,16 +3967,15 @@ Expected Profit: +50% Option Gross / +40% Net`;
       wsConnection = null;
     }
 
-    // 6. Clear current position box & debounce candle load to prevent rapid tab switch race conditions
+    // 6. Clear current position box & immediately load timeframe (AbortController + seq guard race conditions)
     clearPositionBox();
     updatePositionToolCockpit(null);
 
     if (switchAssetDebounceTimer) {
       clearTimeout(switchAssetDebounceTimer);
+      switchAssetDebounceTimer = null;
     }
-    switchAssetDebounceTimer = setTimeout(() => {
-      loadTimeframe(activeTimeframe);
-    }, 40);
+    loadTimeframe(activeTimeframe);
   }
 
   function clearTradeState() {

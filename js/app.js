@@ -185,7 +185,9 @@ window.DeltaApp = (function() {
       buttons[k].className = (k === tab) ? activeClass : inactiveClass;
     });
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
   }
 
   // -------------------------------------------------------------
