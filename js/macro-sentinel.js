@@ -265,13 +265,23 @@ window.DeltaMacroSentinel = (function() {
     renderMacroBanner();
   }
 
+  function updateHeaderClock(ist) {
+    const headerClk = document.getElementById('headerIstClock');
+    if (headerClk) {
+      headerClk.textContent = `${ist.clockStr} · ${ist.dateStr} · IST`;
+    }
+  }
+
   function startLiveTimers() {
     if (liveClockTimer) clearInterval(liveClockTimer);
+    updateHeaderClock(getIstParts());
     liveClockTimer = setInterval(() => {
-      const clkEl = document.getElementById('macroIstClock');
-      if (!clkEl) return;
       const ist = getIstParts();
-      clkEl.textContent = `${ist.clockStr} · ${ist.dateStr} · IST`;
+      updateHeaderClock(ist);
+      const clkEl = document.getElementById('macroIstClock');
+      if (clkEl) {
+        clkEl.textContent = `${ist.clockStr} · ${ist.dateStr} · IST`;
+      }
 
       const cdWrap = document.getElementById('macroHeroCountdown');
       if (cdWrap && cdWrap.dataset.targetTs) {
@@ -481,15 +491,10 @@ window.DeltaMacroSentinel = (function() {
 
     el.innerHTML = `
       <div class="bg-cardDark rounded-2xl border border-borderDark shadow-xl p-3.5 sm:p-4 space-y-3">
-        <!-- Top Strip: IST Clock + Market Sessions + Tabs -->
+        <!-- Top Strip: Market Sessions + Tabs -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderDark/70">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="macroIstClock" class="px-2.5 py-1 rounded-lg bg-brandDark border border-borderDark text-[11px] font-mono font-bold text-indigo-300 tabular-nums">
-              ${ist.clockStr} · ${ist.dateStr} · IST
-            </span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${sessionsHtml}
-            </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${sessionsHtml}
           </div>
 
           <div class="flex items-center gap-1 bg-brandDark p-1 rounded-xl border border-borderDark text-[11px] font-bold">
