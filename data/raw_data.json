@@ -1,20 +1,23 @@
 {
-  "generated_at": "2026-12-05 19:50:33 UTC",
+  "generated_at": "2026-12-06 00:21:18 UTC",
   "wallet_txs": [
     {
-      "balance": "0.00006272",
-      "amount": "-9.46352942",
+      "balance": "0.36761743",
+      "amount": "-0.08609233",
       "meta_data": {
-        "withdrawal_id": 13906697
+        "amount_without_gst": "-0.0729596",
+        "fill_uuid": "c8271db30f5e40cea7bcc25a4e68e7ce",
+        "gst": "-0.01313273",
+        "product_symbol": "P-ETH-1290-061226"
       },
       "user_id": 27404882,
-      "uuid": "31bca789b0c0436bb6ac18d01750448c",
+      "uuid": "2ab80f6f81ac491aadf5d7f8f529dc87",
       "asset_id": 14,
+      "created_at": "2026-12-05T19:49:47.007084Z",
       "asset_symbol": "USD",
-      "created_at": "2026-12-04T15:12:28.340684Z",
-      "product_id": null,
+      "product_id": 169678,
       "fund_id": null,
-      "transaction_type": "withdrawal"
+      "transaction_type": "commission"
     }
   ],
   "orders": [
