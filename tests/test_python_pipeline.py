@@ -398,6 +398,50 @@ class TestPipelineHardening(unittest.TestCase):
         if py_res["down_tl_now"] is not None or js_dn is not None:
             self.assertAlmostEqual(py_res["down_tl_now"], js_dn, places=6)
 
+    def test_v24_filtered_setup_tags_as_estimation_zero_capital(self):
+        # 2026-12-07 20:00 UTC == 2026-12-08 01:30 IST (inside 00:00-05:30 IST window)
+        base_ts = 1796673600
+        candles = []
+        for i in range(70):
+            t = base_ts - (69 - i) * 900
+            if i < 50:
+                o, c, h, l = (48600.0, 48620.0, 48630.0, 48580.0) if i % 2 == 0 else (48620.0, 48595.0, 48630.0, 48585.0)
+            else:
+                o, c, h, l = (48520.0, 48490.0, 48530.0, 48475.0) if i % 2 == 0 else (48490.0, 48510.0, 48525.0, 48475.0)
+            candles.append({"time": t, "open": o, "high": h, "low": l, "close": c, "volume": 1200.0})
+
+        # Create a bullish FVG at k=66 (c0=64 high=48470, c2=66 low=48530) mitigated at k=68 while RSI stays ~53
+        candles[62] = {"time": candles[62]["time"], "open": 48520.0, "high": 48530.0, "low": 48450.0, "close": 48460.0, "volume": 1200.0}
+        candles[63] = {"time": candles[63]["time"], "open": 48460.0, "high": 48480.0, "low": 48440.0, "close": 48455.0, "volume": 1200.0}
+        candles[64] = {"time": candles[64]["time"], "open": 48455.0, "high": 48470.0, "low": 48445.0, "close": 48465.0, "volume": 1200.0}
+        candles[65] = {"time": candles[65]["time"], "open": 48465.0, "high": 48535.0, "low": 48460.0, "close": 48530.0, "volume": 1500.0}
+        candles[66] = {"time": candles[66]["time"], "open": 48530.0, "high": 48560.0, "low": 48530.0, "close": 48550.0, "volume": 1200.0}
+        candles[67] = {"time": candles[67]["time"], "open": 48550.0, "high": 48565.0, "low": 48535.0, "close": 48540.0, "volume": 1100.0}
+        candles[68] = {"time": candles[68]["time"], "open": 48495.0, "high": 48545.0, "low": 48490.0, "close": 48540.0, "volume": 1300.0}
+        candles[69] = {"time": candles[69]["time"], "open": 48540.0, "high": 48555.0, "low": 48530.0, "close": 48545.0, "volume": 500.0}
+
+        htf_bull = {"trend": "BULLISH", "ema21": 46500.0, "ema50": 46000.0, "price": 48700.0, "rsi": 58.0}
+        res = cloud_sentinel.evaluate_smc_setup(
+            candles, htf_trend=htf_bull, asset="BTC", htf_4h_trend=htf_bull
+        )
+        self.assertIsNotNone(res)
+        self.assertTrue(res.get("isEstimation"))
+        self.assertTrue(res.get("skipped"))
+        self.assertIn("00:00-05:30 IST post-midnight chop/reversal window", res.get("skippedReason", ""))
+
+        # Conflicting HTF bias -> no valid 15m setup forms -> still returns None
+        htf_bear = {"trend": "BEARISH", "ema21": 49000.0, "ema50": 49500.0, "price": 48700.0, "rsi": 42.0}
+        no_setup = cloud_sentinel.evaluate_smc_setup(
+            candles, htf_trend=htf_bear, asset="BTC", htf_4h_trend=htf_bull
+        )
+        self.assertIsNone(no_setup)
+
+        # Estimation helper ensures active Estimation trades are distinguished from Real trades
+        self.assertTrue(cloud_sentinel._is_estimation_trade(res))
+        self.assertTrue(cloud_sentinel._is_estimation_trade({"outcome": "SKIPPED_CIRCUIT_BREAKER"}))
+        self.assertFalse(cloud_sentinel._is_estimation_trade({"id": "real_1", "outcome": "ACTIVE"}))
+        self.assertFalse(cloud_sentinel._is_estimation_trade(None))
+
 
 if __name__ == "__main__":
     unittest.main()

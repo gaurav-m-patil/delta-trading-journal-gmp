@@ -1584,6 +1584,17 @@ def detect_trendline_bounce_setup(
     return None
 
 
+def _is_estimation_trade(trade):
+    """Returns True if a trade is an Estimation (₹0 capital risked) trade."""
+    return bool(
+        trade and (
+            trade.get("skipped")
+            or trade.get("isEstimation")
+            or trade.get("outcome") == "SKIPPED_CIRCUIT_BREAKER"
+        )
+    )
+
+
 def has_opposing_sr_headwind(
     direction: str,
     entry_price: float,
@@ -1614,22 +1625,23 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     last_closed = closed_candles[-1]
     bar_time = last_closed["time"]
 
-    # 1. Session & Killzone Filters (IST)
+    # 1. Session & Killzone Filters (IST) — Tag as Estimation Mode if outside optimal window
+    estimation_reasons = []
     ist_dt = datetime.fromtimestamp(bar_time, tz=timezone.utc) + timedelta(hours=5, minutes=30)
     total_mins = ist_dt.hour * 60 + ist_dt.minute
     dow = ist_dt.weekday()  # 0=Mon .. 5=Sat, 6=Sun
 
     if asset == "XAUT":
         if dow in (5, 6):
-            print("[V20-B] ⏸️ Skipping XAUT: Weekend market closed.")
-            return None
-        if total_mins < 810 or total_mins > 1410:
-            print("[V20-B] ⏸️ Skipping XAUT: Outside London/NY session (13:30-23:30 IST).")
-            return None
+            print("[V24] 🛡️ XAUT Estimation Window: Weekend market closed.")
+            estimation_reasons.append("Weekend market closed")
+        elif total_mins < 810 or total_mins > 1410:
+            print("[V24] 🛡️ XAUT Estimation Window: Outside London/NY session (13:30-23:30 IST).")
+            estimation_reasons.append("Outside London/NY session (13:30-23:30 IST)")
     else:
         if 0 <= total_mins < 330:
-            print(f"[V21] ⏸️ Skipping {asset}: 00:00-05:30 IST post-midnight chop/reversal window.")
-            return None
+            print(f"[V24] 🛡️ {asset} Estimation Window: 00:00-05:30 IST post-midnight chop/reversal window.")
+            estimation_reasons.append("00:00-05:30 IST post-midnight chop/reversal window")
 
     # 2. Quant Indicators (Closed Candles Only) + Adaptive Self-Improving Gates
     ap = adaptive_params or _default_adaptive_params()
@@ -1643,24 +1655,24 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     adx14 = calculate_adx(closed_candles, 14)
 
     if adx14 < adx_floor:
-        print(f"[V21] ⏸️ Skipping {asset}: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
-        return None
-    if adx14 > ADX_EXHAUSTION_CAP:
-        print(f"[V21] ⏸️ Skipping {asset}: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
-        return None
+        print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
+        estimation_reasons.append(f"ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter)")
+    elif adx14 > ADX_EXHAUSTION_CAP:
+        print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
+        estimation_reasons.append(f"ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap)")
 
     rsi = calculate_rsi(closed_candles, 14)
     volumes = [c["volume"] for c in closed_candles[-21:-1]]
     vol_sma = sum(volumes) / max(len(volumes), 1)
     rvol = round(last_closed["volume"] / vol_sma, 2) if vol_sma > 0 else 1.0
     if rvol > rvol_cap:
-        print(f"[V21] ⏸️ Skipping {asset}: RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter).")
-        return None
+        print(f"[V24] 🛡️ {asset} Estimation Filter: RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter).")
+        estimation_reasons.append(f"RVOL={rvol:.2f}x > {rvol_cap:.2f}x (Adaptive Climax filter)")
 
     _, vwap_z = calculate_session_vwap_z(closed_candles)
     if abs(vwap_z) > VWAP_Z_EXTREME_CAP:
-        print(f"[V21] ⏸️ Skipping {asset}: |VWAP_Z|={abs(vwap_z):.2f} > {VWAP_Z_EXTREME_CAP:.1f} (Over-extended).")
-        return None
+        print(f"[V24] 🛡️ {asset} Estimation Filter: |VWAP_Z|={abs(vwap_z):.2f} > {VWAP_Z_EXTREME_CAP:.1f} (Over-extended).")
+        estimation_reasons.append(f"|VWAP_Z|={abs(vwap_z):.2f} > {VWAP_Z_EXTREME_CAP:.1f} (Over-extended)")
     _, squeeze_fired = calculate_ttm_squeeze(closed_candles, atr_series)
     telemetry = fetch_delta_market_telemetry(asset)
 
@@ -1789,10 +1801,10 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     if not direction:
         return None
 
-    # V24 Anti-Headwind Structural Filter: Never enter directly into Major Opposing S/R
+    # V24 Anti-Headwind Structural Filter: Tag as Estimation if entering directly into Major Opposing S/R
     if has_opposing_sr_headwind(direction, close_p, struct_sr_tl, atr14):
-        print(f"[V24 S/R Guard] ⏸️ Skipping {asset} {direction}: Entry within 0.45x ATR of major opposing S/R.")
-        return None
+        print(f"[V24 S/R Guard] 🛡️ {asset} {direction} Estimation Filter: Entry within 0.45x ATR of major opposing S/R.")
+        estimation_reasons.append("Entry within 0.45x ATR of major opposing S/R")
 
     # 5. Institutional SL & TP Calibration (V20-A + BE Lock)
     prec = 2 if asset in ["ETH", "XAUT"] else 0
@@ -1834,8 +1846,8 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     tm_resolved = max(1, tm_tp_first + tm_sl_first)
     tm_win_odds = round((tm_tp_first / tm_resolved) * 100.0, 1)
     if tm_win_odds < mc_floor and len(bar_rets) >= 20:
-        print(f"[TimeMachine] ⏸️ Skipping {asset} {direction}: MC Target-First odds {tm_win_odds}% < {mc_floor:.1f}% (Adaptive Seed 19).")
-        return None
+        print(f"[V24 TimeMachine] 🛡️ {asset} {direction} Estimation Filter: MC Target-First odds {tm_win_odds}% < {mc_floor:.1f}% (Seed 19).")
+        estimation_reasons.append(f"MC Target-First odds {tm_win_odds}% < {mc_floor:.1f}% (Seed 19)")
 
     # Conviction Score (informational + sizing tier)
     q_score = 72
@@ -1895,6 +1907,11 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             "absorption": f"V20-A Quant {q_score}/100 · TM Odds {tm_win_odds}% · ADX {adx14:.1f} · VWAP Z {vwap_z:+.2f} · {rvol}x RVOL"
         }
     }
+    if estimation_reasons:
+        trade["isEstimation"] = True
+        trade["skipped"] = True
+        trade["skippedReason"] = " | ".join(estimation_reasons)
+        print(f"[V24] 🛡️ Tagging {asset} {direction} as ESTIMATION (₹0 Risk): {trade['skippedReason']}")
     return trade
 
 
@@ -3007,38 +3024,51 @@ ACTION     : Closed cleanly to protect capital from Theta decay
                 just_exited = True
 
         # 5. Evaluate New SMC Setups for this Asset
-        if active_trades.get(asset):
-            active_name = active_trades[asset].get("name", f"Active {asset} Trade")
+        active_for_asset = active_trades.get(asset)
+        active_is_real = bool(active_for_asset and not _is_estimation_trade(active_for_asset))
+        if active_is_real:
+            active_name = active_for_asset.get("name", f"Active {asset} Trade")
             print(f"[Sentinel] ⏳ ACTIVE TRADE IN FLIGHT FOR {asset}: {active_name}. Skipping new setups for {asset}.")
             continue
-        elif just_exited:
+        elif just_exited and not locals().get("is_est", False):
             print(f"[Sentinel] ⏳ Position just resolved for {asset}. Allowing market structure to settle.")
             continue
 
-        # Cooldown check per asset
+        # Cooldown check per asset (Real trades only; Estimation trades never cooldown Real trades)
         last_trade_time = state.get(f"last_trade_time_{asset}", state.get("last_trade_time", 0) if asset == "BTC" else 0)
         last_trade_dir = state.get(f"last_trade_direction_{asset}", state.get("last_trade_direction", "") if asset == "BTC" else "")
         time_since_trade = now_ts - last_trade_time
-
-        # Off-Hours Drift check
-        if is_drift_hours and asset_cfg.get("drift_block", True):
-            print(f"[Sentinel] 🌙 OFF-HOURS DRIFT ACTIVE (02:30 - 05:30 IST). Institutional liquidity is absent for {asset}; skipping.")
-            continue
 
         # Multi-Timeframe 4H + 1H Institutional Trend Alignment (V20-B)
         htf_trend = fetch_htf_trend_1h(asset)
         htf_4h_trend = fetch_htf_trend_4h(asset)
         print(f"[Sentinel] HTF 4H {asset}: {htf_4h_trend['label']} | 1H: {htf_trend['label']}")
 
-        # Evaluate V20-B Setup with Live Adaptive Parameters
+        # Evaluate V24 Setup with Live Adaptive Parameters
         setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend, adaptive_params=get_adaptive_asset_params(state, asset))
 
-        # Idea 6: Single-Crypto Lock (1 active crypto trade between BTC & ETH; XAUT Gold runs independently)
+        # Off-Hours Drift window (02:30 - 05:30 IST): ensure tagged as Estimation if triggered
+        if setup and is_drift_hours and asset_cfg.get("drift_block", True) and not setup.get("isEstimation"):
+            setup["isEstimation"] = True
+            setup["skipped"] = True
+            setup["skippedReason"] = "02:30-05:30 IST off-hours drift window"
+
+        # If an Estimation trade is already in-flight for this asset, allow a Real trade to override it,
+        # but avoid duplicate concurrent Estimation alerts on the same asset.
+        if setup and active_for_asset and _is_estimation_trade(active_for_asset) and _is_estimation_trade(setup):
+            print(f"[Sentinel] 🛡️ Estimation trade already active for {asset}; avoiding duplicate Estimation alert.")
+            setup = None
+
+        # Idea 6: Single-Crypto Lock (only active REAL crypto trades lock sibling Real capital; tag sibling as Estimation instead of dropping)
         if setup and asset in ["BTC", "ETH"]:
             sibling = "ETH" if asset == "BTC" else "BTC"
-            if active_trades.get(sibling):
-                print(f"[Sniper V6] 🛡️ Single-Crypto Lock: Skipping {asset} {setup['direction']} because {sibling} already has an active trade.")
-                setup = None
+            sib_trade = active_trades.get(sibling)
+            if sib_trade and not _is_estimation_trade(sib_trade) and not _is_estimation_trade(setup):
+                reason = f"Single-Crypto Lock: {sibling} active Real trade"
+                print(f"[Sniper V6] 🛡️ {reason} — tagging {asset} {setup['direction']} as ESTIMATION (₹0 Risk).")
+                setup["isEstimation"] = True
+                setup["skipped"] = True
+                setup["skippedReason"] = reason
 
         if setup:
             # Check cooldown against repeated setups in same direction
@@ -3089,22 +3119,27 @@ ACTION     : Closed cleanly to protect capital from Theta decay
                 tp_disp = f"${tp_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(tp_val):,}"
                 sl_disp = f"${sl_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(sl_val):,}"
 
-                if circuit_breaker_active:
-                    # Risk Guard Active: Log as Estimation Mode
+                if circuit_breaker_active or setup.get("isEstimation"):
+                    # Risk Guard or V24 Filter Active: Log as Estimation Mode (₹0 Capital Risked)
                     setup["outcome"] = "ACTIVE"
                     setup["skipped"] = True
                     setup["isEstimation"] = True
-                    setup["skippedReason"] = "2 SL Daily Limit Hit - Risk Guard Preserving Capital"
+                    if circuit_breaker_active:
+                        cb_reason = "2 SL Daily Limit Hit - Risk Guard Preserving Capital"
+                        existing_reason = setup.get("skippedReason")
+                        setup["skippedReason"] = f"{cb_reason} | {existing_reason}" if existing_reason else cb_reason
                     setup["optionEntryLockedMark"] = opt.get("mark_price", 220)
 
                     action_title = f"BUY CALL OPTION · {asset} (ESTIMATION)" if is_call else f"BUY PUT OPTION · {asset} (ESTIMATION)"
                     entry_p = opt.get("mark_price", 220)
+                    est_tag = "2-SL Preserved" if circuit_breaker_active else "V24 Filter Estimation"
                     msg = f"""🚨 <b>{action_title}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>
 CONTRACT   : {opt['symbol']}
 BUY ZONE   : ${entry_p:.1f} ({opt['buy_zone']})
-QUANTITY   : 0 Contracts (₹0 Risk · 2-SL Preserved)
+QUANTITY   : 0 Contracts (₹0 Risk · {est_tag})
+REASON     : {setup.get('skippedReason', est_tag)}
 STOP LOSS  : ${opt['stop_price']:.1f} (-30% Max Risk)
 
 {asset} SPOT LEVELS:
@@ -3123,15 +3158,13 @@ EXECUTION TARGETS:
 
                     if send_telegram_message(bot_token, chat_id, msg):
                         state[f"last_alerted_trade_id_{asset}"] = trade_id
-                        active_trades[asset] = setup
-                        state["active_trades"] = active_trades
-                        if asset == "BTC":
-                            state["active_trade"] = setup
-                            state["last_alerted_trade_id"] = trade_id
-                            state["last_trade_time"] = int(time.time())
-                            state["last_trade_direction"] = setup["direction"]
-                        state[f"last_trade_time_{asset}"] = int(time.time())
-                        state[f"last_trade_direction_{asset}"] = setup["direction"]
+                        # Only track in active_trades if no Real trade is active (never blocks Real trades)
+                        if not active_trades.get(asset) or _is_estimation_trade(active_trades.get(asset)):
+                            active_trades[asset] = setup
+                            state["active_trades"] = active_trades
+                            if asset == "BTC":
+                                state["active_trade"] = setup
+                                state["last_alerted_trade_id"] = trade_id
                         save_sentinel_state(state)
                         sync_trade_to_firestore(setup)
                         print(f"[Sentinel] 🛡️ Estimation trade {trade_id} logged for {asset} and synced.")
