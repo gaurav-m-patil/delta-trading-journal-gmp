@@ -2054,7 +2054,7 @@ window.DeltaLiveChart = (function() {
       const dirBadge = document.getElementById('ptDirectionBadge');
       if (dirBadge) {
         dirBadge.className = "h-6 w-6 sm:h-8 sm:w-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs sm:text-sm shrink-0";
-        dirBadge.innerHTML = `<i class="fa-solid fa-radar animate-pulse"></i>`;
+        dirBadge.innerHTML = `<i class="fa-solid fa-satellite-dish animate-pulse"></i>`;
       }
       const nameEl = document.getElementById('ptSetupName');
       if (nameEl) nameEl.innerText = "24/7 Cloud Sentinel Radar";
@@ -3178,7 +3178,7 @@ Expected Profit: +50% Option Gross / +40% Net`;
             signalBanner.innerHTML = `
               <div class="px-2.5 py-1 sm:p-2 rounded-xl bg-brandDark/30 border border-borderDark/40 flex items-center justify-between text-[10px] sm:text-xs text-slate-400 font-mono">
                 <span class="flex items-center gap-1.5 truncate">
-                  <i class="fa-solid fa-radar text-indigo-400 animate-spin shrink-0"></i> <span class="truncate">Scanner Active: Waiting for 15m SMC S/R confirmation...</span>
+                  <i class="fa-solid fa-satellite-dish text-indigo-400 animate-pulse shrink-0"></i> <span class="truncate">Scanner Active: Waiting for 15m SMC S/R confirmation...</span>
                 </span>
                 <span class="text-[9px] text-emerald-400 font-bold hidden sm:inline shrink-0">Delta India DOEV Calibrated</span>
               </div>

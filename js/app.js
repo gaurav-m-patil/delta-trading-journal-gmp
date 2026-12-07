@@ -1827,7 +1827,14 @@ window.DeltaApp = (function() {
     if (statCapCeilingEl) statCapCeilingEl.innerText = formatINR(immediateSim.currentCapCeiling, 0);
     if (statBankWithdrawnEl) statBankWithdrawnEl.innerText = formatINR(immediateSim.withdrawnToBank, 0);
     if (statTotalWealthEl) statTotalWealthEl.innerText = formatINR(immediateSim.totalRealizedWealth, 0);
-    if (statMultiplierEl) statMultiplierEl.innerText = `+${immediateSim.multiplier}x Initial Capital`;
+    const formatMultiplierText = (raw) => {
+      const n = parseFloat(raw);
+      if (!isFinite(n) || Math.abs(n) < 0.05) return '0.0x';
+      return `${n > 0 ? '+' : ''}${n.toFixed(1)}x`;
+    };
+    if (statMultiplierEl) {
+      statMultiplierEl.innerText = `${formatMultiplierText(immediateSim.multiplier)} Initial Capital`;
+    }
 
     // Engine Pace Strip
     const metricPaceEl = document.getElementById('metricPacePerTrade');
@@ -1892,7 +1899,7 @@ window.DeltaApp = (function() {
 
             <!-- Tier Status Footer -->
             <div class="pt-1 border-t border-borderDark/60 flex items-center justify-between gap-0.5">
-              <span class="text-[8.5px] sm:text-[9.5px] font-mono font-extrabold text-emerald-400 whitespace-nowrap">+${sim.multiplier}x</span>
+              <span class="text-[8.5px] sm:text-[9.5px] font-mono font-extrabold ${parseFloat(sim.multiplier) >= 0 ? 'text-emerald-400' : 'text-rose-400'} whitespace-nowrap">${formatMultiplierText(sim.multiplier)}</span>
               ${tierBadge}
             </div>
           </div>

@@ -137,10 +137,10 @@ window.DeltaMacroSentinel = (function() {
     const nowWeekSec = dayOfWeek * 86400 + totalMinutes * 60 + seconds;
 
     const sessions = [
-      { name: 'India', openMin: 9 * 60 + 15, closeMin: 15 * 60 + 30, label: '9:15 AM–3:30 PM' },
-      { name: 'Tokyo', openMin: 5 * 60 + 30, closeMin: 14 * 60 + 30, label: '5:30 AM–2:30 PM' },
-      { name: 'London', openMin: 13 * 60 + 30, closeMin: 22 * 60 + 30, label: '1:30 PM–10:30 PM' },
-      { name: 'New York', openMin: 18 * 60 + 30, closeMin: 27 * 60 + 30, label: '6:30 PM–3:30 AM' } // wraps past midnight
+      { name: 'India', short: 'IN', openMin: 9 * 60 + 15, closeMin: 15 * 60 + 30, label: '9:15 AM–3:30 PM' },
+      { name: 'Tokyo', short: 'TYO', openMin: 5 * 60 + 30, closeMin: 14 * 60 + 30, label: '5:30 AM–2:30 PM' },
+      { name: 'London', short: 'LDN', openMin: 13 * 60 + 30, closeMin: 22 * 60 + 30, label: '1:30 PM–10:30 PM' },
+      { name: 'New York', short: 'NY', openMin: 18 * 60 + 30, closeMin: 27 * 60 + 30, label: '6:30 PM–3:30 AM' } // wraps past midnight
     ];
 
     return sessions.map(s => {
@@ -168,11 +168,14 @@ window.DeltaMacroSentinel = (function() {
       const h = Math.floor((diffSec % 86400) / 3600);
       const m = Math.floor((diffSec % 3600) / 60);
       const countdown = days > 0 ? `${days}d ${h}h ${m}m` : `${h}h ${m}m`;
+      const compactCountdown = countdown.replace(/\s+/g, '');
       return {
         name: s.name,
+        short: s.short,
         label: s.label,
         isOpen,
-        countdown
+        countdown,
+        compactCountdown
       };
     });
   }
@@ -331,10 +334,12 @@ window.DeltaMacroSentinel = (function() {
     const cd = nextHigh ? formatCountdownHms(nextHigh.ts) : null;
 
     const sessionsHtml = sessions.map(s => `
-      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[10px] font-mono ${s.isOpen ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-brandDark/70 border-borderDark text-slate-400'}">
-        <span class="h-1.5 w-1.5 rounded-full ${s.isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'}"></span>
-        <strong class="text-white">${s.name}</strong>
-        <span>${s.isOpen ? 'OPEN' : 'Closed'} · ${s.isOpen ? 'closes' : 'opens'} in <strong class="text-slate-200">${s.countdown}</strong></span>
+      <div title="${s.name} (${s.label} IST): ${s.isOpen ? 'OPEN · closes' : 'Closed · opens'} in ${s.countdown}" class="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 rounded-lg border text-[9px] sm:text-[10px] font-mono min-w-0 whitespace-nowrap ${s.isOpen ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-brandDark/70 border-borderDark text-slate-400'}">
+        <span class="h-1.5 w-1.5 rounded-full shrink-0 ${s.isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-slate-600'}"></span>
+        <strong class="text-white sm:hidden">${s.short}</strong>
+        <strong class="text-white hidden sm:inline">${s.name}</strong>
+        <span class="sm:hidden text-[9px] font-bold ${s.isOpen ? 'text-emerald-300' : 'text-slate-300'}">${s.isOpen ? 'OPEN' : s.compactCountdown}</span>
+        <span class="hidden sm:inline">${s.isOpen ? 'OPEN' : 'Closed'} · ${s.isOpen ? 'closes' : 'opens'} in <strong class="text-slate-200">${s.countdown}</strong></span>
       </div>
     `).join('');
 
@@ -492,8 +497,8 @@ window.DeltaMacroSentinel = (function() {
     el.innerHTML = `
       <div class="bg-cardDark rounded-2xl border border-borderDark shadow-xl p-3.5 sm:p-4 space-y-3">
         <!-- Top Strip: Market Sessions + Tabs -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borderDark/70">
-          <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pb-2 border-b border-borderDark/70">
+          <div class="grid grid-cols-4 gap-1 w-full lg:w-auto sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
             ${sessionsHtml}
           </div>
 

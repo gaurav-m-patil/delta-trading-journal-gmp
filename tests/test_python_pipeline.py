@@ -259,8 +259,40 @@ class TestPipelineHardening(unittest.TestCase):
                     state, ob_trade, "ETH", "BE_WIN", engine_label="V22 FVG_OB"
                 )
                 self.assertEqual(e2["setup"], "DISP_OB")
+
+                sweep_trade = {
+                    "id": "cloud_xaut_v23_liqsweep_long_1796501800",
+                    "adx": 27.0,
+                    "rvol": 1.3,
+                    "mc_win_odds": 58.0,
+                    "session": {"name": "NY Session", "code": "NY"}
+                }
+                e3 = cloud_sentinel.run_post_trade_autopsy_and_adapt(
+                    state, sweep_trade, "XAUT", "WIN", engine_label="V23 FVG_OB+Sweep"
+                )
+                self.assertEqual(e3["setup"], "LIQ_SWEEP")
             finally:
                 cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
+
+    def test_v23_liquidity_sweep_long_short_and_rejection(self):
+        bull = [{"open": 1005.0, "high": 1015.0, "low": 995.0, "close": 1008.0} for _ in range(15)]
+        # Sweep below 995 (low=985) and reclaim above 995 bullishly (close=1004 > open=992)
+        bull[-1] = {"open": 992.0, "high": 1008.0, "low": 985.0, "close": 1004.0}
+        res_long = cloud_sentinel.detect_liquidity_sweep_setup(bull, "BULLISH", "BULLISH", 52.0, "BTC")
+        self.assertIsNotNone(res_long)
+        self.assertEqual(res_long["direction"], "LONG")
+        self.assertEqual(res_long["setup_type"], "LIQ_SWEEP")
+        self.assertEqual(res_long["sweep_sl_anchor"], 985.0)
+        self.assertIsNone(cloud_sentinel.detect_liquidity_sweep_setup(bull, "BULLISH", "BEARISH", 52.0, "BTC"))
+
+        bear = [{"open": 1005.0, "high": 1015.0, "low": 995.0, "close": 1000.0} for _ in range(15)]
+        # Sweep above 1015 (high=1025) and reclaim below 1015 bearishly (close=1006 < open=1018)
+        bear[-1] = {"open": 1018.0, "high": 1025.0, "low": 1002.0, "close": 1006.0}
+        res_short = cloud_sentinel.detect_liquidity_sweep_setup(bear, "BEARISH", "BEARISH", 48.0, "ETH")
+        self.assertIsNotNone(res_short)
+        self.assertEqual(res_short["direction"], "SHORT")
+        self.assertEqual(res_short["setup_type"], "LIQ_SWEEP")
+        self.assertEqual(res_short["sweep_sl_anchor"], 1025.0)
 
 
 if __name__ == "__main__":

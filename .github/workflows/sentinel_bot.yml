@@ -41,6 +41,15 @@ jobs:
           PROXY_URL: ${{ secrets.PROXY_URL }}
         run: python scripts/cloud_sentinel.py
 
+      - name: Sync Live Delta Exchange Trades
+        continue-on-error: true
+        env:
+          DELTA_API_KEY: ${{ secrets.DELTA_API_KEY }}
+          DELTA_API_SECRET: ${{ secrets.DELTA_API_SECRET }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/fetch_delta.py
+
       - name: Commit updated sentinel state
         run: |
           mkdir -p data

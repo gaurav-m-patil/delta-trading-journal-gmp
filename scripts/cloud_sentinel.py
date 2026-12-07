@@ -1160,6 +1160,8 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
         setup_key = "FVG_MIT"
     elif "dispob" in tid_low:
         setup_key = "DISP_OB"
+    elif "liqsweep" in tid_low:
+        setup_key = "LIQ_SWEEP"
     elif "smc" in tid_low:
         setup_key = "SMC_SweepDisp"
     else:
@@ -1351,6 +1353,45 @@ def detect_displacement_ob_setup(
     return None
 
 
+def detect_liquidity_sweep_setup(
+    closed_candles: list[dict[str, float]],
+    htf4h_bias: str,
+    htf1h_bias: str,
+    rsi: float,
+    asset: str,
+) -> dict[str, object] | None:
+    """Detects 4H+1H aligned 12-bar Liquidity Sweep Reversal (stop-hunt & reclaim)."""
+    if len(closed_candles) < 14:
+        return None
+    last = closed_candles[-1]
+    close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
+    lookback = closed_candles[-13:-1]
+    prev_low = min(c["low"] for c in lookback)
+    prev_high = max(c["high"] for c in lookback)
+
+    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+        if low_p < prev_low and close_p > prev_low and close_p > open_p and rsi < 62.0:
+            return {
+                "direction": "LONG",
+                "setup_type": "LIQ_SWEEP",
+                "setup_label": "Bullish 4H+1H Liquidity Sweep Reversal",
+                "sweep_sl_anchor": low_p,
+                "level_tested_desc": f"12-Bar Swing Low Sweep ({format_asset_price(prev_low, asset)})",
+                "confirm_desc": f"Stop-hunt wick below {format_asset_price(prev_low, asset)} & bullish reclaim in 4H+1H BULLISH trend (RSI {rsi:.1f})",
+            }
+    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+        if high_p > prev_high and close_p < prev_high and close_p < open_p and rsi > 38.0:
+            return {
+                "direction": "SHORT",
+                "setup_type": "LIQ_SWEEP",
+                "setup_label": "Bearish 4H+1H Liquidity Sweep Reversal",
+                "sweep_sl_anchor": high_p,
+                "level_tested_desc": f"12-Bar Swing High Sweep ({format_asset_price(prev_high, asset)})",
+                "confirm_desc": f"Stop-hunt wick above {format_asset_price(prev_high, asset)} & bearish reclaim in 4H+1H BEARISH trend (RSI {rsi:.1f})",
+            }
+    return None
+
+
 def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, adaptive_params=None):
     """
     Institutional Sentinel V20-B Champion Engine (90-Day Validated: +143.2% ROI, PF 1.77, OOS PF 1.95):
@@ -1459,7 +1500,18 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             level_tested_desc = ob_hit["level_tested_desc"]
             confirm_desc = ob_hit["confirm_desc"]
 
-    # 4C. SMC Liquidity Sweep + Displacement + OTE Retest (Additive Liquidity Engine)
+    # 4C. V23 Champion: 4H+1H Aligned 12-Bar Liquidity Sweep Reversal
+    if not direction:
+        sweep_hit = detect_liquidity_sweep_setup(closed_candles, htf4h_bias, htf1h_bias, rsi, asset)
+        if sweep_hit:
+            direction = sweep_hit["direction"]
+            setup_type = sweep_hit["setup_type"]
+            setup_label = sweep_hit["setup_label"]
+            sweep_sl_anchor = sweep_hit["sweep_sl_anchor"]
+            level_tested_desc = sweep_hit["level_tested_desc"]
+            confirm_desc = sweep_hit["confirm_desc"]
+
+    # 4D. SMC Liquidity Sweep + Displacement + OTE Retest (Fallback Liquidity Engine)
     if not direction and len(closed_candles) >= 35:
         for k in range(len(closed_candles) - 6, len(closed_candles) - 1):
             disp = closed_candles[k]
@@ -1569,12 +1621,13 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     tag_map = {
         "FVG_MIT": "v22_fvg",
         "DISP_OB": "v22_dispob",
+        "LIQ_SWEEP": "v23_liqsweep",
         "SMC_SweepDisp": "v20a_smc",
     }
     id_tag = tag_map.get(setup_type, "v20a_pb")
     trade = {
         "id": f"cloud_{asset.lower()}_{id_tag}_{'long' if direction == 'LONG' else 'short'}_{bar_time}",
-        "name": f"{asset} {setup_label} (V22 FVG_OB)",
+        "name": f"{asset} {setup_label} (V23 FVG_OB+Sweep)",
         "asset": asset,
         "direction": direction,
         "time": bar_time,
