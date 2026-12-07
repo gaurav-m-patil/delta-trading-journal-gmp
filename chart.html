@@ -77,19 +77,28 @@
 
     <!-- Controls: Overlays + Timeframes + Action Buttons -->
     <div class="flex flex-wrap items-center gap-2">
-      <!-- Institutional SMC Overlay Toggles -->
-      <div class="flex items-center bg-brandDark border border-borderDark rounded-xl p-1 gap-1">
-        <button id="btnToggleFvg" onclick="DeltaLiveChart.toggleOverlay('fvg')" class="text-[11px] px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-cyan-500/30 transition-all flex items-center gap-1 opacity-40" title="Toggle Fair Value Gap Imbalance Zones (OFF by default)">
-          <span class="h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> FVG
+      <!-- Institutional SMC & Structure Overlay Toggles -->
+      <div class="grid grid-cols-7 sm:flex items-center bg-brandDark border border-borderDark rounded-xl p-1 gap-1 w-full sm:w-auto">
+        <button id="btnToggleFvg" onclick="DeltaLiveChart.toggleOverlay('fvg')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-cyan-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Fair Value Gap Imbalance Zones (OFF by default)">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> FVG
         </button>
-        <button id="btnToggleOb" onclick="DeltaLiveChart.toggleOverlay('ob')" class="text-[11px] px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-amber-500/30 transition-all flex items-center gap-1 opacity-40" title="Toggle Order Block Liquidity Bands (OFF by default)">
-          <span class="h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> OB
+        <button id="btnToggleOb" onclick="DeltaLiveChart.toggleOverlay('ob')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-amber-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Order Block Liquidity Bands (OFF by default)">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> OB
         </button>
-        <button id="btnToggleAsia" onclick="DeltaLiveChart.toggleOverlay('asia')" class="text-[11px] px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-sky-500/30 transition-all flex items-center gap-1 opacity-40" title="Toggle Asian Session (05:30-13:30 IST) Liquidity High/Low (OFF by default)">
-          <span class="h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Asia
+        <button id="btnToggleAsia" onclick="DeltaLiveChart.toggleOverlay('asia')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-sky-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Asian Session (05:30-13:30 IST) Liquidity High/Low (OFF by default)">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Asia
         </button>
-        <button id="btnToggleLevels" onclick="DeltaLiveChart.toggleOverlay('levels')" class="text-[11px] px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-emerald-500/30 transition-all flex items-center gap-1 opacity-40" title="Toggle Prior Day High (PDH) & Prior Day Low (PDL) Levels (OFF by default)">
-          <span class="h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Levels
+        <button id="btnToggleLevels" onclick="DeltaLiveChart.toggleOverlay('levels')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-emerald-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Prior Day High (PDH) & Prior Day Low (PDL) Levels (OFF by default)">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Levels
+        </button>
+        <button id="btnToggleSr" onclick="DeltaLiveChart.toggleOverlay('sr')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-indigo-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Dynamic Major Support & Resistance Clusters">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> S/R
+        </button>
+        <button id="btnToggleTrend" onclick="DeltaLiveChart.toggleOverlay('trend')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-violet-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Dynamic Ascending & Descending Trendlines">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Trend
+        </button>
+        <button id="btnToggleChannel" onclick="DeltaLiveChart.toggleOverlay('channel')" class="text-[9.5px] sm:text-[11px] px-1 sm:px-2 py-0.5 rounded-lg bg-panelDark text-slate-400 border border-borderDark font-mono font-semibold hover:border-teal-500/30 transition-all flex items-center justify-center gap-1 opacity-40" title="Toggle Dynamic Linear Regression Price Channel">
+          <span class="hidden sm:inline-block h-1.5 w-1.5 rounded-full bg-slate-500/60"></span> Chan
         </button>
       </div>
 

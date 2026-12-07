@@ -513,13 +513,16 @@ window.DeltaLiveChart = (function() {
     }
   }
 
-  // Institutional SMC Overlay Preferences: Strictly OFF by default (Clean Trades-Only Chart)
-  // Overlays only activate when user explicitly clicks the FVG, OB, Asia, or Levels toggle buttons.
+  // Chart Overlay Preferences: S/R, Trendlines, and Price Channel are ON by default;
+  // granular SMC layers (FVG, OB, Asia, PDH/PDL Levels) stay OFF until explicitly toggled.
   const activeOverlays = {
-    fvg: localStorage.getItem('dtj_overlay_fvg_v2') === 'true',
-    ob: localStorage.getItem('dtj_overlay_ob_v2') === 'true',
-    asia: localStorage.getItem('dtj_overlay_asia_v2') === 'true',
-    levels: localStorage.getItem('dtj_overlay_levels_v2') === 'true'
+    fvg: localStorage.getItem('dtj_overlay_fvg_v3') === 'true',
+    ob: localStorage.getItem('dtj_overlay_ob_v3') === 'true',
+    asia: localStorage.getItem('dtj_overlay_asia_v3') === 'true',
+    levels: localStorage.getItem('dtj_overlay_levels_v3') === 'true',
+    sr: localStorage.getItem('dtj_overlay_sr_v3') !== 'false',
+    trend: localStorage.getItem('dtj_overlay_trend_v3') !== 'false',
+    channel: localStorage.getItem('dtj_overlay_channel_v3') !== 'false'
   };
 
   function updateOverlayButtons() {
@@ -527,10 +530,13 @@ window.DeltaLiveChart = (function() {
       fvg: { activeBg: 'bg-cyan-500/25', activeText: 'text-cyan-300', activeBorder: 'border-cyan-500/50', dotColor: 'bg-cyan-400' },
       ob: { activeBg: 'bg-amber-500/25', activeText: 'text-amber-300', activeBorder: 'border-amber-500/50', dotColor: 'bg-amber-400' },
       asia: { activeBg: 'bg-sky-500/25', activeText: 'text-sky-300', activeBorder: 'border-sky-500/50', dotColor: 'bg-sky-400' },
-      levels: { activeBg: 'bg-emerald-500/25', activeText: 'text-emerald-300', activeBorder: 'border-emerald-500/50', dotColor: 'bg-emerald-400' }
+      levels: { activeBg: 'bg-emerald-500/25', activeText: 'text-emerald-300', activeBorder: 'border-emerald-500/50', dotColor: 'bg-emerald-400' },
+      sr: { activeBg: 'bg-indigo-500/25', activeText: 'text-indigo-300', activeBorder: 'border-indigo-500/50', dotColor: 'bg-indigo-400' },
+      trend: { activeBg: 'bg-violet-500/25', activeText: 'text-violet-300', activeBorder: 'border-violet-500/50', dotColor: 'bg-violet-400' },
+      channel: { activeBg: 'bg-teal-500/25', activeText: 'text-teal-300', activeBorder: 'border-teal-500/50', dotColor: 'bg-teal-400' }
     };
 
-    ['fvg', 'ob', 'asia', 'levels'].forEach(name => {
+    ['fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel'].forEach(name => {
       const btns = document.querySelectorAll(`[id^="btnToggle${name.charAt(0).toUpperCase() + name.slice(1)}"]`);
       const active = Boolean(activeOverlays[name]);
       const cfg = config[name] || { activeBg: 'bg-indigo-600', activeText: 'text-white', activeBorder: 'border-indigo-500', dotColor: 'bg-indigo-400' };
@@ -557,7 +563,7 @@ window.DeltaLiveChart = (function() {
   function toggleOverlay(name) {
     if (activeOverlays[name] !== undefined) {
       activeOverlays[name] = !activeOverlays[name];
-      localStorage.setItem(`dtj_overlay_${name}_v2`, activeOverlays[name].toString());
+      localStorage.setItem(`dtj_overlay_${name}_v3`, activeOverlays[name].toString());
       updateOverlayButtons();
       renderPositionBox(selectedTrade);
       try { DeltaSound.playChime('click'); } catch (e) {}
@@ -1780,9 +1786,9 @@ window.DeltaLiveChart = (function() {
 
     const containerW = svg.clientWidth || 800;
 
-    // 1. Render Fair Value Gaps (Volumetric Translucent Imbalance Zones)
+    // 1. Render Fair Value Gaps (Capped to 3 recent zones to keep chart clean)
     if (activeOverlays.fvg && currentAnalysis && currentAnalysis.overlays && currentAnalysis.overlays.fvgZones) {
-      const fvgs = currentAnalysis.overlays.fvgZones;
+      const fvgs = currentAnalysis.overlays.fvgZones.slice(-3);
       fvgs.forEach(f => {
         const fx1 = chart.timeScale().timeToCoordinate(f.startTime);
         let fx2 = chart.timeScale().timeToCoordinate(f.endTime);
@@ -1813,9 +1819,9 @@ window.DeltaLiveChart = (function() {
       });
     }
 
-    // 2. Render Asian Session Range Liquidity Boundaries (05:30 - 13:30 IST)
+    // 2. Render Asian Session Range Liquidity Boundaries (Most recent session to prevent clutter)
     if (activeOverlays.asia && currentAnalysis && currentAnalysis.overlays && currentAnalysis.overlays.asianRanges) {
-      const ranges = currentAnalysis.overlays.asianRanges.slice(-3);
+      const ranges = currentAnalysis.overlays.asianRanges.slice(-1);
       ranges.forEach(r => {
         const ax1 = chart.timeScale().timeToCoordinate(r.startTime);
         let ax2 = chart.timeScale().timeToCoordinate(r.endTime);
@@ -1841,9 +1847,9 @@ window.DeltaLiveChart = (function() {
       });
     }
 
-    // 3. Render Order Block Liquidity Bands (Supply & Demand Blocks)
+    // 3. Render Order Block Liquidity Bands (Capped to 3 recent blocks)
     if (activeOverlays.ob && currentAnalysis && currentAnalysis.overlays && currentAnalysis.overlays.orderBlocks) {
-      const obs = currentAnalysis.overlays.orderBlocks;
+      const obs = currentAnalysis.overlays.orderBlocks.slice(-3);
       obs.forEach(o => {
         const ox1 = chart.timeScale().timeToCoordinate(o.startTime);
         let ox2 = chart.timeScale().timeToCoordinate(o.endTime);
@@ -1900,6 +1906,96 @@ window.DeltaLiveChart = (function() {
             <text x="${Math.max(10, containerW - 135) + 6}" y="${yPdl + 3.5}" font-family="monospace" font-size="9" font-weight="bold" fill="#f43f5e">${pdlText}</text>
           </g>
         `;
+      }
+    }
+
+    // 4B. Dynamic Major S/R, Trendlines & Regression Channel (De-clogged & Non-Overlapping)
+    if ((activeOverlays.sr || activeOverlays.trend || activeOverlays.channel) && candleData.length >= 30 && typeof DeltaSMCStrategy.computeChartStructure === 'function') {
+      const struct = (currentAnalysis && currentAnalysis._structure)
+        ? currentAnalysis._structure
+        : DeltaSMCStrategy.computeChartStructure(candleData);
+      if (currentAnalysis) currentAnalysis._structure = struct;
+      const prec = (activeAsset === 'BTC') ? 1 : 2;
+      const tsScale = chart.timeScale();
+      const usedPillYs = [];
+      const minPillY = containerW < 500 ? 54 : 18;
+      const reservePillY = (targetY) => {
+        let y = Math.max(minPillY, targetY);
+        for (let step = 0; step < 6; step++) {
+          if (!usedPillYs.some(u => Math.abs(u - y) < 16)) break;
+          y += 16;
+        }
+        usedPillYs.push(y);
+        return y;
+      };
+
+      // Dynamic Price Channel (subtle background framing)
+      if (activeOverlays.channel && struct.channel) {
+        const ch = struct.channel;
+        const x1 = tsScale.timeToCoordinate(ch.t1);
+        const x2 = tsScale.timeToCoordinate(ch.t2);
+        const yU1 = candleSeries.priceToCoordinate(ch.upper1);
+        const yU2 = candleSeries.priceToCoordinate(ch.upper2);
+        const yL1 = candleSeries.priceToCoordinate(ch.lower1);
+        const yL2 = candleSeries.priceToCoordinate(ch.lower2);
+        const yM1 = candleSeries.priceToCoordinate(ch.mid1);
+        const yM2 = candleSeries.priceToCoordinate(ch.mid2);
+        if (x1 !== null && x2 !== null && yU1 !== null && yU2 !== null && yL1 !== null && yL2 !== null) {
+          const chColor = ch.bias === 'UP' ? '#14b8a6' : (ch.bias === 'DOWN' ? '#f43f5e' : '#38bdf8');
+          const chFill = ch.bias === 'UP' ? 'rgba(20, 184, 166, 0.045)' : (ch.bias === 'DOWN' ? 'rgba(244, 63, 94, 0.045)' : 'rgba(56, 189, 248, 0.045)');
+          fvgSvgHTML += `
+            <g opacity="0.85">
+              <polygon points="${x1},${yU1} ${x2},${yU2} ${x2},${yL2} ${x1},${yL1}" fill="${chFill}" />
+              <line x1="${x1}" y1="${yU1}" x2="${x2}" y2="${yU2}" stroke="${chColor}" stroke-width="1.1" opacity="0.72" />
+              <line x1="${x1}" y1="${yL1}" x2="${x2}" y2="${yL2}" stroke="${chColor}" stroke-width="1.1" opacity="0.72" />
+              ${yM1 !== null && yM2 !== null ? `<line x1="${x1}" y1="${yM1}" x2="${x2}" y2="${yM2}" stroke="${chColor}" stroke-width="0.8" stroke-dasharray="4,4" opacity="0.45" />` : ''}
+            </g>
+          `;
+        }
+      }
+
+      // Dynamic Trendlines
+      if (activeOverlays.trend && Array.isArray(struct.trendlines)) {
+        struct.trendlines.forEach(tl => {
+          const x1 = tsScale.timeToCoordinate(tl.t1);
+          const x2 = tsScale.timeToCoordinate(tl.t2);
+          const y1 = candleSeries.priceToCoordinate(tl.p1);
+          const y2 = candleSeries.priceToCoordinate(tl.p2);
+          if (x1 !== null && x2 !== null && y1 !== null && y2 !== null) {
+            const col = tl.type === 'UP' ? '#10b981' : '#f43f5e';
+            const labelX = Math.max(8, Math.min(containerW - 70, x2 - 62));
+            const labelY = reservePillY(y2 - 12);
+            levelsSvgHTML += `
+              <g opacity="0.85">
+                <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.4" />
+                <circle cx="${x1}" cy="${y1}" r="2.5" fill="${col}" />
+                <rect x="${labelX}" y="${labelY - 7}" width="58" height="14" rx="3" fill="rgba(6, 15, 25, 0.78)" stroke="${col}" stroke-width="0.75" />
+                <text x="${labelX + 4}" y="${labelY + 2.5}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${tl.label}</text>
+              </g>
+            `;
+          }
+        });
+      }
+
+      // Dynamic Major S/R Zones (Top 2 Resistance + Top 2 Support, crisp non-overlapping pills)
+      if (activeOverlays.sr && Array.isArray(struct.srLevels)) {
+        const resTop = struct.srLevels.filter(l => l.type === 'R').slice(0, 2);
+        const supTop = struct.srLevels.filter(l => l.type === 'S').slice(0, 2);
+        [...resTop, ...supTop].forEach(lv => {
+          const y = candleSeries.priceToCoordinate(lv.price);
+          if (y === null) return;
+          const col = lv.type === 'R' ? '#fb7185' : '#34d399';
+          const txt = `${lv.label}: $${Number(lv.price).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+          const bx = Math.max(10, containerW - 134);
+          const pillY = reservePillY(y);
+          levelsSvgHTML += `
+            <g opacity="0.78">
+              <line x1="0" y1="${y}" x2="${containerW}" y2="${y}" stroke="${col}" stroke-width="0.9" stroke-dasharray="3,3" />
+              <rect x="${bx}" y="${pillY - 7}" width="126" height="14" rx="3" fill="rgba(6, 15, 25, 0.78)" stroke="${col}" stroke-width="0.75" />
+              <text x="${bx + 4}" y="${pillY + 2.5}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${txt}</text>
+            </g>
+          `;
+        });
       }
     }
 

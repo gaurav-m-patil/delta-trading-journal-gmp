@@ -1417,12 +1417,197 @@ window.DeltaSMCStrategy = (function() {
     };
   }
 
+  /**
+   * Computes dynamic Major Support/Resistance clusters, Trendlines, and Linear Regression Channel
+   * from closed candles for clean, non-blocking chart overlays.
+   */
+  function computeChartStructure(candles) {
+    if (!Array.isArray(candles) || candles.length < 30) {
+      return { srLevels: [], trendlines: [], channel: null };
+    }
+
+    const slice = candles.slice(-320);
+    const n = slice.length;
+    const lastBar = slice[n - 1];
+    const firstBar = slice[0];
+
+    // Estimate ATR(14) on recent window
+    let atrSum = 0;
+    const atrPeriod = Math.min(14, n - 1);
+    for (let i = n - atrPeriod; i < n; i++) {
+      const prevC = slice[i - 1].close;
+      const tr = Math.max(
+        slice[i].high - slice[i].low,
+        Math.abs(slice[i].high - prevC),
+        Math.abs(slice[i].low - prevC)
+      );
+      atrSum += tr;
+    }
+    const atr = Math.max(atrSum / Math.max(1, atrPeriod), lastBar.close * 0.001);
+
+    // 1. Fractal 5-bar Swing Highs & Swing Lows
+    const swingHighs = [];
+    const swingLows = [];
+    for (let i = 2; i < n - 2; i++) {
+      const h = slice[i].high;
+      const l = slice[i].low;
+      if (h > slice[i - 1].high && h > slice[i - 2].high && h >= slice[i + 1].high && h >= slice[i + 2].high) {
+        swingHighs.push({ idx: i, time: slice[i].time, price: h });
+      }
+      if (l < slice[i - 1].low && l < slice[i - 2].low && l <= slice[i + 1].low && l <= slice[i + 2].low) {
+        swingLows.push({ idx: i, time: slice[i].time, price: l });
+      }
+    }
+
+    // 2. Cluster Major S/R Zones within 0.55 * ATR
+    const clusterPivots = (pivots, type) => {
+      const tol = atr * 0.55;
+      const clusters = [];
+      for (const p of pivots) {
+        let matched = null;
+        for (const c of clusters) {
+          if (Math.abs(p.price - c.price) <= tol) {
+            matched = c;
+            break;
+          }
+        }
+        if (matched) {
+          matched.sum += p.price;
+          matched.touches += 1;
+          matched.price = matched.sum / matched.touches;
+          matched.lastIdx = Math.max(matched.lastIdx, p.idx);
+        } else {
+          clusters.push({ sum: p.price, price: p.price, touches: 1, lastIdx: p.idx, type });
+        }
+      }
+      return clusters
+        .sort((a, b) => (b.touches * 100 + b.lastIdx * 0.2) - (a.touches * 100 + a.lastIdx * 0.2))
+        .slice(0, 3);
+    };
+
+    const resClusters = clusterPivots(swingHighs.filter(p => p.price >= lastBar.close - atr * 0.5), 'R')
+      .sort((a, b) => a.price - b.price)
+      .map((c, idx) => ({ ...c, label: `R${idx + 1} (${c.touches}x)` }));
+
+    const supClusters = clusterPivots(swingLows.filter(p => p.price <= lastBar.close + atr * 0.5), 'S')
+      .sort((a, b) => b.price - a.price)
+      .map((c, idx) => ({ ...c, label: `S${idx + 1} (${c.touches}x)` }));
+
+    const srLevels = [...resClusters, ...supClusters];
+
+    // 3. Dynamic Trendlines (Ascending Support & Descending Resistance across last 160 bars)
+    const trendlines = [];
+    const tlMinIdx = Math.max(0, n - 160);
+    const recentLows = swingLows.filter(p => p.idx >= tlMinIdx);
+    if (recentLows.length >= 2) {
+      let bestUp = null;
+      for (let a = 0; a < recentLows.length - 1; a++) {
+        for (let b = a + 1; b < recentLows.length; b++) {
+          const p1 = recentLows[a];
+          const p2 = recentLows[b];
+          if (p2.idx - p1.idx < 6 || p2.price <= p1.price) continue;
+          const slope = (p2.price - p1.price) / (p2.idx - p1.idx);
+          // Count closes severely below the line (reject broken trendlines)
+          let breaks = 0;
+          for (let k = p1.idx + 1; k < n; k++) {
+            const lineY = p1.price + slope * (k - p1.idx);
+            if (slice[k].close < lineY - atr * 0.35) breaks++;
+          }
+          if (breaks <= 2) {
+            bestUp = {
+              type: 'UP',
+              label: 'Support TL',
+              t1: p1.time,
+              p1: p1.price,
+              t2: lastBar.time,
+              p2: p1.price + slope * ((n - 1) - p1.idx)
+            };
+          }
+        }
+      }
+      if (bestUp) trendlines.push(bestUp);
+    }
+
+    const recentHighs = swingHighs.filter(p => p.idx >= tlMinIdx);
+    if (recentHighs.length >= 2) {
+      let bestDown = null;
+      for (let a = 0; a < recentHighs.length - 1; a++) {
+        for (let b = a + 1; b < recentHighs.length; b++) {
+          const p1 = recentHighs[a];
+          const p2 = recentHighs[b];
+          if (p2.idx - p1.idx < 6 || p2.price >= p1.price) continue;
+          const slope = (p2.price - p1.price) / (p2.idx - p1.idx);
+          let breaks = 0;
+          for (let k = p1.idx + 1; k < n; k++) {
+            const lineY = p1.price + slope * (k - p1.idx);
+            if (slice[k].close > lineY + atr * 0.35) breaks++;
+          }
+          if (breaks <= 2) {
+            bestDown = {
+              type: 'DOWN',
+              label: 'Resist TL',
+              t1: p1.time,
+              p1: p1.price,
+              t2: lastBar.time,
+              p2: p1.price + slope * ((n - 1) - p1.idx)
+            };
+          }
+        }
+      }
+      if (bestDown) trendlines.push(bestDown);
+    }
+
+    // 4. Linear Regression Price Channel over last 100 bars
+    const chWin = slice.slice(-Math.min(100, n));
+    const m = chWin.length;
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+    for (let i = 0; i < m; i++) {
+      const y = chWin[i].close;
+      sumX += i;
+      sumY += y;
+      sumXY += i * y;
+      sumXX += i * i;
+    }
+    const denom = m * sumXX - sumX * sumX;
+    let channel = null;
+    if (denom !== 0) {
+      const slope = (m * sumXY - sumX * sumY) / denom;
+      const intercept = (sumY - slope * sumX) / m;
+      let sumSqDev = 0;
+      for (let i = 0; i < m; i++) {
+        const reg = intercept + slope * i;
+        const dev = chWin[i].close - reg;
+        sumSqDev += dev * dev;
+      }
+      const std = Math.sqrt(sumSqDev / m);
+      const band = Math.max(std * 1.9, atr * 1.1);
+      const mid1 = intercept;
+      const mid2 = intercept + slope * (m - 1);
+      const relSlope = (mid2 - mid1) / Math.max(1e-6, mid1);
+      const bias = relSlope > 0.002 ? 'UP' : (relSlope < -0.002 ? 'DOWN' : 'FLAT');
+      channel = {
+        t1: chWin[0].time,
+        t2: chWin[m - 1].time,
+        mid1,
+        mid2,
+        upper1: mid1 + band,
+        upper2: mid2 + band,
+        lower1: mid1 - band,
+        lower2: mid2 - band,
+        bias
+      };
+    }
+
+    return { srLevels, trendlines, channel };
+  }
+
   return {
     runBacktest,
     getTradingSession,
     extractAsianRanges,
     extractFVGZones,
     extractOrderBlocks,
-    extractPriorDayLevels
+    extractPriorDayLevels,
+    computeChartStructure
   };
 })();

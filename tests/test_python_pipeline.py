@@ -319,6 +319,33 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertIn(opt["strike"], (46800.0, 47000.0))
         self.assertNotEqual(opt["strike"], 47800.0)
 
+    def test_v24_sr_bounce_trendline_and_anti_headwind(self):
+        atr14 = 100.0
+        struct = {
+            "sup": [{"price": 1000.0, "touches": 3.0}],
+            "res": [{"price": 1200.0, "touches": 2.0}],
+            "up_tl_now": 1050.0,
+            "down_tl_now": 1150.0,
+        }
+        # Major S/R Bounce LONG
+        c_sr = [{"open": 1010.0, "high": 1030.0, "low": 996.0, "close": 1022.0}]
+        sr_res = cloud_sentinel.detect_sr_bounce_setup(c_sr, struct, "BULLISH", "BULLISH", atr14, 52.0, "BTC")
+        self.assertIsNotNone(sr_res)
+        self.assertEqual(sr_res["setup_type"], "SR_BOUNCE")
+        self.assertEqual(sr_res["direction"], "LONG")
+
+        # Trendline Bounce SHORT
+        c_tl = [{"open": 1142.0, "high": 1154.0, "low": 1128.0, "close": 1130.0}]
+        tl_res = cloud_sentinel.detect_trendline_bounce_setup(c_tl, struct, "BEARISH", "BEARISH", atr14, 48.0, "ETH")
+        self.assertIsNotNone(tl_res)
+        self.assertEqual(tl_res["setup_type"], "TL_BOUNCE")
+        self.assertEqual(tl_res["direction"], "SHORT")
+
+        # Anti-headwind block: LONG within 0.45*ATR of 1200 resistance must block
+        self.assertTrue(cloud_sentinel.has_opposing_sr_headwind("LONG", 1175.0, struct, atr14))
+        self.assertFalse(cloud_sentinel.has_opposing_sr_headwind("LONG", 1100.0, struct, atr14))
+        self.assertTrue(cloud_sentinel.has_opposing_sr_headwind("SHORT", 1020.0, struct, atr14))
+
 
 if __name__ == "__main__":
     unittest.main()

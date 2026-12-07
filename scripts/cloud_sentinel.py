@@ -1174,6 +1174,10 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
         setup_key = "DISP_OB"
     elif "liqsweep" in tid_low:
         setup_key = "LIQ_SWEEP"
+    elif "_sr_" in tid_low:
+        setup_key = "SR_BOUNCE"
+    elif "_tl_" in tid_low:
+        setup_key = "TL_BOUNCE"
     elif "smc" in tid_low:
         setup_key = "SMC_SweepDisp"
     else:
@@ -1404,6 +1408,169 @@ def detect_liquidity_sweep_setup(
     return None
 
 
+def compute_sr_and_trendlines(
+    closed_candles: list[dict[str, float]],
+    atr14: float,
+) -> dict[str, object]:
+    """Computes causal Major S/R clusters and Ascending/Descending Trendlines."""
+    slc = closed_candles[-min(len(closed_candles), 320):]
+    n = len(slc)
+    if n < 30:
+        return {"res": [], "sup": [], "up_tl_now": None, "down_tl_now": None}
+
+    last = slc[-1]
+    atr = max(atr14, last["close"] * 0.001)
+    swing_highs: list[tuple[int, float]] = []
+    swing_lows: list[tuple[int, float]] = []
+    for k in range(2, n - 2):
+        h, l = slc[k]["high"], slc[k]["low"]
+        if h > slc[k - 1]["high"] and h > slc[k - 2]["high"] and h >= slc[k + 1]["high"] and h >= slc[k + 2]["high"]:
+            swing_highs.append((k, h))
+        if l < slc[k - 1]["low"] and l < slc[k - 2]["low"] and l <= slc[k + 1]["low"] and l <= slc[k + 2]["low"]:
+            swing_lows.append((k, l))
+
+    def _cluster(pivots: list[tuple[int, float]]) -> list[dict[str, float]]:
+        tol = atr * 0.55
+        clusters: list[dict[str, float]] = []
+        for k, p in pivots:
+            matched = next((c for c in clusters if abs(p - c["price"]) <= tol), None)
+            if matched is not None:
+                matched["sum"] += p
+                matched["touches"] += 1
+                matched["price"] = matched["sum"] / matched["touches"]
+                matched["last_idx"] = max(matched["last_idx"], k)
+            else:
+                clusters.append({"sum": p, "price": p, "touches": 1, "last_idx": k})
+        clusters.sort(key=lambda c: c["touches"] * 100 + c["last_idx"] * 0.2, reverse=True)
+        return clusters[:3]
+
+    res = _cluster([(k, p) for k, p in swing_highs if p >= last["close"] - atr * 0.5])
+    sup = _cluster([(k, p) for k, p in swing_lows if p <= last["close"] + atr * 0.5])
+
+    tl_min = max(0, n - 160)
+    up_tl_now = None
+    rec_lows = [(k, p) for k, p in swing_lows if k >= tl_min]
+    for a in range(len(rec_lows) - 1):
+        for b in range(a + 1, len(rec_lows)):
+            k1, p1 = rec_lows[a]
+            k2, p2 = rec_lows[b]
+            if k2 - k1 < 6 or p2 <= p1:
+                continue
+            slope = (p2 - p1) / (k2 - k1)
+            breaks = sum(1 for m in range(k1 + 1, n) if slc[m]["close"] < (p1 + slope * (m - k1)) - atr * 0.35)
+            if breaks <= 2:
+                up_tl_now = p1 + slope * ((n - 1) - k1)
+
+    down_tl_now = None
+    rec_highs = [(k, p) for k, p in swing_highs if k >= tl_min]
+    for a in range(len(rec_highs) - 1):
+        for b in range(a + 1, len(rec_highs)):
+            k1, p1 = rec_highs[a]
+            k2, p2 = rec_highs[b]
+            if k2 - k1 < 6 or p2 >= p1:
+                continue
+            slope = (p2 - p1) / (k2 - k1)
+            breaks = sum(1 for m in range(k1 + 1, n) if slc[m]["close"] > (p1 + slope * (m - k1)) + atr * 0.35)
+            if breaks <= 2:
+                down_tl_now = p1 + slope * ((n - 1) - k1)
+
+    return {"res": res, "sup": sup, "up_tl_now": up_tl_now, "down_tl_now": down_tl_now}
+
+
+def detect_sr_bounce_setup(
+    closed_candles: list[dict[str, float]],
+    struct: dict[str, object],
+    htf4h_bias: str,
+    htf1h_bias: str,
+    atr14: float,
+    rsi: float,
+    asset: str,
+) -> dict[str, object] | None:
+    """Detects 4H+1H aligned bounce/rejection off Major S/R Cluster (>=2 touches)."""
+    if not closed_candles:
+        return None
+    last = closed_candles[-1]
+    close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
+
+    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+        for s in struct.get("sup", []):
+            if s["touches"] >= 2 and low_p <= s["price"] + 0.25 * atr14 and close_p > s["price"] and close_p > open_p and rsi < 62.0:
+                return {
+                    "direction": "LONG",
+                    "setup_type": "SR_BOUNCE",
+                    "setup_label": f"Bullish Major S/R ({int(s['touches'])}x) Bounce",
+                    "sweep_sl_anchor": min(low_p, s["price"]),
+                    "level_tested_desc": f"Major Support {format_asset_price(s['price'], asset)} ({int(s['touches'])} touches)",
+                    "confirm_desc": f"Clean S/R support bounce in 4H+1H BULLISH trend (RSI {rsi:.1f})",
+                }
+    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+        for r in struct.get("res", []):
+            if r["touches"] >= 2 and high_p >= r["price"] - 0.25 * atr14 and close_p < r["price"] and close_p < open_p and rsi > 38.0:
+                return {
+                    "direction": "SHORT",
+                    "setup_type": "SR_BOUNCE",
+                    "setup_label": f"Bearish Major S/R ({int(r['touches'])}x) Rejection",
+                    "sweep_sl_anchor": max(high_p, r["price"]),
+                    "level_tested_desc": f"Major Resistance {format_asset_price(r['price'], asset)} ({int(r['touches'])} touches)",
+                    "confirm_desc": f"Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI {rsi:.1f})",
+                }
+    return None
+
+
+def detect_trendline_bounce_setup(
+    closed_candles: list[dict[str, float]],
+    struct: dict[str, object],
+    htf4h_bias: str,
+    htf1h_bias: str,
+    atr14: float,
+    rsi: float,
+    asset: str,
+) -> dict[str, object] | None:
+    """Detects 4H+1H aligned bounce/rejection off Dynamic Ascending/Descending Trendline."""
+    if not closed_candles:
+        return None
+    last = closed_candles[-1]
+    close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
+
+    up_tl = struct.get("up_tl_now")
+    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and up_tl is not None:
+        if low_p <= up_tl + 0.30 * atr14 and close_p > up_tl and close_p > open_p and rsi < 62.0:
+            return {
+                "direction": "LONG",
+                "setup_type": "TL_BOUNCE",
+                "setup_label": "Bullish Dynamic Trendline Bounce",
+                "sweep_sl_anchor": low_p,
+                "level_tested_desc": f"Ascending Support Trendline ({format_asset_price(up_tl, asset)})",
+                "confirm_desc": f"Higher-low trendline bounce in 4H+1H BULLISH trend (RSI {rsi:.1f})",
+            }
+    down_tl = struct.get("down_tl_now")
+    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and down_tl is not None:
+        if high_p >= down_tl - 0.30 * atr14 and close_p < down_tl and close_p < open_p and rsi > 38.0:
+            return {
+                "direction": "SHORT",
+                "setup_type": "TL_BOUNCE",
+                "setup_label": "Bearish Dynamic Trendline Rejection",
+                "sweep_sl_anchor": high_p,
+                "level_tested_desc": f"Descending Resistance Trendline ({format_asset_price(down_tl, asset)})",
+                "confirm_desc": f"Lower-high trendline rejection in 4H+1H BEARISH trend (RSI {rsi:.1f})",
+            }
+    return None
+
+
+def has_opposing_sr_headwind(
+    direction: str,
+    entry_price: float,
+    struct: dict[str, object],
+    atr14: float,
+) -> bool:
+    """Blocks entries slamming directly (<=0.45x ATR) into Major opposing S/R (>=2 touches)."""
+    if direction == "LONG":
+        return any(0 < (r["price"] - entry_price) <= 0.45 * atr14 and r["touches"] >= 2 for r in struct.get("res", []))
+    if direction == "SHORT":
+        return any(0 < (entry_price - s["price"]) <= 0.45 * atr14 and s["touches"] >= 2 for s in struct.get("sup", []))
+    return False
+
+
 def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, adaptive_params=None):
     """
     Institutional Sentinel V20-B Champion Engine (90-Day Validated: +143.2% ROI, PF 1.77, OOS PF 1.95):
@@ -1568,7 +1735,36 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
                     confirm_desc = f"Displacement + OTE pullback rejection in 4H+1H BEARISH trend ({rvol}x RVOL)"
                     break
 
+    struct_sr_tl = compute_sr_and_trendlines(closed_candles, atr14)
+
+    # 4E. V24 Champion: Major S/R Cluster (>=2 touches) Bounce/Rejection
     if not direction:
+        sr_hit = detect_sr_bounce_setup(closed_candles, struct_sr_tl, htf4h_bias, htf1h_bias, atr14, rsi, asset)
+        if sr_hit:
+            direction = sr_hit["direction"]
+            setup_type = sr_hit["setup_type"]
+            setup_label = sr_hit["setup_label"]
+            sweep_sl_anchor = sr_hit["sweep_sl_anchor"]
+            level_tested_desc = sr_hit["level_tested_desc"]
+            confirm_desc = sr_hit["confirm_desc"]
+
+    # 4F. V24 Champion: Dynamic Trendline Bounce/Rejection
+    if not direction:
+        tl_hit = detect_trendline_bounce_setup(closed_candles, struct_sr_tl, htf4h_bias, htf1h_bias, atr14, rsi, asset)
+        if tl_hit:
+            direction = tl_hit["direction"]
+            setup_type = tl_hit["setup_type"]
+            setup_label = tl_hit["setup_label"]
+            sweep_sl_anchor = tl_hit["sweep_sl_anchor"]
+            level_tested_desc = tl_hit["level_tested_desc"]
+            confirm_desc = tl_hit["confirm_desc"]
+
+    if not direction:
+        return None
+
+    # V24 Anti-Headwind Structural Filter: Never enter directly into Major Opposing S/R
+    if has_opposing_sr_headwind(direction, close_p, struct_sr_tl, atr14):
+        print(f"[V24 S/R Guard] ⏸️ Skipping {asset} {direction}: Entry within 0.45x ATR of major opposing S/R.")
         return None
 
     # 5. Institutional SL & TP Calibration (V20-A + BE Lock)
@@ -1634,12 +1830,14 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         "FVG_MIT": "v22_fvg",
         "DISP_OB": "v22_dispob",
         "LIQ_SWEEP": "v23_liqsweep",
+        "SR_BOUNCE": "v24_sr",
+        "TL_BOUNCE": "v24_tl",
         "SMC_SweepDisp": "v20a_smc",
     }
     id_tag = tag_map.get(setup_type, "v20a_pb")
     trade = {
         "id": f"cloud_{asset.lower()}_{id_tag}_{'long' if direction == 'LONG' else 'short'}_{bar_time}",
-        "name": f"{asset} {setup_label} (V23 FVG_OB+Sweep)",
+        "name": f"{asset} {setup_label} (V24 S/R+TL)",
         "asset": asset,
         "direction": direction,
         "time": bar_time,

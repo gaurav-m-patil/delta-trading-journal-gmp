@@ -104,7 +104,15 @@ assert.strictEqual(smcCtx.DeltaSMCStrategy.extractFVGZones(ethCandles, 8).length
 assert.strictEqual(smcCtx.DeltaSMCStrategy.extractFVGZones(ethCandles, 70).length, 0, 'BTC minGap=70 skips ETH FVG');
 const emptyBt = smcCtx.DeltaSMCStrategy.runBacktest([], { asset: 'ETH' });
 assert.strictEqual(emptyBt.stats.totalTrades, 0);
-console.log('PASS: DeltaSMCStrategy asset-aware FVG & empty backtest guard');
+const structureCandles = Array.from({ length: 120 }, (_, i) => {
+  const wave = Math.sin(i * 0.4) * 120;
+  const base = 46000 + i * 8 + wave;
+  return { time: 1700000000 + i * 900, open: base - 15, high: base + 45, low: base - 45, close: base + 15, volume: 100 };
+});
+const structRes = smcCtx.DeltaSMCStrategy.computeChartStructure(structureCandles);
+assert(Array.isArray(structRes.srLevels) && structRes.srLevels.length > 0, 'computeChartStructure must detect major S/R levels');
+assert(structRes.channel && structRes.channel.upper2 > structRes.channel.lower2, 'computeChartStructure must compute regression channel');
+console.log('PASS: DeltaSMCStrategy asset-aware FVG, empty guard & dynamic S/R + Channel structure');
 
 // 5. Verify server.js path traversal protection via static check
 const serverSrc = fs.readFileSync(path.join(root, 'scripts/server.js'), 'utf8');
