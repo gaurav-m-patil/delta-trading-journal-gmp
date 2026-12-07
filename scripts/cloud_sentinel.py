@@ -930,19 +930,31 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                 nearest_expiry = viable[0]["expiry_dt"]
                 nearest_candidates = [x for x in viable if x["expiry_dt"] == nearest_expiry]
 
-                # 2. Adapted trader-scanner: Prefer 2x Sweet-Spot OTM-1 strikes (Delta ~0.34-0.48, tight spread)
-                # Falls back to Exact ATM if no liquid OTM-1 candidate is available
+                # 2. Strictly select Exact ATM or Next 1-Step OTM (never far OTM!)
                 liquid_candidates = [x for x in nearest_candidates if x["spread_ratio"] <= max_spread]
                 pool = liquid_candidates if liquid_candidates else nearest_candidates
-                sweet_spot_pool = [x for x in pool if 0.34 <= x.get("live_delta", 0.50) <= 0.48]
-                if sweet_spot_pool:
-                    sweet_spot_pool.sort(key=lambda x: abs(x.get("live_delta", 0.40) - 0.38))
-                    best = sweet_spot_pool[0]
-                    live_delta_val = best.get("live_delta", 0.38)
-                    strike_tier = f"2x Sweet-Spot OTM-1 (Delta ~{live_delta_val:.2f})"
+
+                atm_sorted = sorted(pool, key=lambda x: abs(x["strike"] - spot_price))
+                atm_cand = atm_sorted[0]
+
+                if is_call:
+                    otm_sorted = sorted([x for x in pool if x["strike"] > spot_price], key=lambda x: x["strike"])
                 else:
-                    pool.sort(key=lambda x: abs(x["strike"] - spot_price))
-                    best = pool[0]
+                    otm_sorted = sorted([x for x in pool if x["strike"] < spot_price], key=lambda x: x["strike"], reverse=True)
+
+                otm1_cand = otm_sorted[0] if otm_sorted else None
+                use_otm1 = (
+                    otm1_cand is not None
+                    and abs(otm1_cand["strike"] - atm_cand["strike"]) <= (strike_step * 1.1)
+                    and 0.34 <= otm1_cand.get("live_delta", 0.50) <= 0.49
+                    and otm1_cand["spread_ratio"] <= max_spread
+                )
+                if use_otm1:
+                    best = otm1_cand
+                    live_delta_val = best.get("live_delta", 0.42)
+                    strike_tier = f"OTM-1 Next Strike (Delta ~{live_delta_val:.2f})"
+                else:
+                    best = atm_cand
                     live_delta_val = best.get("live_delta", 0.50)
                     strike_tier = f"Exact ATM (Delta ~{live_delta_val:.2f})"
 

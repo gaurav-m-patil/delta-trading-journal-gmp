@@ -294,6 +294,31 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertEqual(res_short["setup_type"], "LIQ_SWEEP")
         self.assertEqual(res_short["sweep_sl_anchor"], 1025.0)
 
+    def test_option_strike_never_picks_far_otm(self):
+        from datetime import datetime, timezone, timedelta
+        from unittest.mock import patch
+
+        exp_dt = datetime.now(timezone.utc) + timedelta(hours=12)
+        exp_str = exp_dt.strftime("%d%m%y")
+        mock_tickers = [
+            # Exact ATM Call (46800, delta 0.52)
+            {"symbol": f"C-BTC-46800-{exp_str}", "mark_price": 420.0, "greeks": {"delta": 0.52, "theta": 120.0}, "quotes": {"best_bid": 418.0, "best_ask": 422.0}},
+            # 1st OTM Call (47000, delta 0.44)
+            {"symbol": f"C-BTC-47000-{exp_str}", "mark_price": 310.0, "greeks": {"delta": 0.44, "theta": 110.0}, "quotes": {"best_bid": 308.0, "best_ask": 312.0}},
+            # Far OTM Call (47800, delta 0.38 — must NEVER be picked!)
+            {"symbol": f"C-BTC-47800-{exp_str}", "mark_price": 120.0, "greeks": {"delta": 0.38, "theta": 80.0}, "quotes": {"best_bid": 118.0, "best_ask": 122.0}},
+        ]
+
+        class _MockResp:
+            status_code = 200
+            def json(self):
+                return {"result": mock_tickers}
+
+        with patch.object(cloud_sentinel.requests, "get", return_value=_MockResp()):
+            opt = cloud_sentinel.fetch_delta_option_contract("LONG", 46855.0, spot_dist=500.0, asset="BTC")
+        self.assertIn(opt["strike"], (46800.0, 47000.0))
+        self.assertNotEqual(opt["strike"], 47800.0)
+
 
 if __name__ == "__main__":
     unittest.main()
