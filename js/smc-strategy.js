@@ -1418,20 +1418,21 @@ window.DeltaSMCStrategy = (function() {
   }
 
   /**
-   * Computes dynamic Major Support/Resistance clusters, Trendlines, and Linear Regression Channel
-   * from closed candles for clean, non-blocking chart overlays.
+   * Computes non-shifting, pivot-locked Major S/R clusters, Span/Touch-scored Trendlines,
+   * and a Pivot-Anchored Parallel Channel strictly from CLOSED candles.
    */
   function computeChartStructure(candles) {
-    if (!Array.isArray(candles) || candles.length < 30) {
+    if (!Array.isArray(candles) || candles.length < 32) {
       return { srLevels: [], trendlines: [], channel: null };
     }
 
-    const slice = candles.slice(-320);
+    // Use only closed candles (exclude live forming bar) so shapes never wiggle mid-candle
+    const closed = candles.slice(0, -1);
+    const slice = closed.slice(-320);
     const n = slice.length;
     const lastBar = slice[n - 1];
-    const firstBar = slice[0];
 
-    // Estimate ATR(14) on recent window
+    // Estimate ATR(14) on recent closed window
     let atrSum = 0;
     const atrPeriod = Math.min(14, n - 1);
     for (let i = n - atrPeriod; i < n; i++) {
@@ -1459,7 +1460,7 @@ window.DeltaSMCStrategy = (function() {
       }
     }
 
-    // 2. Cluster Major S/R Zones within 0.55 * ATR
+    // 2. Cluster Major S/R Zones within 0.55 * ATR (ranked strictly by touches & proximity)
     const clusterPivots = (pivots, type) => {
       const tol = atr * 0.55;
       const clusters = [];
@@ -1475,13 +1476,12 @@ window.DeltaSMCStrategy = (function() {
           matched.sum += p.price;
           matched.touches += 1;
           matched.price = matched.sum / matched.touches;
-          matched.lastIdx = Math.max(matched.lastIdx, p.idx);
         } else {
-          clusters.push({ sum: p.price, price: p.price, touches: 1, lastIdx: p.idx, type });
+          clusters.push({ sum: p.price, price: p.price, touches: 1, type });
         }
       }
       return clusters
-        .sort((a, b) => (b.touches * 100 + b.lastIdx * 0.2) - (a.touches * 100 + a.lastIdx * 0.2))
+        .sort((a, b) => (b.touches - a.touches) || (Math.abs(a.price - lastBar.close) - Math.abs(b.price - lastBar.close)))
         .slice(0, 3);
     };
 
@@ -1495,33 +1495,46 @@ window.DeltaSMCStrategy = (function() {
 
     const srLevels = [...resClusters, ...supClusters];
 
-    // 3. Dynamic Trendlines (Ascending Support & Descending Resistance across last 160 bars)
+    // 3. Pivot-Locked Trendlines scored by (touches * 120 + span - breaks * 60)
     const trendlines = [];
-    const tlMinIdx = Math.max(0, n - 160);
+    const tlMinIdx = Math.max(0, n - 180);
     const recentLows = swingLows.filter(p => p.idx >= tlMinIdx);
+    let bestUp = null;
+    let bestUpScore = -1;
     if (recentLows.length >= 2) {
-      let bestUp = null;
       for (let a = 0; a < recentLows.length - 1; a++) {
         for (let b = a + 1; b < recentLows.length; b++) {
           const p1 = recentLows[a];
           const p2 = recentLows[b];
-          if (p2.idx - p1.idx < 6 || p2.price <= p1.price) continue;
-          const slope = (p2.price - p1.price) / (p2.idx - p1.idx);
-          // Count closes severely below the line (reject broken trendlines)
+          const span = p2.idx - p1.idx;
+          if (span < 10 || p2.price <= p1.price) continue;
+          const slope = (p2.price - p1.price) / span;
           let breaks = 0;
-          for (let k = p1.idx + 1; k < n; k++) {
+          let touches = 0;
+          for (let k = p1.idx; k < n; k++) {
             const lineY = p1.price + slope * (k - p1.idx);
-            if (slice[k].close < lineY - atr * 0.35) breaks++;
+            if (slice[k].close < lineY - atr * 0.35) {
+              breaks++;
+              if (breaks > 1) break;
+            }
+            if (Math.abs(slice[k].low - lineY) <= atr * 0.25) touches++;
           }
-          if (breaks <= 2) {
-            bestUp = {
-              type: 'UP',
-              label: 'Support TL',
-              t1: p1.time,
-              p1: p1.price,
-              t2: lastBar.time,
-              p2: p1.price + slope * ((n - 1) - p1.idx)
-            };
+          if (breaks <= 1) {
+            const score = touches * 120 + span - breaks * 60;
+            if (score > bestUpScore) {
+              bestUpScore = score;
+              bestUp = {
+                type: 'UP',
+                label: 'Support TL',
+                k1: p1.idx,
+                slope,
+                score,
+                t1: p1.time,
+                p1: p1.price,
+                t2: lastBar.time,
+                p2: p1.price + slope * ((n - 1) - p1.idx)
+              };
+            }
           }
         }
       }
@@ -1529,72 +1542,99 @@ window.DeltaSMCStrategy = (function() {
     }
 
     const recentHighs = swingHighs.filter(p => p.idx >= tlMinIdx);
+    let bestDown = null;
+    let bestDownScore = -1;
     if (recentHighs.length >= 2) {
-      let bestDown = null;
       for (let a = 0; a < recentHighs.length - 1; a++) {
         for (let b = a + 1; b < recentHighs.length; b++) {
           const p1 = recentHighs[a];
           const p2 = recentHighs[b];
-          if (p2.idx - p1.idx < 6 || p2.price >= p1.price) continue;
-          const slope = (p2.price - p1.price) / (p2.idx - p1.idx);
+          const span = p2.idx - p1.idx;
+          if (span < 10 || p2.price >= p1.price) continue;
+          const slope = (p2.price - p1.price) / span;
           let breaks = 0;
-          for (let k = p1.idx + 1; k < n; k++) {
+          let touches = 0;
+          for (let k = p1.idx; k < n; k++) {
             const lineY = p1.price + slope * (k - p1.idx);
-            if (slice[k].close > lineY + atr * 0.35) breaks++;
+            if (slice[k].close > lineY + atr * 0.35) {
+              breaks++;
+              if (breaks > 1) break;
+            }
+            if (Math.abs(slice[k].high - lineY) <= atr * 0.25) touches++;
           }
-          if (breaks <= 2) {
-            bestDown = {
-              type: 'DOWN',
-              label: 'Resist TL',
-              t1: p1.time,
-              p1: p1.price,
-              t2: lastBar.time,
-              p2: p1.price + slope * ((n - 1) - p1.idx)
-            };
+          if (breaks <= 1) {
+            const score = touches * 120 + span - breaks * 60;
+            if (score > bestDownScore) {
+              bestDownScore = score;
+              bestDown = {
+                type: 'DOWN',
+                label: 'Resist TL',
+                k1: p1.idx,
+                slope,
+                score,
+                t1: p1.time,
+                p1: p1.price,
+                t2: lastBar.time,
+                p2: p1.price + slope * ((n - 1) - p1.idx)
+              };
+            }
           }
         }
       }
       if (bestDown) trendlines.push(bestDown);
     }
 
-    // 4. Linear Regression Price Channel over last 100 bars
-    const chWin = slice.slice(-Math.min(100, n));
-    const m = chWin.length;
-    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-    for (let i = 0; i < m; i++) {
-      const y = chWin[i].close;
-      sumX += i;
-      sumY += y;
-      sumXY += i * y;
-      sumXX += i * i;
-    }
-    const denom = m * sumXX - sumX * sumX;
+    // 4. Pivot-Anchored Parallel Channel (does NOT tilt on a sliding 100-bar window)
     let channel = null;
-    if (denom !== 0) {
-      const slope = (m * sumXY - sumX * sumY) / denom;
-      const intercept = (sumY - slope * sumX) / m;
-      let sumSqDev = 0;
-      for (let i = 0; i < m; i++) {
-        const reg = intercept + slope * i;
-        const dev = chWin[i].close - reg;
-        sumSqDev += dev * dev;
+    const anchorTl = (bestUp && (!bestDown || bestUpScore >= bestDownScore)) ? bestUp : bestDown;
+    if (anchorTl) {
+      const kStart = anchorTl.k1;
+      const baseP1 = anchorTl.p1;
+      const slope = anchorTl.slope;
+      let maxAbove = atr * 1.2;
+      let maxBelow = atr * 1.2;
+      for (let k = kStart; k < n; k++) {
+        const baseY = baseP1 + slope * (k - kStart);
+        maxAbove = Math.max(maxAbove, slice[k].high - baseY);
+        maxBelow = Math.max(maxBelow, baseY - slice[k].low);
       }
-      const std = Math.sqrt(sumSqDev / m);
-      const band = Math.max(std * 1.9, atr * 1.1);
-      const mid1 = intercept;
-      const mid2 = intercept + slope * (m - 1);
-      const relSlope = (mid2 - mid1) / Math.max(1e-6, mid1);
-      const bias = relSlope > 0.002 ? 'UP' : (relSlope < -0.002 ? 'DOWN' : 'FLAT');
+      const upperOffset = anchorTl.type === 'UP' ? maxAbove : atr * 0.2;
+      const lowerOffset = anchorTl.type === 'UP' ? atr * 0.2 : maxBelow;
+      const u1 = baseP1 + upperOffset;
+      const u2 = anchorTl.p2 + upperOffset;
+      const l1 = baseP1 - lowerOffset;
+      const l2 = anchorTl.p2 - lowerOffset;
+      channel = {
+        t1: anchorTl.t1,
+        t2: anchorTl.t2,
+        upper1: u1,
+        upper2: u2,
+        lower1: l1,
+        lower2: l2,
+        mid1: (u1 + l1) / 2,
+        mid2: (u2 + l2) / 2,
+        bias: anchorTl.type
+      };
+    } else if (swingHighs.length > 0 && swingLows.length > 0) {
+      // Fallback: flat horizontal range channel anchored to highest high & lowest low of last 120 closed bars
+      const chWin = slice.slice(-Math.min(120, n));
+      let hi = -Infinity;
+      let lo = Infinity;
+      for (const b of chWin) {
+        if (b.high > hi) hi = b.high;
+        if (b.low < lo) lo = b.low;
+      }
+      const mid = (hi + lo) / 2;
       channel = {
         t1: chWin[0].time,
-        t2: chWin[m - 1].time,
-        mid1,
-        mid2,
-        upper1: mid1 + band,
-        upper2: mid2 + band,
-        lower1: mid1 - band,
-        lower2: mid2 - band,
-        bias
+        t2: lastBar.time,
+        upper1: hi,
+        upper2: hi,
+        lower1: lo,
+        lower2: lo,
+        mid1: mid,
+        mid2: mid,
+        bias: 'FLAT'
       };
     }
 

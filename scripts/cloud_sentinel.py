@@ -1412,7 +1412,7 @@ def compute_sr_and_trendlines(
     closed_candles: list[dict[str, float]],
     atr14: float,
 ) -> dict[str, object]:
-    """Computes causal Major S/R clusters and Ascending/Descending Trendlines."""
+    """Computes non-shifting, pivot-locked Major S/R clusters and Span/Touch-scored Trendlines (1:1 with chart UI)."""
     slc = closed_candles[-min(len(closed_candles), 320):]
     n = len(slc)
     if n < 30:
@@ -1432,47 +1432,74 @@ def compute_sr_and_trendlines(
     def _cluster(pivots: list[tuple[int, float]]) -> list[dict[str, float]]:
         tol = atr * 0.55
         clusters: list[dict[str, float]] = []
-        for k, p in pivots:
+        for _k, p in pivots:
             matched = next((c for c in clusters if abs(p - c["price"]) <= tol), None)
             if matched is not None:
                 matched["sum"] += p
                 matched["touches"] += 1
                 matched["price"] = matched["sum"] / matched["touches"]
-                matched["last_idx"] = max(matched["last_idx"], k)
             else:
-                clusters.append({"sum": p, "price": p, "touches": 1, "last_idx": k})
-        clusters.sort(key=lambda c: c["touches"] * 100 + c["last_idx"] * 0.2, reverse=True)
+                clusters.append({"sum": p, "price": p, "touches": 1})
+        clusters.sort(key=lambda c: (c["touches"], -abs(c["price"] - last["close"])), reverse=True)
         return clusters[:3]
 
     res = _cluster([(k, p) for k, p in swing_highs if p >= last["close"] - atr * 0.5])
     sup = _cluster([(k, p) for k, p in swing_lows if p <= last["close"] + atr * 0.5])
 
-    tl_min = max(0, n - 160)
+    tl_min = max(0, n - 180)
     up_tl_now = None
+    best_up_score = -1.0
     rec_lows = [(k, p) for k, p in swing_lows if k >= tl_min]
     for a in range(len(rec_lows) - 1):
         for b in range(a + 1, len(rec_lows)):
             k1, p1 = rec_lows[a]
             k2, p2 = rec_lows[b]
-            if k2 - k1 < 6 or p2 <= p1:
+            span = k2 - k1
+            if span < 10 or p2 <= p1:
                 continue
-            slope = (p2 - p1) / (k2 - k1)
-            breaks = sum(1 for m in range(k1 + 1, n) if slc[m]["close"] < (p1 + slope * (m - k1)) - atr * 0.35)
-            if breaks <= 2:
-                up_tl_now = p1 + slope * ((n - 1) - k1)
+            slope = (p2 - p1) / span
+            breaks = 0
+            touches = 0
+            for m in range(k1, n):
+                ly = p1 + slope * (m - k1)
+                if slc[m]["close"] < ly - atr * 0.35:
+                    breaks += 1
+                    if breaks > 1:
+                        break
+                if abs(slc[m]["low"] - ly) <= atr * 0.25:
+                    touches += 1
+            if breaks <= 1:
+                score = touches * 120.0 + span - breaks * 60.0
+                if score > best_up_score:
+                    best_up_score = score
+                    up_tl_now = p1 + slope * ((n - 1) - k1)
 
     down_tl_now = None
+    best_dn_score = -1.0
     rec_highs = [(k, p) for k, p in swing_highs if k >= tl_min]
     for a in range(len(rec_highs) - 1):
         for b in range(a + 1, len(rec_highs)):
             k1, p1 = rec_highs[a]
             k2, p2 = rec_highs[b]
-            if k2 - k1 < 6 or p2 >= p1:
+            span = k2 - k1
+            if span < 10 or p2 >= p1:
                 continue
-            slope = (p2 - p1) / (k2 - k1)
-            breaks = sum(1 for m in range(k1 + 1, n) if slc[m]["close"] > (p1 + slope * (m - k1)) + atr * 0.35)
-            if breaks <= 2:
-                down_tl_now = p1 + slope * ((n - 1) - k1)
+            slope = (p2 - p1) / span
+            breaks = 0
+            touches = 0
+            for m in range(k1, n):
+                ly = p1 + slope * (m - k1)
+                if slc[m]["close"] > ly + atr * 0.35:
+                    breaks += 1
+                    if breaks > 1:
+                        break
+                if abs(slc[m]["high"] - ly) <= atr * 0.25:
+                    touches += 1
+            if breaks <= 1:
+                score = touches * 120.0 + span - breaks * 60.0
+                if score > best_dn_score:
+                    best_dn_score = score
+                    down_tl_now = p1 + slope * ((n - 1) - k1)
 
     return {"res": res, "sup": sup, "up_tl_now": up_tl_now, "down_tl_now": down_tl_now}
 

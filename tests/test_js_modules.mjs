@@ -112,7 +112,11 @@ const structureCandles = Array.from({ length: 120 }, (_, i) => {
 const structRes = smcCtx.DeltaSMCStrategy.computeChartStructure(structureCandles);
 assert(Array.isArray(structRes.srLevels) && structRes.srLevels.length > 0, 'computeChartStructure must detect major S/R levels');
 assert(structRes.channel && structRes.channel.upper2 > structRes.channel.lower2, 'computeChartStructure must compute regression channel');
-console.log('PASS: DeltaSMCStrategy asset-aware FVG, empty guard & dynamic S/R + Channel structure');
+// Closed-candle stability guard: mutating the live unclosed forming bar must not repaint structure
+const mutatedCandles = structureCandles.map((c, idx) => idx === structureCandles.length - 1 ? { ...c, high: c.high + 500, low: c.low - 500, close: c.close + 250 } : c);
+const structMutated = smcCtx.DeltaSMCStrategy.computeChartStructure(mutatedCandles);
+assert.strictEqual(JSON.stringify(structRes), JSON.stringify(structMutated), 'computeChartStructure must not repaint on unclosed candle ticks');
+console.log('PASS: DeltaSMCStrategy asset-aware FVG, empty guard & non-shifting S/R + Channel structure');
 
 // 5. Verify server.js path traversal protection via static check
 const serverSrc = fs.readFileSync(path.join(root, 'scripts/server.js'), 'utf8');

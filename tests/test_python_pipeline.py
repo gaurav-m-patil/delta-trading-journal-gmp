@@ -346,6 +346,58 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertFalse(cloud_sentinel.has_opposing_sr_headwind("LONG", 1100.0, struct, atr14))
         self.assertTrue(cloud_sentinel.has_opposing_sr_headwind("SHORT", 1020.0, struct, atr14))
 
+    def test_v24_python_js_1_to_1_parity(self):
+        import json, math, shutil, subprocess
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node not available")
+        candles = []
+        for i in range(121):
+            base = 46000.0 + i * 8.0 + math.sin(i * 0.4) * 120.0
+            candles.append({
+                "time": 1700000000 + i * 900,
+                "open": base - 15.0,
+                "high": base + 45.0,
+                "low": base - 45.0,
+                "close": base + 15.0,
+                "volume": 100.0,
+            })
+        closed = candles[:-1]
+        atr14 = sum(
+            max(
+                closed[k]["high"] - closed[k]["low"],
+                abs(closed[k]["high"] - closed[k - 1]["close"]),
+                abs(closed[k]["low"] - closed[k - 1]["close"]),
+            )
+            for k in range(len(closed) - 14, len(closed))
+        ) / 14.0
+        py_res = cloud_sentinel.compute_sr_and_trendlines(closed, atr14)
+
+        js_runner = (
+            "const fs = require('fs'), vm = require('vm');"
+            "const ctx = { console, window: {}, DeltaMacroSentinel: { getLatestCatalyst: () => null }, __c: JSON.parse(fs.readFileSync(0, 'utf8')) };"
+            "vm.createContext(ctx);"
+            "const code = fs.readFileSync('js/smc-strategy.js', 'utf8') + '; window.__r = (typeof DeltaSMCStrategy !== \"undefined\" ? DeltaSMCStrategy : window.DeltaSMCStrategy).computeChartStructure(__c);';"
+            "vm.runInContext(code, ctx);"
+            "process.stdout.write(JSON.stringify(ctx.window.__r));"
+        )
+        js_out = subprocess.check_output([node_bin, "-e", js_runner], input=json.dumps(candles), text=True)
+        js_res = json.loads(js_out)
+
+        py_r = sorted(round(c["price"], 4) for c in py_res["res"])
+        js_r = sorted(round(c["price"], 4) for c in js_res["srLevels"] if c["type"] == "R")
+        py_s = sorted(round(c["price"], 4) for c in py_res["sup"])
+        js_s = sorted(round(c["price"], 4) for c in js_res["srLevels"] if c["type"] == "S")
+        js_up = next((t["p2"] for t in js_res["trendlines"] if t["type"] == "UP"), None)
+        js_dn = next((t["p2"] for t in js_res["trendlines"] if t["type"] == "DOWN"), None)
+
+        self.assertEqual(py_r, js_r)
+        self.assertEqual(py_s, js_s)
+        if py_res["up_tl_now"] is not None or js_up is not None:
+            self.assertAlmostEqual(py_res["up_tl_now"], js_up, places=6)
+        if py_res["down_tl_now"] is not None or js_dn is not None:
+            self.assertAlmostEqual(py_res["down_tl_now"], js_dn, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()
