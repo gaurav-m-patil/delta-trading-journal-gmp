@@ -1280,56 +1280,55 @@ window.DeltaApp = (function() {
         </div>
       `;
     } else {
-      // SAFE / DISCIPLINED STATE
+      // COMPACT SAFE / DISCIPLINED STATE (Matches READY bar height; details expand on click)
       const pnlColor = netPnl > 0 ? 'text-winGreen' : (netPnl < 0 ? 'text-lossRed' : 'text-slate-300');
       const budgetPct = Math.round((remainingRiskBudget / savedMaxLoss) * 100);
+      const compactPnl = `${netPnl >= 0 ? '+' : '-'}$${Math.abs(netPnl).toFixed(0)}`;
 
       container.innerHTML = `
-        <div class="rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-cardDark via-brandDark to-cardDark p-4 sm:p-5 shadow-lg shadow-black/40">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b border-borderDark/60">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-white font-sans flex items-center gap-2">
-                  <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                  Capital Defense Sentinel: <span class="text-emerald-400 font-bold">DISCIPLINED (Safe)</span>
-                </h3>
-                <p class="text-[11px] text-slate-400 font-mono">
-                  ${sessionLabel}: Real-time desk risk sentinel monitoring capital preservation
-                </p>
-              </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-cardDark via-brandDark to-cardDark p-2.5 sm:p-3 shadow-md">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <h3 class="text-xs sm:text-sm font-bold text-white font-sans flex items-center gap-1.5 truncate">
+                <i class="fa-solid fa-shield-halved text-emerald-400 text-xs shrink-0"></i>
+                <span class="truncate">Capital Defense:</span> <span class="text-emerald-400 font-bold shrink-0">SAFE</span>
+              </h3>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-auto">
-              <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded font-bold">
-                Max Loss: $${savedMaxLoss} | Stop-Outs: ${savedMaxConsec}
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <span class="text-[9px] sm:text-[10px] font-mono ${pnlColor} bg-emerald-500/10 border border-emerald-500/20 px-1.5 sm:px-2 py-0.5 rounded font-bold whitespace-nowrap">
+                ${compactPnl} · ${wins}W/${losses}L · ${consecutiveLosses}/${savedMaxConsec} SL
               </span>
-              <button onclick="DeltaApp.openSentinelConfigModal()" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-panelDark hover:bg-cardDark text-slate-300 hover:text-white border border-borderDark transition-colors">
-                <i class="fa-solid fa-gear mr-1"></i> Edit
+              <button onclick="document.getElementById('sentinelDetailsGrid').classList.toggle('hidden'); this.querySelector('i').classList.toggle('rotate-180')" class="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] rounded bg-panelDark text-slate-300 hover:text-white font-mono flex items-center gap-1 border border-borderDark/60">
+                <span class="hidden sm:inline">Details</span> <i class="fa-solid fa-chevron-down text-[8px] transition-transform"></i>
+              </button>
+              <button onclick="DeltaApp.openSentinelConfigModal()" class="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-panelDark hover:bg-cardDark text-slate-300 hover:text-white border border-borderDark transition-colors" title="Edit Risk Limits">
+                <i class="fa-solid fa-gear text-[9px]"></i>
               </button>
             </div>
           </div>
 
-          <!-- Safe Metrics Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3 font-mono">
-            <div class="bg-panelDark/50 border border-borderDark/60 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Session Realized</span>
-              <span class="text-sm sm:text-base font-bold ${pnlColor}">${netPnl >= 0 ? '+' : ''}${formatUSD(netPnl)}</span>
-              <span class="text-[9px] text-slate-500 block mt-0.5">${todayTrades.length} trades (${wins}W - ${losses}L)</span>
+          <!-- Collapsible Safe Metrics Grid -->
+          <div id="sentinelDetailsGrid" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-2 pt-2 border-t border-borderDark/60 font-mono">
+            <div class="bg-panelDark/50 border border-borderDark/60 p-1.5 sm:p-2 rounded-lg">
+              <span class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Today's Realized</span>
+              <span class="text-xs sm:text-sm font-bold ${pnlColor}">${netPnl >= 0 ? '+' : ''}${formatUSD(netPnl)}</span>
+              <span class="text-[8px] text-slate-500 block">${todayTrades.length} trades (${wins}W - ${losses}L)</span>
             </div>
-            <div class="bg-panelDark/50 border border-borderDark/60 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Remaining Risk Buffer</span>
-              <span class="text-sm sm:text-base font-bold text-emerald-300">${formatUSD(remainingRiskBudget)}</span>
-              <span class="text-[9px] text-slate-500 block mt-0.5">${budgetPct}% daily budget intact</span>
+            <div class="bg-panelDark/50 border border-borderDark/60 p-1.5 sm:p-2 rounded-lg">
+              <span class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Risk Budget</span>
+              <span class="text-xs sm:text-sm font-bold text-emerald-300">${formatUSD(remainingRiskBudget)}</span>
+              <span class="text-[8px] text-slate-500 block">${budgetPct}% intact</span>
             </div>
-            <div class="bg-panelDark/50 border border-borderDark/60 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Consecutive Losses</span>
-              <span class="text-sm sm:text-base font-bold ${consecutiveLosses > 0 ? 'text-amber-400' : 'text-slate-200'}">${consecutiveLosses} / ${savedMaxConsec}</span>
-              <span class="text-[9px] text-slate-500 block mt-0.5">${savedMaxConsec - consecutiveLosses} stop-outs allowed</span>
+            <div class="bg-panelDark/50 border border-borderDark/60 p-1.5 sm:p-2 rounded-lg">
+              <span class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Stop Losses</span>
+              <span class="text-xs sm:text-sm font-bold ${consecutiveLosses > 0 ? 'text-amber-400' : 'text-slate-200'}">${consecutiveLosses} / ${savedMaxConsec}</span>
+              <span class="text-[8px] text-slate-500 block">${savedMaxConsec - consecutiveLosses} allowed</span>
             </div>
-            <div class="bg-panelDark/50 border border-borderDark/60 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Desk Status</span>
-              <span class="text-sm sm:text-base font-bold text-emerald-400">ACTIVE / GREEN</span>
-              <span class="text-[9px] text-slate-500 block mt-0.5">Selective execution only</span>
+            <div class="bg-panelDark/50 border border-borderDark/60 p-1.5 sm:p-2 rounded-lg">
+              <span class="text-[8px] sm:text-[9px] uppercase tracking-wider text-slate-400 block font-sans">Desk Status</span>
+              <span class="text-xs sm:text-sm font-bold text-emerald-400">ACTIVE / GREEN</span>
+              <span class="text-[8px] text-slate-500 block">Selective only</span>
             </div>
           </div>
         </div>
