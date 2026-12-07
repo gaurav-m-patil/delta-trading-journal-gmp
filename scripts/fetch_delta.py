@@ -387,14 +387,18 @@ def main():
             tx["created_at"] = datetime.now(timezone.utc).isoformat()
 
     orders = extract_api_data("/v2/orders/history", existing_orders)
-    raw_dump["wallet_txs"] = wallet_txs
-    raw_dump["orders"] = orders
+    has_new_data = (len(wallet_txs) > len(existing_txs)) or (len(orders) > len(existing_orders))
 
-    # 2. Save local bootstrap JSON atomically
-    atomic_write_json(RAW_DATA_FILE, raw_dump, indent=2)
+    if has_new_data or not os.path.exists(RAW_DATA_FILE):
+        raw_dump["wallet_txs"] = wallet_txs
+        raw_dump["orders"] = orders
+        # 2. Save local bootstrap JSON atomically only when new data arrives
+        atomic_write_json(RAW_DATA_FILE, raw_dump, indent=2)
+    else:
+        print("No new Delta orders or wallet transactions; keeping existing data/raw_data.json unchanged.")
 
-    # 3. Incremental Zero-Cost Sync to Firebase Firestore (last 4 days active window)
-    if orders:
+    # 3. Incremental Zero-Cost Sync to Firebase Firestore (only when new data arrives or FORCE_FULL_SYNC)
+    if orders and (has_new_data or FORCE_FULL_SYNC):
         sync_trades_to_firestore(orders, force_full=FORCE_FULL_SYNC, window_days=SYNC_WINDOW_DAYS)
 
 if __name__ == "__main__":
