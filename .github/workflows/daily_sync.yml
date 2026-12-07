@@ -30,7 +30,7 @@ jobs:
           pip install requests
 
       - name: Run Python test gate
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Execute data fetch and aggregation engine
         env:
@@ -48,8 +48,16 @@ jobs:
           git add data/
           if ! git diff --staged --quiet; then
             git commit -m "Auto-update trade journal [skip ci]"
+            pushed=false
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin main && break
+              if git pull --rebase origin main && git push origin main; then
+                pushed=true
+                break
+              fi
               sleep 2
             done
+            if [ "$pushed" != "true" ]; then
+              echo "::error::Failed to push daily sync data after 3 attempts"
+              exit 1
+            fi
           fi

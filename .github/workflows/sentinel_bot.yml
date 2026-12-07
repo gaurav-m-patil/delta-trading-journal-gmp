@@ -30,7 +30,7 @@ jobs:
           pip install requests
 
       - name: Run Python test gate
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Run 24/7 Cloud Sentinel
         env:
@@ -58,8 +58,16 @@ jobs:
           git add -A data/
           if ! git diff --staged --quiet; then
             git commit -m "chore(sentinel): update state [skip ci]"
+            pushed=false
             for i in 1 2 3; do
-              git pull --rebase origin main && git push origin main && break
+              if git pull --rebase origin main && git push origin main; then
+                pushed=true
+                break
+              fi
               sleep 2
             done
+            if [ "$pushed" != "true" ]; then
+              echo "::error::Failed to push sentinel state after 3 attempts"
+              exit 1
+            fi
           fi
