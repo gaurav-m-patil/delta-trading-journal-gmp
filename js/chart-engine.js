@@ -2981,7 +2981,7 @@ window.DeltaLiveChart = (function() {
                   </div>
                   <div>
                     <div class="flex items-center justify-between">
-                      <span>• <strong class="text-indigo-300">Stage 2 (75% Milestone Ratchet):</strong> At 75% target path ($${((trade.entry || 0) + (((trade.tp || 0) - (trade.entry || 0)) * 0.75)).toLocaleString('en-US', { maximumFractionDigits: 2 })} spot), lock minimum +100% floor on remaining 50% runner.</span>
+                      <span>• <strong class="text-indigo-300">Stage 2 (75% Milestone Ratchet):</strong> At 75% target path ($${((t.entry || 0) + (((t.tp || 0) - (t.entry || 0)) * 0.75)).toLocaleString('en-US', { maximumFractionDigits: 2 })} spot), lock minimum +100% floor on remaining 50% runner.</span>
                       <span class="text-[9px] ${isTier2Locked ? 'text-indigo-300 font-bold' : 'text-slate-400'}">${isTier2Locked ? '✓ ENGAGED' : 'MONITORING SPOT'}</span>
                     </div>
                   </div>

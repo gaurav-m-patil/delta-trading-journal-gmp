@@ -53,7 +53,7 @@ ADAPTIVE_ENGINE_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.absp
 ENABLE_5M_SCALPER = False
 SL_BREATHING_MULT = 1.35
 EMA_TRAIL_PERIOD = 21
-ADX_EXHAUSTION_CAP = 38.0
+ADX_EXHAUSTION_CAP = 45.0
 VWAP_Z_EXTREME_CAP = 2.2
 
 
@@ -1096,7 +1096,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
 
 def _default_adaptive_params():
     return {
-        "adx_min": 22.0,
+        "adx_min": 18.0,
         "rvol_max": 3.2,
         "mc_min_odds": 25.0
     }
@@ -1110,14 +1110,19 @@ def ensure_adaptive_engine_state(state):
     params = ae.get("params")
     if not isinstance(params, dict):
         params = {}
+    needs_adx_v2_reset = int(ae.get("adx_band_version", 1) or 1) < 2
     for a in ("BTC", "ETH", "XAUT"):
         if not isinstance(params.get(a), dict):
             params[a] = _default_adaptive_params()
         else:
             p = params[a]
-            p["adx_min"] = round(max(20.0, min(28.0, float(p.get("adx_min", 22.0)))), 2)
+            if needs_adx_v2_reset:
+                p["adx_min"] = 18.0
+            else:
+                p["adx_min"] = round(max(16.0, min(26.0, float(p.get("adx_min", 18.0)))), 2)
             p["rvol_max"] = round(max(2.0, min(3.5, float(p.get("rvol_max", 3.2)))), 2)
             p["mc_min_odds"] = round(max(22.0, min(38.0, float(p.get("mc_min_odds", 25.0)))), 1)
+    ae["adx_band_version"] = 2
     ae["params"] = params
     if not isinstance(ae.get("stats"), dict):
         ae["stats"] = {"total_reviewed": 0, "wins": 0, "losses": 0, "timeouts": 0, "streak": 0}
@@ -1220,13 +1225,13 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
 
     if outcome == "TIMEOUT":
         root_cause = "THETA_CONSOLIDATION"
-        p["adx_min"] = round(min(28.0, p["adx_min"] + 0.5), 2)
+        p["adx_min"] = round(min(26.0, p["adx_min"] + 0.5), 2)
         p["mc_min_odds"] = round(min(38.0, p["mc_min_odds"] + 0.5), 1)
         lesson = f"Stalled in {session}; raised {asset} ADX floor & MC odds to require stronger impulse."
     elif not is_win:
         if 0 < adx < 25.0:
             root_cause = "CHOP_LOW_ADX"
-            p["adx_min"] = round(min(28.0, p["adx_min"] + 0.75), 2)
+            p["adx_min"] = round(min(26.0, p["adx_min"] + 0.75), 2)
             lesson = f"Choppy entry (ADX {adx:.1f}); raised {asset} ADX floor to {p['adx_min']}."
         elif rvol >= 2.2:
             root_cause = "CLIMAX_SPIKE_REVERSAL"
@@ -1238,7 +1243,7 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
             lesson = f"Marginal MC odds ({mc_odds:.1f}%); raised {asset} MC floor to {p['mc_min_odds']}%."
         else:
             root_cause = "STOP_SWEPT_OR_REVERSAL"
-            p["adx_min"] = round(min(28.0, p["adx_min"] + 0.25), 2)
+            p["adx_min"] = round(min(26.0, p["adx_min"] + 0.25), 2)
             lesson = f"{setup_key} stopped in {session}; nudged {asset} ADX floor to {p['adx_min']}."
     elif outcome == "BE_WIN":
         root_cause = "TP1_DERISK_SAVED_BE"
@@ -1246,7 +1251,7 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
     else:
         root_cause = "CLEAN_TREND_CAPTURE"
         if stats["streak"] >= 2:
-            p["adx_min"] = round(max(20.0, p["adx_min"] - 0.25), 2)
+            p["adx_min"] = round(max(16.0, p["adx_min"] - 0.25), 2)
             p["rvol_max"] = round(min(3.5, p["rvol_max"] + 0.05), 2)
             p["mc_min_odds"] = round(max(22.0, p["mc_min_odds"] - 0.5), 1)
             lesson = f"Clean {setup_key} win ({stats['streak']}W streak); gently relaxed {asset} gates."
@@ -1622,7 +1627,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     """
     Institutional Sentinel V20-B Champion Engine (90-Day Validated: +143.2% ROI, PF 1.77, OOS PF 1.95):
     1. Dual Higher-Timeframe Alignment (4H + 1H must agree on BULLISH or BEARISH).
-    2. ADX(14) >= 22.0 Trend-Strength Gate (eliminates sideways chop).
+    2. ADX(14) in [18.0, 45.0] Trend-Strength Gate (captures early + strong trends, skips flat chop).
     3. 15m Institutional EMA9 / EMA21 Pullback Entry (never chases exhausted breakouts).
     4. Asset-Specific Session Filters (XAUT Gold London/NY Mon-Fri; Crypto 24/7 ex-drift).
     5. Volatility-Calibrated SL (pullback wick + 0.8x ATR) with TP=2.0R & +1.25R -> +0.15R BE Lock.
@@ -1654,7 +1659,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
 
     # 2. Quant Indicators (Closed Candles Only) + Adaptive Self-Improving Gates
     ap = adaptive_params or _default_adaptive_params()
-    adx_floor = float(ap.get("adx_min", 22.0))
+    adx_floor = float(ap.get("adx_min", 18.0))
     rvol_cap = float(ap.get("rvol_max", 3.2))
     mc_floor = float(ap.get("mc_min_odds", 25.0))
 

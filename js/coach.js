@@ -478,13 +478,21 @@ Give me your high-impact coaching review based strictly on this quantitative pro
           const rawJson = doc?.fields?.payloadJson?.stringValue;
           if (rawJson) {
             const fsJson = JSON.parse(rawJson);
+            const fsVer = Number(fsJson.adx_band_version || 1);
+            const localVer = Number((best && best.adx_band_version) || 1);
             const fsTs = fsJson.updated_at ? new Date(fsJson.updated_at).getTime() : 0;
             const localTs = (best && best.updated_at) ? new Date(best.updated_at).getTime() : 0;
-            if (!best || fsTs > localTs) best = fsJson;
+            if (!best || (fsVer >= localVer && fsTs > localTs)) best = fsJson;
           }
         }
       }
     } catch (e) {}
+    if (best && best.params && Number(best.adx_band_version || 1) < 2) {
+      ['BTC', 'ETH', 'XAUT'].forEach(a => {
+        if (best.params[a]) best.params[a].adx_min = 18.0;
+      });
+      best.adx_band_version = 2;
+    }
     return best;
   }
 
@@ -501,7 +509,7 @@ Give me your high-impact coaching review based strictly on this quantitative pro
     const logs = Array.isArray(ae.learning_log) ? ae.learning_log : [];
 
     const paramCards = ['BTC', 'ETH', 'XAUT'].map(a => {
-      const p = params[a] || { adx_min: 22.0, rvol_max: 3.2, mc_min_odds: 25.0 };
+      const p = params[a] || { adx_min: 18.0, rvol_max: 3.2, mc_min_odds: 25.0 };
       return `
         <div class="p-2.5 rounded-xl bg-panelDark/70 border border-borderDark font-mono text-[11px]">
           <div class="font-bold text-white mb-1">${a} Adaptive Gates</div>

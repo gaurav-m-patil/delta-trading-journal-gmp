@@ -103,17 +103,17 @@
   "adaptive_engine": {
     "params": {
       "BTC": {
-        "adx_min": 22.0,
+        "adx_min": 18.0,
         "rvol_max": 3.25,
         "mc_min_odds": 24.5
       },
       "ETH": {
-        "adx_min": 23.5,
+        "adx_min": 18.0,
         "rvol_max": 3.25,
         "mc_min_odds": 24.5
       },
       "XAUT": {
-        "adx_min": 22.0,
+        "adx_min": 18.0,
         "rvol_max": 3.2,
         "mc_min_odds": 25.0
       }
@@ -277,6 +277,7 @@
         "rvol": 1.41
       }
     ],
-    "updated_at": "2026-12-06T01:20:30.500856+00:00"
+    "updated_at": "2026-12-06T01:20:30.500856+00:00",
+    "adx_band_version": 2
   }
 }

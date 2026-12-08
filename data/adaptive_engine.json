@@ -1,17 +1,17 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 26.75,
+      "adx_min": 18.0,
       "rvol_max": 3.25,
       "mc_min_odds": 24.5
     },
     "ETH": {
-      "adx_min": 25.25,
+      "adx_min": 18.0,
       "rvol_max": 3.25,
       "mc_min_odds": 24.5
     },
     "XAUT": {
-      "adx_min": 22.75,
+      "adx_min": 18.0,
       "rvol_max": 3.2,
       "mc_min_odds": 25.0
     }
@@ -399,5 +399,6 @@
       "rvol": 1.3
     }
   ],
-  "updated_at": "2026-12-06T11:59:26.117202+00:00"
+  "updated_at": "2026-12-06T11:59:26.117202+00:00",
+  "adx_band_version": 2
 }
