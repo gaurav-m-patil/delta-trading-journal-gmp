@@ -12,7 +12,9 @@ Syncs active trades directly to Firebase Firestore (GP_DTJ_signal_trades) to pre
 """
 
 import os
+import re
 import sys
+import html
 import time
 import json
 import hmac
@@ -345,9 +347,16 @@ def send_telegram_message(bot_token, chat_id, html_text):
         if res.status_code == 200:
             print("[Sentinel] Telegram message dispatched successfully.")
             return True
-        else:
-            print(f"[Sentinel] Telegram API response error: {res.status_code} - {res.text}")
+        if res.status_code == 400 and "parse entities" in res.text.lower():
+            plain_text = html.unescape(re.sub(r"</?(?:b|i|u|s|pre|code|a|strong|em)(?:\s[^>]*)?>", "", html_text))
+            retry = requests.post(url, json={"chat_id": chat_id, "text": plain_text, "disable_web_page_preview": False}, timeout=15)
+            if retry.status_code == 200:
+                print("[Sentinel] Telegram message dispatched via plain-text fallback.")
+                return True
+            print(f"[Sentinel] Telegram fallback error: {retry.status_code} - {retry.text}")
             return False
+        print(f"[Sentinel] Telegram API response error: {res.status_code} - {res.text}")
+        return False
     except Exception as e:
         print(f"[Sentinel] Telegram dispatch exception: {e}")
         return False
@@ -3133,13 +3142,14 @@ ACTION     : Closed cleanly to protect capital from Theta decay
                     action_title = f"BUY CALL OPTION · {asset} (ESTIMATION)" if is_call else f"BUY PUT OPTION · {asset} (ESTIMATION)"
                     entry_p = opt.get("mark_price", 220)
                     est_tag = "2-SL Preserved" if circuit_breaker_active else "V24 Filter Estimation"
+                    est_reason_html = html.escape(str(setup.get("skippedReason", est_tag)), quote=False)
                     msg = f"""🚨 <b>{action_title}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>
 CONTRACT   : {opt['symbol']}
 BUY ZONE   : ${entry_p:.1f} ({opt['buy_zone']})
 QUANTITY   : 0 Contracts (₹0 Risk · {est_tag})
-REASON     : {setup.get('skippedReason', est_tag)}
+REASON     : {est_reason_html}
 STOP LOSS  : ${opt['stop_price']:.1f} (-30% Max Risk)
 
 {asset} SPOT LEVELS:
@@ -3235,8 +3245,8 @@ EXECUTION TARGETS:
             news_msg = f"""🚨 <b>CRITICAL MARKET CATALYST</b>
 {bias_emoji} <b>{catalyst['bias']} · {action_favored}</b>
 
-📢 <b>{catalyst['title']}</b>
-📰 Category: <b>{catalyst['category']}</b>
+📢 <b>{html.escape(str(catalyst['title']), quote=False)}</b>
+📰 Category: <b>{html.escape(str(catalyst['category']), quote=False)}</b>
 
 ⚠️ <i>High volatility expected on Delta Option contracts. Respect stop loss levels.</i>
 ⏰ <i>{get_now_ist_str()}</i>

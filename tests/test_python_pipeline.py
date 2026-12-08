@@ -442,6 +442,31 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertFalse(cloud_sentinel._is_estimation_trade({"id": "real_1", "outcome": "ACTIVE"}))
         self.assertFalse(cloud_sentinel._is_estimation_trade(None))
 
+    def test_telegram_html_escape_and_plaintext_fallback(self):
+        class FakeResp:
+            def __init__(self, code, text=""):
+                self.status_code = code
+                self.text = text
+
+        calls = []
+        def fake_post(url, json=None, timeout=15):
+            calls.append(json)
+            if len(calls) == 1:
+                return FakeResp(400, "Bad Request: can't parse entities: Unsupported start tag")
+            return FakeResp(200, '{"ok": true}')
+
+        orig_post = cloud_sentinel.requests.post
+        cloud_sentinel.requests.post = fake_post
+        try:
+            ok = cloud_sentinel.send_telegram_message("tok", "123", "<b>ADX=18.2 < 22.0</b>")
+            self.assertTrue(ok)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0].get("parse_mode"), "HTML")
+            self.assertNotIn("parse_mode", calls[1])
+            self.assertEqual(calls[1]["text"], "ADX=18.2 < 22.0")
+        finally:
+            cloud_sentinel.requests.post = orig_post
+
 
 if __name__ == "__main__":
     unittest.main()
