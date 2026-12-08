@@ -472,6 +472,21 @@ class TestPipelineHardening(unittest.TestCase):
         finally:
             cloud_sentinel.requests.post = orig_post
 
+    def test_v24_directional_rsi_momentum_guard(self):
+        self.assertEqual(cloud_sentinel.LONG_RSI_MOMENTUM_MIN, 40.0)
+        self.assertEqual(cloud_sentinel.SHORT_RSI_MOMENTUM_MAX, 60.0)
+        # Exact live ETH scenario: SHORT at RSI 64.4 -> caught as upward-surge Estimation
+        short_reason = cloud_sentinel.has_counter_momentum_rsi("SHORT", 64.4)
+        self.assertIsNotNone(short_reason)
+        self.assertIn("64.4 > 60.0", short_reason)
+        # Falling-knife LONG at RSI 36.5 -> caught as Estimation
+        long_reason = cloud_sentinel.has_counter_momentum_rsi("LONG", 36.5)
+        self.assertIsNotNone(long_reason)
+        self.assertIn("36.5 < 40.0", long_reason)
+        # Healthy momentum passes for Real execution
+        self.assertIsNone(cloud_sentinel.has_counter_momentum_rsi("SHORT", 52.0))
+        self.assertIsNone(cloud_sentinel.has_counter_momentum_rsi("LONG", 52.0))
+
 
 if __name__ == "__main__":
     unittest.main()

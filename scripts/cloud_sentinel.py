@@ -1609,6 +1609,19 @@ def _is_estimation_trade(trade):
     )
 
 
+LONG_RSI_MOMENTUM_MIN = 40.0
+SHORT_RSI_MOMENTUM_MAX = 60.0
+
+
+def has_counter_momentum_rsi(direction: str, rsi: float) -> str | None:
+    """Tags LONGs below RSI 40 (falling knife) or SHORTs above RSI 60 (upward surge) as counter-momentum."""
+    if direction == "LONG" and rsi < LONG_RSI_MOMENTUM_MIN:
+        return f"RSI={rsi:.1f} < {LONG_RSI_MOMENTUM_MIN:.1f} (Falling-knife LONG guard)"
+    if direction == "SHORT" and rsi > SHORT_RSI_MOMENTUM_MAX:
+        return f"RSI={rsi:.1f} > {SHORT_RSI_MOMENTUM_MAX:.1f} (Upward-surge SHORT guard)"
+    return None
+
+
 def has_opposing_sr_headwind(
     direction: str,
     entry_price: float,
@@ -1819,6 +1832,12 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     if has_opposing_sr_headwind(direction, close_p, struct_sr_tl, atr14):
         print(f"[V24 S/R Guard] 🛡️ {asset} {direction} Estimation Filter: Entry within 0.45x ATR of major opposing S/R.")
         estimation_reasons.append("Entry within 0.45x ATR of major opposing S/R")
+
+    # V24 Directional RSI Momentum Guard: Tag falling-knife LONGs (RSI < 40) or upward-surge SHORTs (RSI > 60) as Estimation
+    rsi_guard_reason = has_counter_momentum_rsi(direction, rsi)
+    if rsi_guard_reason:
+        print(f"[V24 RSI Guard] 🛡️ {asset} {direction} Estimation Filter: {rsi_guard_reason}.")
+        estimation_reasons.append(rsi_guard_reason)
 
     # 5. Institutional SL & TP Calibration (V20-A + BE Lock)
     prec = 2 if asset in ["ETH", "XAUT"] else 0
