@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08 18:34:27 UTC",
+  "generated_at": "2026-12-08 22:16:27 UTC",
   "wallet_txs": [
     {
       "balance": "226.89377374",
@@ -21,6 +21,87 @@
     }
   ],
   "orders": [
+    {
+      "actual_fee_rate": null,
+      "state": "cancelled",
+      "stop_trigger_method": null,
+      "bracket_take_profit_price": null,
+      "side": "sell",
+      "average_fill_price": null,
+      "commission": "0",
+      "post_offers_fee_rate": null,
+      "fee_by_voucher": null,
+      "fee_reason": null,
+      "final_fee": null,
+      "applied_fee_rate": null,
+      "bracket_stop_loss_price": null,
+      "paid_commission": "0",
+      "unfilled_size": 1343,
+      "options_premium_amount": null,
+      "gst_rate": null,
+      "credits_used": "0",
+      "order_type": "limit_order",
+      "cancellation_reason": "offset_by_reduce_only",
+      "mmp": "disabled",
+      "client_order_id": null,
+      "reduce_only": true,
+      "product_id": 170260,
+      "bracket_order": null,
+      "time_in_force": "gtc",
+      "product_symbol": "P-ETH-1430-091226",
+      "scalper_size": null,
+      "updated_at": "2026-12-08T22:15:42.365658Z",
+      "bracket_stop_loss_limit_price": null,
+      "options_premium_cap": null,
+      "fees_calculated": null,
+      "product": {
+        "id": 170260,
+        "symbol": "P-ETH-1430-091226",
+        "tick_size": "0.01",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "ETH",
+          "precision": 18,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.01",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEETHUSD"
+        },
+        "contract_unit_currency": "ETH"
+      },
+      "meta_data": {
+        "ip": "2404:bd00:3:d77d:31fd:ff9b:aa0c:ef16",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "mobile_app"
+      },
+      "bracket_take_profit_limit_price": null,
+      "created_at": "2026-12-08T20:44:37.970493Z",
+      "size": 1343,
+      "limit_price": "17.5",
+      "quote_size": null,
+      "user_id": 27404882,
+      "id": 1760591425,
+      "stop_price": null,
+      "options_index_price": null,
+      "referral_fee_discount": null,
+      "stop_order_type": null,
+      "trail_amount": null,
+      "bracket_trail_amount": null,
+      "margin_mode": "isolated"
+    },
     {
       "product": {
         "id": 170260,
