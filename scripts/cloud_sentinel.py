@@ -328,6 +328,71 @@ def sync_trade_to_firestore(trade_data):
         print(f"[Sentinel] Notice syncing trade to Firestore: {e}")
 
 
+def _format_kv_rows(rows):
+    """Formats key-value rows inside a Telegram <pre> block with uniform colon alignment."""
+    if not rows:
+        return ""
+    width = max(len(str(k)) for k, _ in rows)
+    return "\n".join(f"{str(k):<{width}} : {v}" for k, v in rows)
+
+
+def _extract_strike_label(contract, opt=None):
+    """Returns a clear strike label like '$47,600 CALL' or '$1,430 PUT' for any option trade."""
+    opt = opt or {}
+    strike = opt.get("strike")
+    side = ""
+    sym = str(contract or opt.get("symbol") or "")
+    m = re.match(r"^\s*([CP])-[A-Z]+-(\d+(?:\.\d+)?)(?:-|$)", sym.upper())
+    if m:
+        side = "CALL" if m.group(1) == "C" else "PUT"
+        if strike is None:
+            strike = float(m.group(2))
+    if strike is None:
+        return sym or "N/A"
+    strike_f = float(strike)
+    strike_txt = f"${int(strike_f):,}" if strike_f >= 100 and strike_f == int(strike_f) else f"${strike_f:,.2f}".rstrip("0").rstrip(".")
+    return f"{strike_txt} {side}".strip()
+
+
+def _format_plain_reason(raw_reason):
+    """Converts internal filter codes into plain, easy-to-read English."""
+    if not raw_reason:
+        return "Practice tracking only"
+    parts = [p.strip() for p in str(raw_reason).split("|") if p.strip()]
+    out = []
+    for p in parts:
+        pl = p.lower()
+        if "upward-surge short guard" in pl:
+            out.append("Price is still rising fast — unsafe to sell yet")
+        elif "falling-knife long guard" in pl:
+            out.append("Price is still falling fast — unsafe to buy yet")
+        elif "adaptive chop filter" in pl:
+            out.append("Market is flat/sideways — no clear trend")
+        elif "exhaustion cap" in pl:
+            out.append("Move already stretched too far")
+        elif "adaptive climax filter" in pl:
+            out.append("Sudden volume spike — too volatile")
+        elif "over-extended" in pl:
+            out.append("Price stretched too far from daily average")
+        elif "opposing s/r" in pl:
+            out.append("Strong support/resistance wall right ahead")
+        elif "seed 19" in pl or "mc target-first" in pl:
+            out.append("Low probability of hitting target before stop")
+        elif "post-midnight" in pl or "off-hours drift" in pl:
+            out.append("Late-night low-liquidity hours (00:00-05:30 IST)")
+        elif "outside london/ny" in pl:
+            out.append("Outside peak Gold hours (13:30-23:30 IST)")
+        elif "weekend market closed" in pl:
+            out.append("Weekend market closed")
+        elif "2 sl daily limit" in pl:
+            out.append("Daily 2-loss limit hit — protecting capital")
+        elif "single-crypto lock" in pl:
+            out.append("Another live crypto trade is already open")
+        else:
+            out.append(p)
+    return " | ".join(out)
+
+
 def send_telegram_message(bot_token, chat_id, html_text):
     """Dispatches a formatted HTML message to Telegram."""
     if not bot_token or not chat_id:
@@ -2717,32 +2782,30 @@ def run_sentinel():
                 tp1_gross_profit_usd = (realized_opt_p - buy_p) * alloc_info["half_qty"]
                 tp1_booked_inr = round(tp1_gross_profit_usd * 85.0)
 
-                tp1_msg = f"""🎯 <b>TARGET 1 HIT · {asset} ({tp1_pct_str})</b>
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
+                tp1_kv = _format_kv_rows([
+                    ("CONTRACT", contract),
+                    ("STRIKE", strike_disp),
+                    ("OPTION MARK", f"{opt_mark_disp} (Bought at: ${buy_p:.1f})"),
+                    ("PROFIT", f"+₹{tp1_booked_inr:,} INR (First half booked)"),
+                    ("ACTION", action_advice),
+                    ("MOVE SL", f"Move Stop Loss to Buy Price ({entry_str})"),
+                ])
+                tp1_spot_kv = _format_kv_rows([
+                    ("ENTRY", entry_str),
+                    ("NOW HIT", f"{cur_str} (Goal 1 hit)"),
+                    ("FINAL GOAL", f"{tp_str} (Option: ${target_p_val:.1f})"),
+                    ("REMAINING", f"{alloc_info['runner_contracts']} Contracts (₹0 downside risk)"),
+                ])
+                tp1_msg = f"""🎯 <b>{est_prefix}FIRST PROFIT BOOKED · {asset} ({tp1_pct_str})</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-OPTION MARK: {opt_mark_disp} (Entry: ${buy_p:.1f})
-PROFIT     : +₹{tp1_booked_inr:,} INR (50% Scalp Booked)
-ACTION     : {action_advice}
-STOP LOSS  : Trailed to Breakeven ({entry_str})
-
-OPTION LEVELS:
-• TP1 Target : ${tp1_p:.1f} ({tp1_pct_str})
-• TP2 Target : ${target_p_val:.1f} (Runner Target)
-• Initial SL : ${sl_opt_p_val:.1f} ➔ Trailed to Breakeven
+<pre>{tp1_kv}
 
 {asset} SPOT PROGRESS:
-• Entry    : {entry_str}
-• Spot Hit : {cur_str} (TP1 Cleared)
-• Final TP : {tp_str} (TP2 Target)
+{tp1_spot_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-RUNNER IN FLIGHT:
-• Quantity : {alloc_info['runner_contracts']} Contracts ({alloc_info['runner_qty']} {alloc_info['unit_name']})
-• Downside : ₹0 Risk (Free Trade on Delta)
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, tp1_msg)
                 sync_trade_to_firestore(active_trade)
                 active_trades[asset] = active_trade
@@ -2779,26 +2842,30 @@ RUNNER IN FLIGHT:
                 guaranteed_runner_profit_usd = (buy_p * 1.0) * alloc_info["runner_qty"] # At least +100% floor on runner
                 guaranteed_runner_inr = round(guaranteed_runner_profit_usd * 85.0)
 
-                tier2_msg = f"""🔒 <b>PROFIT RATCHET ACTIVATED · {asset}</b>
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
+                t2_mark = f"${live_opt_mark:.1f}" if live_opt_mark > 0 else f"Est ${round(buy_p * 2.0, 1):.1f}"
+                t2_kv = _format_kv_rows([
+                    ("CONTRACT", contract),
+                    ("STRIKE", strike_disp),
+                    ("OPTION MARK", f"{t2_mark} (Bought at: ${buy_p:.1f})"),
+                    ("SAFE PROFIT", f"At least +₹{guaranteed_runner_inr:,} INR locked"),
+                    ("ACTION", "Do NOT exit early — trend is moving cleanly"),
+                    ("MOVE SL", f"Raise Stop Loss to {stop_str} ({alloc_info['runner_contracts']} Contracts)"),
+                ])
+                t2_spot_kv = _format_kv_rows([
+                    ("PROGRESS", f"{progress_pct * 100:.1f}% toward Final Goal"),
+                    ("CURRENT", cur_str),
+                    ("FINAL GOAL", tp_str),
+                ])
+                tier2_msg = f"""🔒 <b>MOVE STOP LOSS UP · LOCK PROFIT · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-LOCKED     : At least +₹{guaranteed_runner_inr:,} INR (+75% Floor)
-ACTION     : DO NOT EXIT MANUALLY
-MOVE SL    : Modify SL to {stop_str}
+<pre>{t2_kv}
 
 {asset} SPOT PROGRESS:
-• Progress : {progress_pct * 100:.1f}% Journey Complete
-• Current  : {cur_str}
-• Final TP : {tp_str}
+{t2_spot_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-RUNNER MANAGEMENT:
-➊ Modify SL: Set stop to {stop_str} on remaining {alloc_info['runner_contracts']} Contracts
-➋ Target   : Let runner ride to {tp_str} (Trailing)
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, tier2_msg)
                 sync_trade_to_firestore(active_trade)
                 active_trades[asset] = active_trade
@@ -2820,43 +2887,41 @@ RUNNER MANAGEMENT:
                 total_profit_usd = (sell_p - buy_p) * alloc_info["total_asset_qty"]
                 total_profit_inr = round(total_profit_usd * 85.0)
 
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
                 if is_est:
-                    msg = f"""🏆 <b>TARGET 2 HIT (+{blended_pct:.1f}%) · {asset} (ESTIMATION)</b>
+                    win_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · +{blended_pct:.1f}%)"),
+                        ("SIZE", "0 Contracts (₹0 Risk · Practice Only)"),
+                        ("ENTRY SPOT", entry_str),
+                        ("EXIT SPOT", cur_str),
+                    ])
+                    msg = f"""🏆 <b>FINAL GOAL HIT (+{blended_pct:.1f}%) · {asset} (PRACTICE)</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-NET GAIN   : +{blended_pct:.1f}% (${buy_p:.1f} ➔ ${sell_p:.1f})
-QUANTITY   : 0 Contracts (₹0 Risk · Preserved Capital)
-STATUS     : Full Target Achieved
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• Exit Spot: {cur_str}
-</pre>
+<pre>{win_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 else:
                     total_resolved = daily_counts['wins'] + daily_counts['losses']
                     win_rate_calc = round((daily_counts['wins'] / max(1, total_resolved)) * 100)
-                    msg = f"""🏆 <b>TARGET 2 HIT (+{blended_pct:.1f}% NET GAIN) · {asset}</b>
+                    win_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Bought at: ${buy_p:.1f} · +{blended_pct:.1f}%)"),
+                        ("NET PROFIT", f"+₹{total_profit_inr:,} INR"),
+                        ("CLOSED", f"All {alloc_info['contracts']} Contracts"),
+                        ("ENTRY SPOT", entry_str),
+                        ("EXIT SPOT", cur_str),
+                        ("TODAY", f"{daily_counts['wins']}W - {daily_counts['losses']}L ({win_rate_calc}% Win Rate)"),
+                    ])
+                    msg = f"""🏆 <b>FINAL GOAL HIT (+{blended_pct:.1f}% PROFIT) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-NET PNL    : +₹{total_profit_inr:,} INR (Gross Realized)
-POSITION   : 100% Closed ({alloc_info['contracts']} Contracts)
-STATUS     : TP1 + TP2 Cleared Cleanly
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• Exit Spot: {cur_str}
+<pre>{win_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-TODAY'S SCORECARD:
-• Record   : {daily_counts['wins']}W - {daily_counts['losses']}L ({win_rate_calc}% Win Rate)
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, msg)
                 active_trade["outcome"] = "WIN"
                 active_trade["exitPrice"] = current_price
@@ -2879,58 +2944,57 @@ TODAY'S SCORECARD:
                 if not is_est:
                     daily_counts["wins"] += 1
                 
-                # Blend 50% realized at actual TP1 price + 50% runner exit (Breakeven or Tier-2 live mark)
+                # Blend 50% realized at actual TP1 price + 50% remaining exit
                 if locked_tier2:
                     runner_exit = max(tp1_p, live_opt_mark) if live_opt_mark > 0 else round(tp1_p * 1.15, 1)
                     sell_p = round((0.5 * tp1_p) + (0.5 * runner_exit), 1)
                     blended_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
-                    pnl_label = f"+{blended_pct}% NET PROFIT"
-                    exit_reason_text = f"50% booked at TP1 (${tp1_p:.1f}); 50% runner exited at Tier-2 Ratchet Stop"
+                    pnl_label = f"+{blended_pct}% PROFIT"
+                    exit_reason_text = f"Half booked at ${tp1_p:.1f}; rest closed in safe profit at ${runner_exit:.1f}"
                 else:
                     sell_p = round((0.5 * tp1_p) + (0.5 * buy_p), 1)
                     blended_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
-                    pnl_label = f"+{blended_pct}% NET PROFIT"
-                    exit_reason_text = f"Scalp booked at TP1 (${tp1_p:.1f}); remaining 50% exited at Breakeven"
+                    pnl_label = f"+{blended_pct}% PROFIT"
+                    exit_reason_text = f"Half booked at ${tp1_p:.1f}; rest closed at buy cost (${buy_p:.1f})"
 
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
                 if is_est:
-                    msg = f"""🛡️ <b>TRAILED STOP EXIT ({pnl_label}) · {asset} (ESTIMATION)</b>
+                    be_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · {pnl_label})"),
+                        ("SIZE", "0 Contracts (₹0 Risk · Practice Only)"),
+                        ("SUMMARY", exit_reason_text),
+                        ("ENTRY SPOT", entry_str),
+                        ("EXIT SPOT", cur_str),
+                    ])
+                    msg = f"""🛡️ <b>SAFE PROFIT STOP HIT ({pnl_label}) · {asset} (PRACTICE)</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-NET GAIN   : {pnl_label}
-QUANTITY   : 0 Contracts (₹0 Risk · Preserved Capital)
-EXECUTION  : {exit_reason_text}
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• Exit Spot: {cur_str}
-</pre>
+<pre>{be_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 else:
                     alloc_info = calculate_trade_allocation(asset, buy_p)
                     profit_usd = (sell_p - buy_p) * alloc_info["total_asset_qty"]
                     profit_inr = round(profit_usd * 85.0)
-
-                    msg = f"""🛡️ <b>TRAILED STOP HIT ({pnl_label}) · {asset}</b>
+                    be_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Bought at: ${buy_p:.1f})"),
+                        ("NET PROFIT", f"+₹{profit_inr:,} INR ({pnl_label})"),
+                        ("CLOSED", f"All {alloc_info['contracts']} Contracts"),
+                        ("SUMMARY", exit_reason_text),
+                        ("ENTRY SPOT", entry_str),
+                        ("EXIT SPOT", cur_str),
+                        ("TODAY", f"{daily_counts['wins']}W - {daily_counts['losses']}L"),
+                    ])
+                    msg = f"""🛡️ <b>SAFE PROFIT STOP HIT ({pnl_label}) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-NET PNL    : +₹{profit_inr:,} INR ({pnl_label})
-POSITION   : 100% Closed ({alloc_info['contracts']} Contracts)
-EXECUTION  : {exit_reason_text}
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• Exit Spot: {cur_str}
+<pre>{be_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-TODAY'S SCORECARD:
-• Record   : {daily_counts['wins']}W - {daily_counts['losses']}L
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, msg)
                 active_trade["outcome"] = "BE_WIN"
                 active_trade["exitPrice"] = current_price
@@ -2955,46 +3019,42 @@ TODAY'S SCORECARD:
                 sell_p = active_trade.get("option", {}).get("stop_price", round(buy_p * 0.7, 1))
                 pts_loss = round(buy_p - sell_p, 1)
 
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
                 if is_est:
-                    msg = f"""🛑 <b>STOP LOSS HIT (-30.0%) · {asset} (ESTIMATION)</b>
+                    sl_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · -{pts_loss} pts / -30.0%)"),
+                        ("SIZE", "0 Contracts (₹0 Risk · Practice Only)"),
+                        ("ENTRY SPOT", entry_str),
+                        ("SL HIT SPOT", cur_str),
+                    ])
+                    msg = f"""🛑 <b>STOP LOSS HIT (-30.0%) · {asset} (PRACTICE)</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-EXIT MARK  : ${sell_p:.1f} (-{pts_loss} pts / -30.0%)
-QUANTITY   : 0 Contracts (₹0 Risk · 2-SL Preserved)
-STATUS     : Zero Real Capital Loss
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• SL Hit   : {cur_str}
-</pre>
+<pre>{sl_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 else:
                     alloc_info = calculate_trade_allocation(asset, buy_p)
                     loss_usd = (buy_p - sell_p) * alloc_info["total_asset_qty"]
                     loss_inr = round(loss_usd * 85.0)
-
-                    msg = f"""🛑 <b>STOP LOSS TRIGGERED (-30.0%) · {asset}</b>
+                    sl_kv = _format_kv_rows([
+                        ("CONTRACT", contract),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${sell_p:.1f} (Bought at: ${buy_p:.1f} · -{pts_loss} pts / -30.0%)"),
+                        ("LOSS", f"-₹{loss_inr:,} INR (70% capital protected)"),
+                        ("CLOSED", f"All {alloc_info['contracts']} Contracts"),
+                        ("ENTRY SPOT", entry_str),
+                        ("SL HIT SPOT", cur_str),
+                        ("TODAY", f"{daily_counts['wins']}W - {daily_counts['losses']}L"),
+                    ])
+                    msg = f"""🛑 <b>STOP LOSS HIT (-30.0%) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-DRAWDOWN   : -₹{loss_inr:,} INR (Capital Protected 70%)
-POSITION   : 100% Closed ({alloc_info['contracts']} Contracts)
-EXIT MARK  : ${sell_p:.1f} (-{pts_loss} pts / -30.0%)
-
-{asset} SPOT LEVELS:
-• Entry    : {entry_str}
-• SL Hit   : {cur_str}
+<pre>{sl_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-TODAY'S SCORECARD:
-• Record   : {daily_counts['wins']}W - {daily_counts['losses']}L
-• Rule     : Strict -30% Cutoff Applied
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, msg)
                 active_trade["outcome"] = "LOSS"
                 active_trade["exitPrice"] = current_price
@@ -3029,16 +3089,20 @@ TODAY'S SCORECARD:
             elif is_timeout:
                 sell_p = round(live_opt_mark, 1) if live_opt_mark > 0 else round(buy_p * 0.90, 1)
                 to_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
-                msg = f"""⏳ <b>THETA TIMEOUT SCRATCH ({to_pct:+.1f}%) · {asset}</b>
+                strike_disp = _extract_strike_label(contract, active_trade.get("option"))
+                to_kv = _format_kv_rows([
+                    ("CONTRACT", contract),
+                    ("STRIKE", strike_disp),
+                    ("OPTION MARK", f"${sell_p:.1f} (Bought at: ${buy_p:.1f} · {to_pct:+.1f}%)"),
+                    ("TIME HELD", f"{bars_held} bars (~{round(bars_held * 0.25, 1)}h sideways)"),
+                    ("ACTION", "Closed cleanly after 12h to avoid option time decay"),
+                ])
+                msg = f"""⏳ <b>TIME EXIT (12h NO MOVE · {to_pct:+.1f}%) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {contract}
-BARS HELD  : {bars_held} bars (~{round(bars_held * 0.25, 1)}h consolidation)
-EXIT MARK  : ${sell_p:.1f} ({to_pct:+.1f}%)
-ACTION     : Closed cleanly to protect capital from Theta decay
-</pre>
+<pre>{to_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
                 send_telegram_message(bot_token, chat_id, msg)
                 active_trade["outcome"] = "TIMEOUT"
                 active_trade["exitPrice"] = current_price
@@ -3163,32 +3227,42 @@ ACTION     : Closed cleanly to protect capital from Theta decay
                         setup["skippedReason"] = f"{cb_reason} | {existing_reason}" if existing_reason else cb_reason
                     setup["optionEntryLockedMark"] = opt.get("mark_price", 220)
 
-                    action_title = f"BUY CALL OPTION · {asset} (ESTIMATION)" if is_call else f"BUY PUT OPTION · {asset} (ESTIMATION)"
+                    action_title = f"PRACTICE CALL · {asset} (NO REAL MONEY)" if is_call else f"PRACTICE PUT · {asset} (NO REAL MONEY)"
                     entry_p = opt.get("mark_price", 220)
-                    est_tag = "2-SL Preserved" if circuit_breaker_active else "V24 Filter Estimation"
-                    est_reason_html = html.escape(str(setup.get("skippedReason", est_tag)), quote=False)
-                    msg = f"""🚨 <b>{action_title}</b>
+                    est_tag = "Daily Loss Limit Hit" if circuit_breaker_active else "Filter Estimation"
+                    plain_reason = _format_plain_reason(setup.get("skippedReason", est_tag))
+                    est_reason_html = html.escape(plain_reason, quote=False)
+                    strike_disp = _extract_strike_label(opt.get("symbol"), opt)
+                    est_top_kv = _format_kv_rows([
+                        ("CONTRACT", opt["symbol"]),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${entry_p:.1f} ({opt['buy_zone']})"),
+                        ("SIZE", f"0 Contracts (₹0 Risk · {est_tag})"),
+                        ("WHY SKIPPED", est_reason_html),
+                        ("STOP LOSS", f"Option ${opt['stop_price']:.1f} (-30%) OR Spot {sl_disp}"),
+                    ])
+                    est_spot_kv = _format_kv_rows([
+                        ("ENTRY", entry_disp),
+                        ("GOAL 1", f"{tp1_disp} ({tp1_pts_disp})"),
+                        ("FINAL GOAL", f"{tp_disp} ({tp2_pts_disp})"),
+                        ("SPOT SL", f"{sl_disp} ({sl_pts_disp})"),
+                    ])
+                    est_tgt_kv = _format_kv_rows([
+                        ("GOAL 1", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Book Half"),
+                        ("FINAL GOAL", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Hold Rest"),
+                    ])
+                    msg = f"""📝 <b>{action_title}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {opt['symbol']}
-BUY ZONE   : ${entry_p:.1f} ({opt['buy_zone']})
-QUANTITY   : 0 Contracts (₹0 Risk · {est_tag})
-REASON     : {est_reason_html}
-STOP LOSS  : ${opt['stop_price']:.1f} (-30% Max Risk)
+<pre>{est_top_kv}
 
 {asset} SPOT LEVELS:
-• Entry    : {entry_disp}
-• TP1      : {tp1_disp} ({tp1_pts_disp})
-• TP2      : {tp_disp} ({tp2_pts_disp})
-• SL       : {sl_disp} ({sl_pts_disp})
+{est_spot_kv}
+
+OPTION TARGETS:
+{est_tgt_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-EXECUTION TARGETS:
-➊ TP1      : ${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Lock 50%
-➋ TP2      : ${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Runner
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
 
                     if send_telegram_message(bot_token, chat_id, msg):
                         state[f"last_alerted_trade_id_{asset}"] = trade_id
@@ -3216,27 +3290,36 @@ EXECUTION TARGETS:
                     tp1_gain_inr = round(tp1_gain_usd * 85.0)
                     tp1_gain_text = f"Book ₹{tp1_gain_inr/1000:.0f}k" if tp1_gain_inr >= 1000 else f"Book ₹{tp1_gain_inr}"
 
-                    msg = f"""🚨 <b>{action_title}</b>
+                    strike_disp = _extract_strike_label(opt.get("symbol"), opt)
+                    live_top_kv = _format_kv_rows([
+                        ("CONTRACT", opt["symbol"]),
+                        ("STRIKE", strike_disp),
+                        ("OPTION MARK", f"${entry_p:.1f} (₹{alloc_info['cost_per_contract_inr']:,} / contract)"),
+                        ("SIZE", f"{alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,} INR)"),
+                        ("STOP LOSS", f"Option ${opt['stop_price']:.1f} (-30%) OR Spot {sl_disp}"),
+                    ])
+                    live_spot_kv = _format_kv_rows([
+                        ("ENTRY", entry_disp),
+                        ("GOAL 1", f"{tp1_disp} ({tp1_pts_disp})"),
+                        ("FINAL GOAL", f"{tp_disp} ({tp2_pts_disp})"),
+                        ("SPOT SL", f"{sl_disp} ({sl_pts_disp})"),
+                    ])
+                    live_tgt_kv = _format_kv_rows([
+                        ("BOOK HALF", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Sell {alloc_info['half_contracts']} ({tp1_gain_text})"),
+                        ("FINAL GOAL", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Hold remaining {alloc_info['runner_contracts']}"),
+                    ])
+                    msg = f"""🟢 <b>{action_title}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-<pre>
-CONTRACT   : {opt['symbol']}
-BUY ZONE   : ${entry_p:.1f} (₹{alloc_info['cost_per_contract_inr']:,} / contract)
-QUANTITY   : {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,} INR)
-STOP LOSS  : ${opt['stop_price']:.1f} (-30% Max Risk)
+<pre>{live_top_kv}
 
 {asset} SPOT LEVELS:
-• Entry    : {entry_disp}
-• TP1      : {tp1_disp} ({tp1_pts_disp})
-• TP2      : {tp_disp} ({tp2_pts_disp})
-• SL       : {sl_disp} ({sl_pts_disp})
+{live_spot_kv}
+
+OPTION TARGETS:
+{live_tgt_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-EXECUTION TARGETS:
-➊ TP1      : ${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ SELL {alloc_info['half_contracts']} ({tp1_gain_text})
-➋ TP2      : ${opt['target_price']:.1f} ({opt['target_pct']}) ➔ RUNNER {alloc_info['runner_contracts']} (Ratchet)
-</pre>
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏰ <b>{get_now_ist_str()}</b> · 1-Click Cockpit below
-🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart & Cockpit</a>"""
+⏰ <b>{get_now_ist_str()}</b>
+🔗 <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Open Live Chart</a>"""
 
                     if send_telegram_message(bot_token, chat_id, msg):
                         state[f"last_alerted_trade_id_{asset}"] = trade_id

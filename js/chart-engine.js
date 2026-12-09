@@ -2975,20 +2975,20 @@ window.DeltaLiveChart = (function() {
                 <div class="mt-1 pl-2 border-l-2 ${isTp1Reached ? 'border-emerald-500/60' : 'border-indigo-500/30'} space-y-1.5">
                   <div>
                     <div class="flex items-center justify-between">
-                      <span>• <strong class="text-winGreen">Stage 1 (TP1 Derisk):</strong> Book 50% Position at <strong class="text-white bg-emerald-950/60 px-1 py-0.5 rounded border border-emerald-500/40">$${tp1PriceVal.toFixed(1)}</strong> (${tp1PctStr})</span>
+                      <span>• <strong class="text-winGreen">Step 1 (Book Half):</strong> Sell 50% of contracts at <strong class="text-white bg-emerald-950/60 px-1 py-0.5 rounded border border-emerald-500/40">$${tp1PriceVal.toFixed(1)}</strong> (${tp1PctStr})</span>
                       ${isTp1Reached ? '<span class="text-[9px] text-winGreen font-bold">✓ EXECUTED (Cash Banked)</span>' : '<span class="text-[9px] text-slate-400">PENDING FILL</span>'}
                     </div>
                   </div>
                   <div>
                     <div class="flex items-center justify-between">
-                      <span>• <strong class="text-indigo-300">Stage 2 (75% Milestone Ratchet):</strong> At 75% target path ($${((t.entry || 0) + (((t.tp || 0) - (t.entry || 0)) * 0.75)).toLocaleString('en-US', { maximumFractionDigits: 2 })} spot), lock minimum +100% floor on remaining 50% runner.</span>
+                      <span>• <strong class="text-indigo-300">Step 2 (Move Stop Up):</strong> When spot reaches $${((t.entry || 0) + (((t.tp || 0) - (t.entry || 0)) * 0.75)).toLocaleString('en-US', { maximumFractionDigits: 2 })}, raise Stop Loss to lock safe profit on remaining half.</span>
                       <span class="text-[9px] ${isTier2Locked ? 'text-indigo-300 font-bold' : 'text-slate-400'}">${isTier2Locked ? '✓ ENGAGED' : 'MONITORING SPOT'}</span>
                     </div>
                   </div>
                   <div>
                     <div class="flex items-center justify-between">
-                      <span>• <strong class="text-emerald-300">Stage 3 (Full Target Runner):</strong> Trail runner stop behind 15m candle structure to capture terminal expansion at <strong class="text-white bg-indigo-950/60 px-1 py-0.5 rounded border border-indigo-500/40">$${tp2PriceVal.toFixed(1)}</strong> (${tp2GainPct}).</span>
-                      <span class="text-[9px] text-cyan-400 font-bold">${isTier2Locked ? 'RATCHET TRAILING' : 'RUNNER IN FLIGHT'}</span>
+                      <span>• <strong class="text-emerald-300">Step 3 (Final Goal):</strong> Follow 15m candle swings up/down toward <strong class="text-white bg-indigo-950/60 px-1 py-0.5 rounded border border-indigo-500/40">$${tp2PriceVal.toFixed(1)}</strong> (${tp2GainPct}).</span>
+                      <span class="text-[9px] text-cyan-400 font-bold">${isTier2Locked ? 'PROFIT LOCKED' : 'OPEN TARGET'}</span>
                     </div>
                     <div class="text-[10px] text-slate-400 mt-0.5">Current Live Option Mark: <strong class="text-winGreen">$${currentLiveVal.toFixed(1)} (+${livePnlPctStr}%)</strong></div>
                   </div>

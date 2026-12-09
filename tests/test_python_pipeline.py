@@ -487,6 +487,21 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertIsNone(cloud_sentinel.has_counter_momentum_rsi("SHORT", 52.0))
         self.assertIsNone(cloud_sentinel.has_counter_momentum_rsi("LONG", 52.0))
 
+    def test_telegram_alignment_strike_and_plain_reasons(self):
+        block = cloud_sentinel._format_kv_rows([
+            ("ENTRY", "$47,600"),
+            ("FINAL GOAL", "$48,400"),
+            ("SPOT SL", "$47,200"),
+        ])
+        colon_cols = {line.index(":") for line in block.splitlines()}
+        self.assertEqual(colon_cols, {11})
+
+        self.assertEqual(cloud_sentinel._extract_strike_label("P-ETH-1430-091226", {"strike": 1430.0}), "$1,430 PUT")
+        self.assertEqual(cloud_sentinel._extract_strike_label("C-BTC-47600-091226"), "$47,600 CALL")
+        plain = cloud_sentinel._format_plain_reason("RSI=64.4 > 60.0 (Upward-surge SHORT guard)")
+        self.assertIn("rising fast", plain)
+        self.assertNotIn("guard", plain.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
