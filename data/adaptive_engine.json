@@ -6,7 +6,7 @@
       "mc_min_odds": 24.5
     },
     "ETH": {
-      "adx_min": 18.5,
+      "adx_min": 19.25,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 11,
+    "total_reviewed": 12,
     "wins": 6,
-    "losses": 4,
+    "losses": 5,
     "timeouts": 1,
-    "streak": 0
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -31,7 +31,7 @@
     },
     "SR_BOUNCE": {
       "wins": 1,
-      "losses": 0,
+      "losses": 1,
       "timeouts": 0
     },
     "TL_BOUNCE": {
@@ -65,9 +65,28 @@
       "wins": 0,
       "losses": 0,
       "timeouts": 1
+    },
+    "London Session (13:30 - 19:00 IST)": {
+      "wins": 0,
+      "losses": 1,
+      "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "03:52 PM \u00b7 09 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1796802300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 22.1); raised ETH ADX floor to 19.25.",
+      "param_change": "ADX 18.5->19.25",
+      "adx": 22.1,
+      "rvol": 0.58
+    },
     {
       "time_ist": "12:16 PM \u00b7 09 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_tl_short_1796788800",
@@ -223,6 +242,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-09T06:46:25.303852+00:00",
+  "updated_at": "2026-12-09T10:22:28.790819+00:00",
   "adx_band_version": 2
 }
