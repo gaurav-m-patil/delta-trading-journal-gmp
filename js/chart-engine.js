@@ -513,9 +513,10 @@ window.DeltaLiveChart = (function() {
     }
   }
 
-  // Chart Overlay Preferences: S/R, Trendlines, and Price Channel are ON by default;
+  // Chart Overlay Preferences: S/R, Trendlines, Price Channel, and Live Orderbook Depth are ON by default;
   // granular SMC layers (FVG, OB, Asia, PDH/PDL Levels) stay OFF until explicitly toggled.
   const activeOverlays = {
+    depth: localStorage.getItem('dtj_overlay_depth_v3') !== 'false',
     fvg: localStorage.getItem('dtj_overlay_fvg_v3') === 'true',
     ob: localStorage.getItem('dtj_overlay_ob_v3') === 'true',
     asia: localStorage.getItem('dtj_overlay_asia_v3') === 'true',
@@ -525,8 +526,15 @@ window.DeltaLiveChart = (function() {
     channel: localStorage.getItem('dtj_overlay_channel_v3') !== 'false'
   };
 
+  let liveOrderbook = { symbol: null, bids: [], asks: [], preBinned: [], updatedAt: 0 };
+  let cachedVpvrBins = [];
+  let cachedVpvrSymbol = null;
+  let lastSvgMarkup = '';
+  let orderbookFetchInFlight = false;
+
   function updateOverlayButtons() {
     const config = {
+      depth: { activeBg: 'bg-amber-500/20', activeText: 'text-amber-300', activeBorder: 'border-amber-500/50', dotColor: 'bg-amber-400' },
       fvg: { activeBg: 'bg-cyan-500/25', activeText: 'text-cyan-300', activeBorder: 'border-cyan-500/50', dotColor: 'bg-cyan-400' },
       ob: { activeBg: 'bg-amber-500/25', activeText: 'text-amber-300', activeBorder: 'border-amber-500/50', dotColor: 'bg-amber-400' },
       asia: { activeBg: 'bg-sky-500/25', activeText: 'text-sky-300', activeBorder: 'border-sky-500/50', dotColor: 'bg-sky-400' },
@@ -536,7 +544,7 @@ window.DeltaLiveChart = (function() {
       channel: { activeBg: 'bg-teal-500/25', activeText: 'text-teal-300', activeBorder: 'border-teal-500/50', dotColor: 'bg-teal-400' }
     };
 
-    ['fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel'].forEach(name => {
+    ['depth', 'fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel'].forEach(name => {
       const btns = document.querySelectorAll(`[id^="btnToggle${name.charAt(0).toUpperCase() + name.slice(1)}"]`);
       const active = Boolean(activeOverlays[name]);
       const cfg = config[name] || { activeBg: 'bg-indigo-600', activeText: 'text-white', activeBorder: 'border-indigo-500', dotColor: 'bg-indigo-400' };
@@ -1018,6 +1026,32 @@ window.DeltaLiveChart = (function() {
         loadTimeframe(activeTimeframe);
       } else {
         adjustVisibleRangeTo36Hours();
+
+    // Precompute VPVR price bins ONCE on load so pan/zoom renders at 60+ FPS with zero nested loops
+    cachedVpvrSymbol = activeDeltaSymbol;
+    cachedVpvrBins = [];
+    const vpvrSlice = candleData.slice(-200);
+    if (vpvrSlice.length > 0) {
+      let loP = Infinity, hiP = -Infinity;
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        if (vpvrSlice[i].low < loP) loP = vpvrSlice[i].low;
+        if (vpvrSlice[i].high > hiP) hiP = vpvrSlice[i].high;
+      }
+      const span = Math.max(1e-6, hiP - loP);
+      const numBins = 96;
+      const step = span / numBins;
+      const arr = new Float64Array(numBins);
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        const c = vpvrSlice[i];
+        const b0 = Math.max(0, Math.min(numBins - 1, Math.floor((c.low - loP) / step)));
+        const b1 = Math.max(0, Math.min(numBins - 1, Math.floor((c.high - loP) / step)));
+        const share = (Number(c.volume) || 100) / Math.max(1, b1 - b0 + 1);
+        for (let b = b0; b <= b1; b++) arr[b] += share;
+      }
+      for (let b = 0; b < numBins; b++) {
+        if (arr[b] > 0) cachedVpvrBins.push({ price: loP + (b + 0.5) * step, vpvr: arr[b] });
+      }
+    }
         renderPositionBox(selectedTrade);
         if (candleSeries) {
           try {
@@ -1033,24 +1067,24 @@ window.DeltaLiveChart = (function() {
     const chartHeight = Math.max(250, (isStandalone && containerH > 200) ? containerH : (containerH > 480 ? containerH : (window.innerWidth < 640 ? 350 : 430)));
     const initialWidth = Math.max(300, container.clientWidth || (window.innerWidth > 32 ? (window.innerWidth - 32) : 800));
 
-    // Create TradingView Chart
+    // Create TradingView / Bloomberg Terminal Chart
     chart = LightweightCharts.createChart(container, {
       width: initialWidth,
       height: chartHeight,
       layout: {
-        background: { color: '#0b0f17' },
+        background: { color: '#05070B' },
         textColor: '#94a3b8',
         fontSize: 11,
-        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace'
+        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
       },
       grid: {
-        vertLines: { color: 'rgba(30, 41, 59, 0.4)' },
-        horzLines: { color: 'rgba(30, 41, 59, 0.4)' }
+        vertLines: { color: 'rgba(27, 35, 50, 0.55)' },
+        horzLines: { color: 'rgba(27, 35, 50, 0.55)' }
       },
       crosshair: {
         mode: LightweightCharts.CrosshairMode.Normal,
-        vertLine: { color: '#6366f1', width: 1, style: 3, labelBackgroundColor: '#1e293b' },
-        horzLine: { color: '#6366f1', width: 1, style: 3, labelBackgroundColor: '#1e293b' }
+        vertLine: { color: '#FF9800', width: 1, style: 3, labelBackgroundColor: '#1e293b' },
+        horzLine: { color: '#FF9800', width: 1, style: 3, labelBackgroundColor: '#1e293b' }
       },
       timeScale: {
         borderColor: '#1e293b',
@@ -1126,6 +1160,21 @@ window.DeltaLiveChart = (function() {
         bottom: 0
       }
     });
+
+    // Hardware-accelerated HiDPI Canvas for 60fps Depth Histogram (zero SVG DOM churn on pan/zoom)
+    let depthCanvas = document.getElementById('tvDepthCanvas');
+    if (!depthCanvas) {
+      depthCanvas = document.createElement('canvas');
+      depthCanvas.id = 'tvDepthCanvas';
+      depthCanvas.style.position = 'absolute';
+      depthCanvas.style.top = '0';
+      depthCanvas.style.left = '0';
+      depthCanvas.style.width = '100%';
+      depthCanvas.style.height = '100%';
+      depthCanvas.style.pointerEvents = 'none';
+      depthCanvas.style.zIndex = '11';
+      container.appendChild(depthCanvas);
+    }
 
     // Create SVG Overlay for TradingView Long / Short Position Tool
     let svgOverlay = document.getElementById('tvPositionBoxSvg');
@@ -1217,7 +1266,7 @@ window.DeltaLiveChart = (function() {
           });
           schedulePositionBoxRender(selectedTrade);
         }
-      }, 60);
+      }, 16);
     };
 
     window.addEventListener('resize', updateChartDimensions);
@@ -1366,6 +1415,32 @@ window.DeltaLiveChart = (function() {
     if (volumeSeries) volumeSeries.setData(volumeData);
 
     adjustVisibleRangeTo36Hours();
+
+    // Precompute VPVR price bins ONCE on load so pan/zoom renders at 60+ FPS with zero nested loops
+    cachedVpvrSymbol = activeDeltaSymbol;
+    cachedVpvrBins = [];
+    const vpvrSlice = candleData.slice(-200);
+    if (vpvrSlice.length > 0) {
+      let loP = Infinity, hiP = -Infinity;
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        if (vpvrSlice[i].low < loP) loP = vpvrSlice[i].low;
+        if (vpvrSlice[i].high > hiP) hiP = vpvrSlice[i].high;
+      }
+      const span = Math.max(1e-6, hiP - loP);
+      const numBins = 96;
+      const step = span / numBins;
+      const arr = new Float64Array(numBins);
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        const c = vpvrSlice[i];
+        const b0 = Math.max(0, Math.min(numBins - 1, Math.floor((c.low - loP) / step)));
+        const b1 = Math.max(0, Math.min(numBins - 1, Math.floor((c.high - loP) / step)));
+        const share = (Number(c.volume) || 100) / Math.max(1, b1 - b0 + 1);
+        for (let b = b0; b <= b1; b++) arr[b] += share;
+      }
+      for (let b = 0; b < numBins; b++) {
+        if (arr[b] > 0) cachedVpvrBins.push({ price: loP + (b + 0.5) * step, vpvr: arr[b] });
+      }
+    }
 
     // Update Header Live Price & Legend immediately
     const latestCandle = candleData[candleData.length - 1];
@@ -1586,16 +1661,120 @@ window.DeltaLiveChart = (function() {
     scheduleAssetPrefetch(tf);
   }
 
+  async function fetchLiveOrderbook(symbolSnapshot, assetSnapshot) {
+    if (orderbookFetchInFlight || !symbolSnapshot) return;
+    orderbookFetchInFlight = true;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+    try {
+      const res = await fetch(`https://api.india.delta.exchange/v2/l2orderbook/${symbolSnapshot}`, {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok || activeAsset !== assetSnapshot || activeDeltaSymbol !== symbolSnapshot) return;
+      const json = await res.json();
+      const result = json && json.result;
+      if (!result) return;
+
+      const parseSide = (arr) => (Array.isArray(arr) ? arr : [])
+        .map(row => ({ price: parseFloat(row.price), size: parseFloat(row.size) }))
+        .filter(row => !isNaN(row.price) && !isNaN(row.size) && row.size > 0);
+
+      const bids = parseSide(result.buy);
+      const asks = parseSide(result.sell);
+      const bestBid = bids.length ? bids[0].price : 0;
+      const bestAsk = asks.length ? asks[0].price : 0;
+      const midP = bestBid > 0 ? bestBid : (bestAsk > 0 ? bestAsk : 1);
+      const binStep = Math.max(0.5, midP * 0.0005);
+      const binMap = new Map();
+      const foldL2 = (arr, isBid) => {
+        for (let i = 0; i < arr.length; i++) {
+          const r = arr[i];
+          if (r.price < midP * 0.80 || r.price > midP * 1.20) continue;
+          const bKey = Math.round(r.price / binStep) * binStep;
+          let entry = binMap.get(bKey);
+          if (!entry) {
+            entry = { price: bKey, bid: 0, ask: 0 };
+            binMap.set(bKey, entry);
+          }
+          if (isBid) entry.bid += r.size; else entry.ask += r.size;
+        }
+      };
+      foldL2(bids, true);
+      foldL2(asks, false);
+      liveOrderbook = { symbol: symbolSnapshot, bids, asks, preBinned: Array.from(binMap.values()), updatedAt: Date.now() };
+      const prec = assetSnapshot === 'BTC' ? 1 : 2;
+      const fmtP = (v) => v > 0 ? `$${v.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}` : '--';
+
+      const topBidVol = bids.slice(0, 50).reduce((s, r) => s + r.size, 0);
+      const topAskVol = asks.slice(0, 50).reduce((s, r) => s + r.size, 0);
+      const totVol = topBidVol + topAskVol;
+      const bidPct = totVol > 0 ? Math.round((topBidVol / totVol) * 100) : 50;
+      const askPct = 100 - bidPct;
+
+      const nearBids = bestBid > 0 ? bids.filter(r => r.price >= bestBid * 0.88) : bids;
+      const nearAsks = bestAsk > 0 ? asks.filter(r => r.price <= bestAsk * 1.12) : asks;
+      const maxBidWall = nearBids.reduce((m, r) => (r.size > m.size ? r : m), { price: 0, size: 0 });
+      const maxAskWall = nearAsks.reduce((m, r) => (r.size > m.size ? r : m), { price: 0, size: 0 });
+
+      const fmtSz = (s) => s >= 1000 ? `${(s / 1000).toFixed(1)}k` : `${Math.round(s)}`;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('tapeBestBid', fmtP(bestBid));
+      setTxt('tapeBestAsk', fmtP(bestAsk));
+      setTxt('tapeSpread', (bestBid > 0 && bestAsk > bestBid) ? `$${(bestAsk - bestBid).toFixed(prec)}` : '--');
+      setTxt('tapeBidPct', `${bidPct}% BID`);
+      setTxt('tapeAskPct', `${askPct}% ASK`);
+      const barEl = document.getElementById('tapeImbalanceBar');
+      if (barEl) barEl.style.width = `${bidPct}%`;
+      const bidWallTxt = maxBidWall.price > 0 ? `${fmtP(maxBidWall.price)} (${fmtSz(maxBidWall.size)})` : '--';
+      const askWallTxt = maxAskWall.price > 0 ? `${fmtP(maxAskWall.price)} (${fmtSz(maxAskWall.size)})` : '--';
+      setTxt('tapeBidWall', bidWallTxt);
+      setTxt('tapeAskWall', askWallTxt);
+      setTxt('bbgFootBidWall', bidWallTxt);
+      setTxt('bbgFootAskWall', askWallTxt);
+      setTxt('bbgSpreadMid', (bestBid > 0 && bestAsk > bestBid) ? `$${(bestAsk - bestBid).toFixed(prec)} (${((bestAsk - bestBid) / Math.max(1, bestBid) * 100).toFixed(3)}%)` : '--');
+
+      // Populate Bloomberg Right-Side Live L2 Orderbook Ladder
+      const askEl = document.getElementById('bbgAskLadder');
+      const bidEl = document.getElementById('bbgBidLadder');
+      if (askEl && bidEl) {
+        const topAsks = asks.slice(0, 7).reverse();
+        const topBids = bids.slice(0, 7);
+        const ladMax = Math.max(1, ...topAsks.map(r => r.size), ...topBids.map(r => r.size));
+        let cumAsk = 0;
+        const askRows = asks.slice(0, 7).map(r => { cumAsk += r.size; return { ...r, total: cumAsk }; }).reverse();
+        askEl.innerHTML = askRows.map(r => {
+          const pct = Math.min(100, Math.round((r.size / ladMax) * 100));
+          return `<div class="relative grid grid-cols-3 px-1.5 py-0.5 rounded overflow-hidden"><div class="absolute inset-y-0 right-0 bg-rose-500/20" style="width:${pct}%"></div><span class="relative text-rose-400 font-semibold">${fmtP(r.price)}</span><span class="relative text-right text-slate-200">${fmtSz(r.size)}</span><span class="relative text-right text-slate-400">${fmtSz(r.total)}</span></div>`;
+        }).join('');
+        let cumBid = 0;
+        bidEl.innerHTML = topBids.map(r => {
+          cumBid += r.size;
+          const pct = Math.min(100, Math.round((r.size / ladMax) * 100));
+          return `<div class="relative grid grid-cols-3 px-1.5 py-0.5 rounded overflow-hidden"><div class="absolute inset-y-0 right-0 bg-emerald-500/20" style="width:${pct}%"></div><span class="relative text-emerald-400 font-semibold">${fmtP(r.price)}</span><span class="relative text-right text-slate-200">${fmtSz(r.size)}</span><span class="relative text-right text-slate-400">${fmtSz(cumBid)}</span></div>`;
+        }).join('');
+      }
+
+      schedulePositionBoxRender(selectedTrade);
+    } catch (e) {
+    } finally {
+      if (timer) clearTimeout(timer);
+      orderbookFetchInFlight = false;
+    }
+  }
+
   function startDeltaTickerPoll() {
     if (deltaTickerPollInterval) clearInterval(deltaTickerPollInterval);
     const pollerAsset = activeAsset;
     const pollerDeltaSymbol = activeDeltaSymbol;
+    fetchLiveOrderbook(pollerDeltaSymbol, pollerAsset);
     deltaTickerPollInterval = setInterval(async () => {
       // Abort immediately if user switched asset
       if (activeAsset !== pollerAsset || activeDeltaSymbol !== pollerDeltaSymbol) {
         clearInterval(deltaTickerPollInterval);
         return;
       }
+      fetchLiveOrderbook(pollerDeltaSymbol, pollerAsset);
       if (tickerPollInFlight) return;
       tickerPollInFlight = true;
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -1718,12 +1897,14 @@ window.DeltaLiveChart = (function() {
             });
           }
 
-          // Update current price in header
+          // Update current price in header without triggering layout reflow
           const priceHeader = document.getElementById('chartLivePriceHeader');
           const prec = (activeAsset === 'BTC') ? 1 : 2;
           if (priceHeader) {
-            priceHeader.innerText = `$${updatedCandle.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-            priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${updatedCandle.close >= updatedCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
+            const pTxt = `$${updatedCandle.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+            if (priceHeader.textContent !== pTxt) priceHeader.textContent = pTxt;
+            const pCls = `text-base sm:text-xl font-bold font-mono ${updatedCandle.close >= updatedCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
+            if (priceHeader.className !== pCls) priceHeader.className = pCls;
           }
 
           // If candle closed, refresh analysis without duplicating last timestamp
@@ -1785,6 +1966,10 @@ window.DeltaLiveChart = (function() {
     let positionBoxHTML = '';
 
     const containerW = svg.clientWidth || 800;
+    const priceScaleW = (chart && typeof chart.priceScale === 'function' && chart.priceScale('right') && typeof chart.priceScale('right').width === 'function')
+      ? (chart.priceScale('right').width() || 68)
+      : 68;
+    const plotRightX = Math.max(140, containerW - priceScaleW - 2);
 
     // 1. Render Fair Value Gaps (Capped to 3 recent zones to keep chart clean)
     if (activeOverlays.fvg && currentAnalysis && currentAnalysis.overlays && currentAnalysis.overlays.fvgZones) {
@@ -1915,6 +2100,19 @@ window.DeltaLiveChart = (function() {
         ? currentAnalysis._structure
         : DeltaSMCStrategy.computeChartStructure(candleData);
       if (currentAnalysis) currentAnalysis._structure = struct;
+
+      // Compute past historical structure snapshots (-120 & -220 bars) once per load so breakouts/traps from prior channels & S/R stay visible
+      let histStructs = currentAnalysis && currentAnalysis._historyStructures;
+      if (!histStructs) {
+        histStructs = [];
+        [120, 220].forEach(offset => {
+          if (candleData.length >= offset + 40) {
+            histStructs.push(DeltaSMCStrategy.computeChartStructure(candleData.slice(0, candleData.length - offset)));
+          }
+        });
+        if (currentAnalysis) currentAnalysis._historyStructures = histStructs;
+      }
+
       const prec = (activeAsset === 'BTC') ? 1 : 2;
       const tsScale = chart.timeScale();
       const usedPillYs = [];
@@ -1929,7 +2127,50 @@ window.DeltaLiveChart = (function() {
         return y;
       };
 
-      // Dynamic Price Channel (subtle background framing)
+      // Past Historical Channels, Trendlines & S/R (muted dashed so active structure stands out clearly)
+      histStructs.forEach(hs => {
+        if (!hs) return;
+        if (activeOverlays.channel && hs.channel) {
+          const hch = hs.channel;
+          const hx1 = tsScale.timeToCoordinate(hch.t1);
+          const hx2 = tsScale.timeToCoordinate(hch.t2);
+          const hyU1 = candleSeries.priceToCoordinate(hch.upper1);
+          const hyU2 = candleSeries.priceToCoordinate(hch.upper2);
+          const hyL1 = candleSeries.priceToCoordinate(hch.lower1);
+          const hyL2 = candleSeries.priceToCoordinate(hch.lower2);
+          if (hx1 !== null && hx2 !== null && hyU1 !== null && hyU2 !== null && hyL1 !== null && hyL2 !== null) {
+            fvgSvgHTML += `
+              <g opacity="0.34">
+                <polygon points="${hx1},${hyU1} ${hx2},${hyU2} ${hx2},${hyL2} ${hx1},${hyL1}" fill="rgba(148, 163, 184, 0.04)" />
+                <line x1="${hx1}" y1="${hyU1}" x2="${hx2}" y2="${hyU2}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,3" />
+                <line x1="${hx1}" y1="${hyL1}" x2="${hx2}" y2="${hyL2}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3,3" />
+              </g>
+            `;
+          }
+        }
+        if (activeOverlays.trend && Array.isArray(hs.trendlines)) {
+          hs.trendlines.forEach(htl => {
+            const hx1 = tsScale.timeToCoordinate(htl.t1);
+            const hx2 = tsScale.timeToCoordinate(htl.t2);
+            const hy1 = candleSeries.priceToCoordinate(htl.p1);
+            const hy2 = candleSeries.priceToCoordinate(htl.p2);
+            if (hx1 !== null && hx2 !== null && hy1 !== null && hy2 !== null) {
+              const col = htl.type === 'UP' ? '#10b981' : '#f43f5e';
+              levelsSvgHTML += `<line x1="${hx1}" y1="${hy1}" x2="${hx2}" y2="${hy2}" stroke="${col}" stroke-width="1" stroke-dasharray="3,3" opacity="0.35" />`;
+            }
+          });
+        }
+        if (activeOverlays.sr && Array.isArray(hs.srLevels)) {
+          hs.srLevels.slice(0, 2).forEach(hlv => {
+            const hy = candleSeries.priceToCoordinate(hlv.price);
+            if (hy === null) return;
+            const col = hlv.type === 'R' ? '#fb7185' : '#34d399';
+            levelsSvgHTML += `<line x1="0" y1="${hy}" x2="${Math.min(plotRightX, Math.round(plotRightX * 0.65))}" y2="${hy}" stroke="${col}" stroke-width="0.7" stroke-dasharray="2,4" opacity="0.30" />`;
+          });
+        }
+      });
+
+      // Active Dynamic Price Channel (anchored to actual candles without projecting into empty space)
       if (activeOverlays.channel && struct.channel) {
         const ch = struct.channel;
         const x1 = tsScale.timeToCoordinate(ch.t1);
@@ -1954,7 +2195,7 @@ window.DeltaLiveChart = (function() {
         }
       }
 
-      // Dynamic Trendlines
+      // Active Dynamic Trendlines
       if (activeOverlays.trend && Array.isArray(struct.trendlines)) {
         struct.trendlines.forEach(tl => {
           const x1 = tsScale.timeToCoordinate(tl.t1);
@@ -1963,11 +2204,11 @@ window.DeltaLiveChart = (function() {
           const y2 = candleSeries.priceToCoordinate(tl.p2);
           if (x1 !== null && x2 !== null && y1 !== null && y2 !== null) {
             const col = tl.type === 'UP' ? '#10b981' : '#f43f5e';
-            const labelX = Math.max(8, Math.min(containerW - 70, x2 - 62));
+            const labelX = Math.max(8, Math.min(plotRightX - 70, x2 - 62));
             const labelY = reservePillY(y2 - 12);
             levelsSvgHTML += `
-              <g opacity="0.85">
-                <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.4" />
+              <g opacity="0.88">
+                <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="1.5" />
                 <circle cx="${x1}" cy="${y1}" r="2.5" fill="${col}" />
                 <rect x="${labelX}" y="${labelY - 7}" width="58" height="14" rx="3" fill="rgba(6, 15, 25, 0.78)" stroke="${col}" stroke-width="0.75" />
                 <text x="${labelX + 4}" y="${labelY + 2.5}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${tl.label}</text>
@@ -1977,7 +2218,7 @@ window.DeltaLiveChart = (function() {
         });
       }
 
-      // Dynamic Major S/R Zones (Top 2 Resistance + Top 2 Support, crisp non-overlapping pills)
+      // Dynamic Major S/R Zones (Top 2 Resistance + Top 2 Support, crisp full-chart lines stopping before price axis)
       if (activeOverlays.sr && Array.isArray(struct.srLevels)) {
         const resTop = struct.srLevels.filter(l => l.type === 'R').slice(0, 2);
         const supTop = struct.srLevels.filter(l => l.type === 'S').slice(0, 2);
@@ -1986,11 +2227,11 @@ window.DeltaLiveChart = (function() {
           if (y === null) return;
           const col = lv.type === 'R' ? '#fb7185' : '#34d399';
           const txt = `${lv.label}: $${Number(lv.price).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-          const bx = Math.max(10, containerW - 134);
+          const bx = Math.max(10, plotRightX - (activeOverlays.depth ? 226 : 134));
           const pillY = reservePillY(y);
           levelsSvgHTML += `
             <g opacity="0.78">
-              <line x1="0" y1="${y}" x2="${containerW}" y2="${y}" stroke="${col}" stroke-width="0.9" stroke-dasharray="3,3" />
+              <line x1="0" y1="${y}" x2="${plotRightX}" y2="${y}" stroke="${col}" stroke-width="0.9" stroke-dasharray="3,3" />
               <rect x="${bx}" y="${pillY - 7}" width="126" height="14" rx="3" fill="rgba(6, 15, 25, 0.78)" stroke="${col}" stroke-width="0.75" />
               <text x="${bx + 4}" y="${pillY + 2.5}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${txt}</text>
             </g>
@@ -2130,7 +2371,104 @@ window.DeltaLiveChart = (function() {
       }
     }
 
-    svg.innerHTML = fvgSvgHTML + asiaSvgHTML + obSvgHTML + levelsSvgHTML + positionBoxHTML;
+    // 6. Hardware-Accelerated 60fps Canvas Rendering for Full-Height Liquidity + VPVR Profile
+    const depthCanvas = document.getElementById('tvDepthCanvas');
+    if (depthCanvas) {
+      const svgH = svg.clientHeight || 400;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const targetW = Math.round(containerW * dpr);
+      const targetH = Math.round(svgH * dpr);
+      if (depthCanvas.width !== targetW || depthCanvas.height !== targetH) {
+        depthCanvas.width = targetW;
+        depthCanvas.height = targetH;
+      }
+      const ctx = depthCanvas.getContext('2d');
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, containerW, svgH);
+
+        if (activeOverlays.depth) {
+          const rightEdge = plotRightX;
+          const maxBarW = 88;
+          const binPx = 8;
+          const buckets = new Map();
+
+          if (cachedVpvrSymbol === activeDeltaSymbol && cachedVpvrBins.length > 0) {
+            for (let i = 0; i < cachedVpvrBins.length; i++) {
+              const vb = cachedVpvrBins[i];
+              const y = candleSeries.priceToCoordinate(vb.price);
+              if (y === null || y < 14 || y > svgH - 14) continue;
+              const bY = Math.round(y / binPx) * binPx;
+              let prev = buckets.get(bY);
+              if (!prev) { prev = { y: bY, vpvr: 0, bid: 0, ask: 0 }; buckets.set(bY, prev); }
+              prev.vpvr += vb.vpvr;
+            }
+          }
+
+          if (liveOrderbook && liveOrderbook.symbol === activeDeltaSymbol && Array.isArray(liveOrderbook.preBinned)) {
+            const pb = liveOrderbook.preBinned;
+            for (let i = 0; i < pb.length; i++) {
+              const lvl = pb[i];
+              const y = candleSeries.priceToCoordinate(lvl.price);
+              if (y === null || y < 14 || y > svgH - 14) continue;
+              const bY = Math.round(y / binPx) * binPx;
+              let prev = buckets.get(bY);
+              if (!prev) { prev = { y: bY, vpvr: 0, bid: 0, ask: 0 }; buckets.set(bY, prev); }
+              prev.bid += lvl.bid;
+              prev.ask += lvl.ask;
+            }
+          }
+
+          const bins = Array.from(buckets.values());
+          let maxVpvr = 0, maxL2 = 0, topBidBin = null, topAskBin = null;
+          for (let i = 0; i < bins.length; i++) {
+            const b = bins[i];
+            if (b.vpvr > maxVpvr) maxVpvr = b.vpvr;
+            if (b.bid > maxL2) maxL2 = b.bid;
+            if (b.ask > maxL2) maxL2 = b.ask;
+            if (b.bid > 0 && (!topBidBin || b.bid > topBidBin.bid)) topBidBin = b;
+            if (b.ask > 0 && (!topAskBin || b.ask > topAskBin.ask)) topAskBin = b;
+          }
+
+          if (bins.length > 0 && (maxVpvr > 0 || maxL2 > 0)) {
+            const curP = (candleData && candleData.length) ? candleData[candleData.length - 1].close : 0;
+            const curY = curP > 0 ? candleSeries.priceToCoordinate(curP) : null;
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'right';
+
+            for (let i = 0; i < bins.length; i++) {
+              const b = bins[i];
+              const vpvrNorm = maxVpvr > 0 ? (b.vpvr / maxVpvr) : 0;
+              const l2Dom = Math.max(b.bid, b.ask);
+              const l2Norm = maxL2 > 0 ? (l2Dom / maxL2) : 0;
+              const combinedRatio = Math.min(1, Math.max(vpvrNorm * 0.72, l2Norm));
+              const w = Math.max(4, Math.round(combinedRatio * maxBarW));
+              const x = rightEdge - w;
+              const isBelowSpot = curY !== null ? (b.y >= curY) : (b.bid >= b.ask);
+              const isWall = (b === topBidBin) || (b === topAskBin);
+              const alpha = (0.22 + combinedRatio * 0.52).toFixed(2);
+              ctx.fillStyle = isBelowSpot ? `rgba(16, 185, 129, ${alpha})` : `rgba(244, 63, 94, ${alpha})`;
+              ctx.fillRect(x, b.y - 3, w, 6.5);
+              if (isWall) {
+                const stroke = isBelowSpot ? '#34d399' : '#fb7185';
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 0.9;
+                ctx.strokeRect(x, b.y - 3, w, 6.5);
+                ctx.fillStyle = stroke;
+                const szTxt = l2Dom >= 1000 ? `${(l2Dom / 1000).toFixed(1)}k` : `${Math.round(l2Dom)}`;
+                ctx.fillText(szTxt, x - 4, b.y + 3);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const nextSvgMarkup = fvgSvgHTML + asiaSvgHTML + obSvgHTML + levelsSvgHTML + positionBoxHTML;
+    if (nextSvgMarkup !== lastSvgMarkup) {
+      svg.innerHTML = nextSvgMarkup;
+      lastSvgMarkup = nextSvgMarkup;
+    }
   }
 
   /**
@@ -2417,6 +2755,32 @@ window.DeltaLiveChart = (function() {
     renderPositionBox(null);
     updatePositionToolCockpit(null);
     adjustVisibleRangeTo36Hours();
+
+    // Precompute VPVR price bins ONCE on load so pan/zoom renders at 60+ FPS with zero nested loops
+    cachedVpvrSymbol = activeDeltaSymbol;
+    cachedVpvrBins = [];
+    const vpvrSlice = candleData.slice(-200);
+    if (vpvrSlice.length > 0) {
+      let loP = Infinity, hiP = -Infinity;
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        if (vpvrSlice[i].low < loP) loP = vpvrSlice[i].low;
+        if (vpvrSlice[i].high > hiP) hiP = vpvrSlice[i].high;
+      }
+      const span = Math.max(1e-6, hiP - loP);
+      const numBins = 96;
+      const step = span / numBins;
+      const arr = new Float64Array(numBins);
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        const c = vpvrSlice[i];
+        const b0 = Math.max(0, Math.min(numBins - 1, Math.floor((c.low - loP) / step)));
+        const b1 = Math.max(0, Math.min(numBins - 1, Math.floor((c.high - loP) / step)));
+        const share = (Number(c.volume) || 100) / Math.max(1, b1 - b0 + 1);
+        for (let b = b0; b <= b1; b++) arr[b] += share;
+      }
+      for (let b = 0; b < numBins; b++) {
+        if (arr[b] > 0) cachedVpvrBins.push({ price: loP + (b + 0.5) * step, vpvr: arr[b] });
+      }
+    }
     const activeLabel = document.getElementById('ptActiveLabel');
     if (activeLabel) activeLabel.innerText = "Position tool hidden";
   }
@@ -3931,6 +4295,32 @@ Expected Profit: +50% Option Gross / +40% Net`;
     }
 
     adjustVisibleRangeTo36Hours();
+
+    // Precompute VPVR price bins ONCE on load so pan/zoom renders at 60+ FPS with zero nested loops
+    cachedVpvrSymbol = activeDeltaSymbol;
+    cachedVpvrBins = [];
+    const vpvrSlice = candleData.slice(-200);
+    if (vpvrSlice.length > 0) {
+      let loP = Infinity, hiP = -Infinity;
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        if (vpvrSlice[i].low < loP) loP = vpvrSlice[i].low;
+        if (vpvrSlice[i].high > hiP) hiP = vpvrSlice[i].high;
+      }
+      const span = Math.max(1e-6, hiP - loP);
+      const numBins = 96;
+      const step = span / numBins;
+      const arr = new Float64Array(numBins);
+      for (let i = 0; i < vpvrSlice.length; i++) {
+        const c = vpvrSlice[i];
+        const b0 = Math.max(0, Math.min(numBins - 1, Math.floor((c.low - loP) / step)));
+        const b1 = Math.max(0, Math.min(numBins - 1, Math.floor((c.high - loP) / step)));
+        const share = (Number(c.volume) || 100) / Math.max(1, b1 - b0 + 1);
+        for (let b = b0; b <= b1; b++) arr[b] += share;
+      }
+      for (let b = 0; b < numBins; b++) {
+        if (arr[b] > 0) cachedVpvrBins.push({ price: loP + (b + 0.5) * step, vpvr: arr[b] });
+      }
+    }
     renderPositionBox(selectedTrade);
   }
 
