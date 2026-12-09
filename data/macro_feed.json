@@ -1,19 +1,7 @@
 {
-  "generated_at": "2026-12-09T19:08:25.472154+00:00",
-  "generated_ts": 1796843302,
+  "generated_at": "2026-12-09T19:36:26.298289+00:00",
+  "generated_ts": 1796844984,
   "upcoming": [
-    {
-      "title": "FOMC Press Conference",
-      "impact": "HIGH",
-      "ts": 1796844600,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "1:00 AM IST",
-      "forecast": "",
-      "previous": "",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "Core CPI m/m",
       "impact": "HIGH",
@@ -77,6 +65,20 @@
   ],
   "past": [
     {
+      "title": "FOMC Press Conference",
+      "impact": "HIGH",
+      "ts": 1796844600,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "1:00 AM IST",
+      "forecast": "",
+      "previous": "",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
       "title": "Federal Funds Rate",
       "impact": "HIGH",
       "ts": 1796842800,
@@ -136,7 +138,7 @@
   "wire": {
     "crypto": [
       {
-        "title": "Fed raises benchmark interest rates by 25 basis points, as expected",
+        "title": "Fed raises interest rates by 25 basis points, expects at least two more hikes next year",
         "url": "https://www.coindesk.com/markets/2026/12/09/fed-raises-benchmark-interest-rates-by-25-basis-points-as-expected",
         "source": "CoinDesk",
         "category": "CRYPTO",
