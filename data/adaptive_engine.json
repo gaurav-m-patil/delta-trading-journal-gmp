@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 15,
-    "wins": 8,
+    "total_reviewed": 16,
+    "wins": 9,
     "losses": 6,
     "timeouts": 1,
-    "streak": 1
+    "streak": 2
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -38,6 +38,11 @@
       "wins": 1,
       "losses": 1,
       "timeouts": 1
+    },
+    "DISP_OB": {
+      "wins": 1,
+      "losses": 0,
+      "timeouts": 0
     }
   },
   "session_stats": {
@@ -57,7 +62,7 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 2,
+      "wins": 3,
       "losses": 1,
       "timeouts": 0
     },
@@ -73,6 +78,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:34 AM \u00b7 10 Dec 2026 IST",
+      "trade_id": "cloud_xaut_v22_dispob_long_1796848200",
+      "asset": "XAUT",
+      "engine": "V20-A 15m",
+      "setup": "DISP_OB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 18.6,
+      "rvol": 1.03
+    },
     {
       "time_ist": "01:30 AM \u00b7 10 Dec 2026 IST",
       "trade_id": "cloud_xaut_v24_sr_long_1796844600",
@@ -284,6 +303,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-09T20:00:50.233385+00:00",
+  "updated_at": "2026-12-09T21:04:24.522768+00:00",
   "adx_band_version": 2
 }
