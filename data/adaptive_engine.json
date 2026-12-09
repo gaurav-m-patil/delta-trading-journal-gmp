@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 12,
-    "wins": 6,
+    "total_reviewed": 13,
+    "wins": 7,
     "losses": 5,
     "timeouts": 1,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -35,7 +35,7 @@
       "timeouts": 0
     },
     "TL_BOUNCE": {
-      "wins": 0,
+      "wins": 1,
       "losses": 0,
       "timeouts": 1
     }
@@ -67,12 +67,26 @@
       "timeouts": 1
     },
     "London Session (13:30 - 19:00 IST)": {
-      "wins": 0,
+      "wins": 1,
       "losses": 1,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "08:08 PM \u00b7 09 Dec 2026 IST",
+      "trade_id": "cloud_xaut_v24_tl_long_1796819400",
+      "asset": "XAUT",
+      "engine": "V20-A 15m",
+      "setup": "TL_BOUNCE",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 13.7,
+      "rvol": 1.78
+    },
     {
       "time_ist": "03:52 PM \u00b7 09 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_sr_short_1796802300",
@@ -242,6 +256,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-09T10:22:28.790819+00:00",
+  "updated_at": "2026-12-09T14:38:31.037120+00:00",
   "adx_band_version": 2
 }
