@@ -1,43 +1,7 @@
 {
-  "generated_at": "2026-12-09T19:04:23.645527+00:00",
-  "generated_ts": 1796843062,
+  "generated_at": "2026-12-09T19:06:29.608998+00:00",
+  "generated_ts": 1796843188,
   "upcoming": [
-    {
-      "title": "Federal Funds Rate",
-      "impact": "HIGH",
-      "ts": 1796842800,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "12:30 AM IST",
-      "forecast": "4.25%",
-      "previous": "4.00%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "FOMC Economic Projections",
-      "impact": "HIGH",
-      "ts": 1796842800,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "12:30 AM IST",
-      "forecast": "",
-      "previous": "",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "FOMC Statement",
-      "impact": "HIGH",
-      "ts": 1796842800,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "12:30 AM IST",
-      "forecast": "",
-      "previous": "",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "FOMC Press Conference",
       "impact": "HIGH",
@@ -112,6 +76,48 @@
     }
   ],
   "past": [
+    {
+      "title": "Federal Funds Rate",
+      "impact": "HIGH",
+      "ts": 1796842800,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "12:30 AM IST",
+      "forecast": "4.25%",
+      "previous": "4.00%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "FOMC Economic Projections",
+      "impact": "HIGH",
+      "ts": 1796842800,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "12:30 AM IST",
+      "forecast": "",
+      "previous": "",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "FOMC Statement",
+      "impact": "HIGH",
+      "ts": 1796842800,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "12:30 AM IST",
+      "forecast": "",
+      "previous": "",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "Treasury Sec Bessent Speaks",
       "impact": "MEDIUM",
