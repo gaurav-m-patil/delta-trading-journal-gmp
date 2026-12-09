@@ -364,6 +364,10 @@ def _format_plain_reason(raw_reason):
         pl = p.lower()
         if "upward-surge short guard" in pl:
             out.append("Price is still rising fast — unsafe to sell yet")
+        elif "overbought-top long guard" in pl:
+            out.append("Price already pumped too high — avoid buying the top")
+        elif "oversold-bottom short guard" in pl:
+            out.append("Price already dumped too far — avoid selling the bottom")
         elif "falling-knife long guard" in pl:
             out.append("Price is still falling fast — unsafe to buy yet")
         elif "adaptive chop filter" in pl:
@@ -1675,15 +1679,21 @@ def _is_estimation_trade(trade):
 
 
 LONG_RSI_MOMENTUM_MIN = 40.0
+LONG_RSI_MOMENTUM_MAX = 58.0
+SHORT_RSI_MOMENTUM_MIN = 44.0
 SHORT_RSI_MOMENTUM_MAX = 60.0
 
 
 def has_counter_momentum_rsi(direction: str, rsi: float) -> str | None:
-    """Tags LONGs below RSI 40 (falling knife) or SHORTs above RSI 60 (upward surge) as counter-momentum."""
+    """Keeps entries in the fresh pullback sweet spot: LONG [40, 58], SHORT [44, 60]."""
     if direction == "LONG" and rsi < LONG_RSI_MOMENTUM_MIN:
         return f"RSI={rsi:.1f} < {LONG_RSI_MOMENTUM_MIN:.1f} (Falling-knife LONG guard)"
+    if direction == "LONG" and rsi > LONG_RSI_MOMENTUM_MAX:
+        return f"RSI={rsi:.1f} > {LONG_RSI_MOMENTUM_MAX:.1f} (Overbought-top LONG guard)"
     if direction == "SHORT" and rsi > SHORT_RSI_MOMENTUM_MAX:
         return f"RSI={rsi:.1f} > {SHORT_RSI_MOMENTUM_MAX:.1f} (Upward-surge SHORT guard)"
+    if direction == "SHORT" and rsi < SHORT_RSI_MOMENTUM_MIN:
+        return f"RSI={rsi:.1f} < {SHORT_RSI_MOMENTUM_MIN:.1f} (Oversold-bottom SHORT guard)"
     return None
 
 
@@ -1904,22 +1914,22 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         print(f"[V24 RSI Guard] 🛡️ {asset} {direction} Estimation Filter: {rsi_guard_reason}.")
         estimation_reasons.append(rsi_guard_reason)
 
-    # 5. Institutional SL & TP Calibration (V20-A + BE Lock)
+    # 5. Fast Profit Lock SL & TP Calibration (0.7% Max Spot SL, Goal 1=0.90R, Final Goal=1.60R)
     prec = 2 if asset in ["ETH", "XAUT"] else 0
-    min_sl_pct = 0.0050 if asset == "BTC" else (0.0060 if asset == "ETH" else 0.0035)
-    max_sl_pct = 0.0180 if asset == "BTC" else (0.0220 if asset == "ETH" else 0.0100)
+    min_sl_pct = 0.0040 if asset == "BTC" else (0.0045 if asset == "ETH" else 0.0035)
+    max_sl_pct = 0.0070
 
     if sweep_sl_anchor is not None:
         raw_dist = (close_p - sweep_sl_anchor + atr14 * 0.8) if direction == "LONG" else (sweep_sl_anchor - close_p + atr14 * 0.8)
     else:
         raw_dist = (close_p - low + atr14 * 0.8) if direction == "LONG" else (high - close_p + atr14 * 0.8)
     base_sl_dist = min(close_p * max_sl_pct, max(raw_dist, close_p * min_sl_pct))
-    sl_dist = min(close_p * max_sl_pct * 1.25, base_sl_dist * SL_BREATHING_MULT)
+    sl_dist = min(close_p * max_sl_pct, base_sl_dist * SL_BREATHING_MULT)
 
     entry_v = round(close_p, prec)
     sl_v = round(entry_v - sl_dist if direction == "LONG" else entry_v + sl_dist, prec)
-    tp_v = round(entry_v + sl_dist * 2.0 if direction == "LONG" else entry_v - sl_dist * 2.0, prec)
-    tp1_v = round(entry_v + sl_dist * 1.25 if direction == "LONG" else entry_v - sl_dist * 1.25, prec)
+    tp_v = round(entry_v + sl_dist * 1.60 if direction == "LONG" else entry_v - sl_dist * 1.60, prec)
+    tp1_v = round(entry_v + sl_dist * 0.90 if direction == "LONG" else entry_v - sl_dist * 0.90, prec)
 
     # Adapted trader-timemachine: 1,000-path deterministic Monte Carlo (Seed 19) pre-trade odds check
     import random as _tm_rng
@@ -1928,7 +1938,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
                 for idx in range(max(1, len(closed_candles) - 55), len(closed_candles))]
     tm_tp_first = 0
     tm_sl_first = 0
-    tp_dist_v = sl_dist * 2.0
+    tp_dist_v = sl_dist * 1.60
     if bar_rets:
         for _ in range(1000):
             cum_move = 0.0
@@ -1985,7 +1995,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         "initial_sl": sl_v,
         "slDist": round(sl_dist, prec),
         "uncappedRunner": True,
-        "rr": "1:2.0+ (Uncapped EMA21)",
+        "rr": "1:1.60 (Fast Profit Lock)",
         "rsi": round(rsi, 1),
         "rvol": rvol,
         "quantScore": q_score,
@@ -2746,9 +2756,9 @@ def run_sentinel():
                         else:
                             is_be_win = True
 
-            # 5. V20-B 48-Bar (12h) Horizon Timeout Defense
+            # 5. Fast Profit Lock 12-Bar (3h) Horizon Timeout Defense
             if not is_win and not is_tp1_derisk and not is_be_win and not is_loss and not reached_tp1:
-                if bars_held >= 48:
+                if bars_held >= 12:
                     is_timeout = True
 
             entry_str = f"${entry:,.2f}" if asset in ["ETH", "XAUT"] else f"${entry:,.0f}"
@@ -3095,9 +3105,9 @@ def run_sentinel():
                     ("STRIKE", strike_disp),
                     ("OPTION MARK", f"${sell_p:.1f} (Bought at: ${buy_p:.1f} · {to_pct:+.1f}%)"),
                     ("TIME HELD", f"{bars_held} bars (~{round(bars_held * 0.25, 1)}h sideways)"),
-                    ("ACTION", "Closed cleanly after 12h to avoid option time decay"),
+                    ("ACTION", "Closed cleanly after 3h to avoid option time decay"),
                 ])
-                msg = f"""⏳ <b>TIME EXIT (12h NO MOVE · {to_pct:+.1f}%) · {asset}</b>
+                msg = f"""⏳ <b>TIME EXIT (3h NO MOVE · {to_pct:+.1f}%) · {asset}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -3156,16 +3166,7 @@ def run_sentinel():
             print(f"[Sentinel] 🛡️ Estimation trade already active for {asset}; avoiding duplicate Estimation alert.")
             setup = None
 
-        # Idea 6: Single-Crypto Lock (only active REAL crypto trades lock sibling Real capital; tag sibling as Estimation instead of dropping)
-        if setup and asset in ["BTC", "ETH"]:
-            sibling = "ETH" if asset == "BTC" else "BTC"
-            sib_trade = active_trades.get(sibling)
-            if sib_trade and not _is_estimation_trade(sib_trade) and not _is_estimation_trade(setup):
-                reason = f"Single-Crypto Lock: {sibling} active Real trade"
-                print(f"[Sniper V6] 🛡️ {reason} — tagging {asset} {setup['direction']} as ESTIMATION (₹0 Risk).")
-                setup["isEstimation"] = True
-                setup["skipped"] = True
-                setup["skippedReason"] = reason
+        # BTC, ETH, and XAUT all run independently (no Single-Crypto Lock blocking BTC)
 
         if setup:
             # Check cooldown against repeated setups in same direction
