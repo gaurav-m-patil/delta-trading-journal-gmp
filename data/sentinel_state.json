@@ -23,7 +23,7 @@
       "entry": 3754.4,
       "tp": 3796.45,
       "tp1": 3778.05,
-      "sl": 3728.12,
+      "sl": 3758.34,
       "initial_sl": 3728.12,
       "slDist": 26.28,
       "uncappedRunner": true,
@@ -85,7 +85,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 32.1
+      "optionEntryLockedMark": 32.1,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 3758.34
     }
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1796467500",
