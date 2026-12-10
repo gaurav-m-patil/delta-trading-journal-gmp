@@ -1,9 +1,9 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 18.0,
+      "adx_min": 18.5,
       "rvol_max": 3.25,
-      "mc_min_odds": 24.5
+      "mc_min_odds": 25.0
     },
     "ETH": {
       "adx_min": 19.25,
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 21,
+    "total_reviewed": 22,
     "wins": 10,
     "losses": 10,
-    "timeouts": 1,
-    "streak": -2
+    "timeouts": 2,
+    "streak": 0
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -32,7 +32,7 @@
     "SR_BOUNCE": {
       "wins": 3,
       "losses": 1,
-      "timeouts": 0
+      "timeouts": 1
     },
     "TL_BOUNCE": {
       "wins": 1,
@@ -74,7 +74,7 @@
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 3,
       "losses": 2,
-      "timeouts": 0
+      "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 1,
@@ -93,6 +93,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "01:16 AM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_btc_v24_sr_short_1796922000",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in New York Session (19:00 - 02:30 IST); raised BTC ADX floor & MC odds to require stronger impulse.",
+      "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
+      "adx": 21.0,
+      "rvol": 0.57
+    },
     {
       "time_ist": "08:32 PM \u00b7 10 Dec 2026 IST",
       "trade_id": "cloud_xaut_v22_dispob_long_1796912100",
@@ -388,6 +402,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-10T15:02:29.321207+00:00",
+  "updated_at": "2026-12-10T19:46:28.351087+00:00",
   "adx_band_version": 2
 }
