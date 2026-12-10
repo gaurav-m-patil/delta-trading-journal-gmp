@@ -1,55 +1,7 @@
 {
-  "generated_at": "2026-12-10T13:32:26.843003+00:00",
-  "generated_ts": 1796909545,
+  "generated_at": "2026-12-10T13:42:24.626063+00:00",
+  "generated_ts": 1796910143,
   "upcoming": [
-    {
-      "title": "Core CPI m/m",
-      "impact": "HIGH",
-      "ts": 1796909400,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Core CPI y/y",
-      "impact": "HIGH",
-      "ts": 1796909400,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "2.9%",
-      "previous": "2.6%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "CPI m/m",
-      "impact": "HIGH",
-      "ts": 1796909400,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "-0.1%",
-      "previous": "0.4%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "CPI y/y",
-      "impact": "HIGH",
-      "ts": 1796909400,
-      "dateIst": "Thu 10 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "3.7%",
-      "previous": "3.7%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "FOMC Member Waller Speaks",
       "impact": "MEDIUM",
@@ -64,6 +16,62 @@
     }
   ],
   "past": [
+    {
+      "title": "Core CPI m/m",
+      "impact": "HIGH",
+      "ts": 1796909400,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Core CPI y/y",
+      "impact": "HIGH",
+      "ts": 1796909400,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "2.9%",
+      "previous": "2.6%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "CPI m/m",
+      "impact": "HIGH",
+      "ts": 1796909400,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "-0.1%",
+      "previous": "0.4%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "CPI y/y",
+      "impact": "HIGH",
+      "ts": 1796909400,
+      "dateIst": "Thu 10 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "3.7%",
+      "previous": "3.7%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "FOMC Press Conference",
       "impact": "HIGH",
@@ -166,6 +174,13 @@
         "ts": 1796901470
       },
       {
+        "title": "U.S. CPI fell in November, but core inflation pressures remained well above Fed's 2% target",
+        "url": "https://www.coindesk.com/markets/2026/12/10/u-s-cpi-fell-in-november-but-core-inflation-pressures-remained-well-above-fed-s-2-target",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1796901085
+      },
+      {
         "title": "Coinbase, PayPal among crypto firms pledging to publish quantum security roadmaps",
         "url": "https://www.coindesk.com/business/2026/12/10/coinbase-paypal-among-crypto-firms-pledging-to-publish-quantum-security-roadmaps",
         "source": "CoinDesk",
@@ -185,13 +200,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1796883357
-      },
-      {
-        "title": "This $137 desktop bitcoin miner offers a one-in-25,400 annual shot at $150,000",
-        "url": "https://www.coindesk.com/tech/2026/12/10/this-usd137-desktop-bitcoin-miner-offers-a-one-in-25-400-annual-shot-at-usd150-000",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1796882634
       }
     ],
     "macro": [
