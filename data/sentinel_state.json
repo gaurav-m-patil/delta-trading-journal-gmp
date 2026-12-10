@@ -23,7 +23,7 @@
       "entry": 3760.71,
       "tp": 3802.83,
       "tp1": 3784.4,
-      "sl": 3734.39,
+      "sl": 3764.66,
       "initial_sl": 3734.39,
       "slDist": 26.32,
       "uncappedRunner": true,
@@ -85,7 +85,10 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 27.9
+      "optionEntryLockedMark": 27.9,
+      "barsHeld": 10,
+      "reached_tp1": true,
+      "trailed_stop": 3764.66
     }
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1796467500",
