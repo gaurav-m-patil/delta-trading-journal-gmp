@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 22,
-    "wins": 10,
+    "total_reviewed": 23,
+    "wins": 11,
     "losses": 10,
     "timeouts": 2,
-    "streak": 0
+    "streak": 1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -30,7 +30,7 @@
       "timeouts": 0
     },
     "SR_BOUNCE": {
-      "wins": 3,
+      "wins": 4,
       "losses": 1,
       "timeouts": 1
     },
@@ -72,7 +72,7 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 3,
+      "wins": 4,
       "losses": 2,
       "timeouts": 1
     },
@@ -93,6 +93,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:42 AM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_btc_v24_sr_short_1796933700",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 21.6,
+      "rvol": 0.25
+    },
     {
       "time_ist": "01:16 AM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_btc_v24_sr_short_1796922000",
@@ -402,6 +416,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-10T19:46:28.351087+00:00",
+  "updated_at": "2026-12-10T23:12:24.890816+00:00",
   "adx_band_version": 2
 }
