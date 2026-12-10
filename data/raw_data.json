@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 23:52:33 UTC",
+  "generated_at": "2026-12-10 23:54:28 UTC",
   "wallet_txs": [
     {
       "balance": "46.89336629",
@@ -21,6 +21,89 @@
     }
   ],
   "orders": [
+    {
+      "quote_size": null,
+      "order_type": "limit_order",
+      "final_fee": null,
+      "bracket_trail_amount": null,
+      "fee_reason": null,
+      "fee_by_voucher": null,
+      "state": "closed",
+      "gst_rate": null,
+      "meta_data": {
+        "cashflow": "-138",
+        "ip": "202.179.86.170",
+        "net_pnl": "-1.91310132",
+        "otc": false,
+        "pnl": "0",
+        "source": "mobile_app"
+      },
+      "client_order_id": null,
+      "stop_price": null,
+      "limit_price": "400",
+      "user_id": 27404882,
+      "scalper_size": null,
+      "product_symbol": "P-BTC-46800-111226",
+      "referral_fee_discount": null,
+      "product": {
+        "id": 170568,
+        "symbol": "P-BTC-46800-111226",
+        "contract_type": "put_options",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "margin_mode": "isolated",
+      "unfilled_size": 0,
+      "credits_used": "0",
+      "stop_trigger_method": null,
+      "bracket_take_profit_price": null,
+      "updated_at": "2026-12-10T23:52:42.575910Z",
+      "post_offers_fee_rate": null,
+      "actual_fee_rate": null,
+      "fees_calculated": null,
+      "mmp": "disabled",
+      "bracket_take_profit_limit_price": null,
+      "bracket_order": null,
+      "product_id": 170568,
+      "reduce_only": false,
+      "commission": "0",
+      "paid_commission": "1.91310132",
+      "created_at": "2026-12-10T23:52:41.868214Z",
+      "size": 345,
+      "trail_amount": null,
+      "time_in_force": "gtc",
+      "id": 1767732390,
+      "average_fill_price": "400",
+      "side": "buy",
+      "applied_fee_rate": null,
+      "options_premium_cap": null,
+      "options_premium_amount": null,
+      "bracket_stop_loss_limit_price": null,
+      "bracket_stop_loss_price": null,
+      "cancellation_reason": null,
+      "stop_order_type": null,
+      "options_index_price": null
+    },
     {
       "final_fee": null,
       "state": "cancelled",
