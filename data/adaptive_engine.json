@@ -11,17 +11,17 @@
       "mc_min_odds": 25.0
     },
     "XAUT": {
-      "adx_min": 19.5,
+      "adx_min": 20.25,
       "rvol_max": 3.2,
       "mc_min_odds": 25.0
     }
   },
   "stats": {
-    "total_reviewed": 17,
+    "total_reviewed": 18,
     "wins": 9,
-    "losses": 7,
+    "losses": 8,
     "timeouts": 1,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -45,6 +45,11 @@
       "timeouts": 0
     },
     "FVG_MIT": {
+      "wins": 0,
+      "losses": 1,
+      "timeouts": 0
+    },
+    "LIQ_SWEEP": {
       "wins": 0,
       "losses": 1,
       "timeouts": 0
@@ -73,7 +78,7 @@
     },
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 0,
-      "losses": 0,
+      "losses": 1,
       "timeouts": 1
     },
     "London Session (13:30 - 19:00 IST)": {
@@ -88,6 +93,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:16 AM \u00b7 10 Dec 2026 IST",
+      "trade_id": "cloud_xaut_v23_liqsweep_long_1796865300",
+      "asset": "XAUT",
+      "engine": "V20-A 15m",
+      "setup": "LIQ_SWEEP",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 12.4); raised XAUT ADX floor to 20.25.",
+      "param_change": "ADX 19.5->20.25",
+      "adx": 12.4,
+      "rvol": 1.15
+    },
     {
       "time_ist": "04:46 AM \u00b7 10 Dec 2026 IST",
       "trade_id": "cloud_xaut_v22_fvg_long_1796851800",
@@ -327,6 +346,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-09T23:16:27.752939+00:00",
+  "updated_at": "2026-12-10T01:46:25.089806+00:00",
   "adx_band_version": 2
 }

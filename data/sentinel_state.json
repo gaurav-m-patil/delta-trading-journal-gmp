@@ -14,79 +14,7 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": {
-      "id": "cloud_xaut_v23_liqsweep_long_1796865300",
-      "name": "XAUT Bullish 4H+1H Liquidity Sweep Reversal (V24 S/R+TL)",
-      "asset": "XAUT",
-      "direction": "LONG",
-      "time": 1796865300,
-      "entry": 3774.0,
-      "tp": 3816.27,
-      "tp1": 3797.78,
-      "sl": 3747.58,
-      "initial_sl": 3747.58,
-      "slDist": 26.42,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 26.4,
-      "rvol": 1.15,
-      "quantScore": 76,
-      "adx": 12.4,
-      "mc_win_odds": 47.1,
-      "vwapZ": -1.88,
-      "squeezeFired": false,
-      "fundingRate": 0.005,
-      "oiChange6h": -4328382.54,
-      "htf_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H XAUT Macro Uptrend)",
-        "cur_price": 3773.86,
-        "ema20": 3781.12,
-        "ema50": 3768.13
-      },
-      "htf_4h_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (4H XAUT Macro Uptrend)",
-        "cur_price": 3773.86,
-        "ema20": 3761.6,
-        "ema50": 3730.5
-      },
-      "rationale": {
-        "pattern": "Bullish 4H+1H Liquidity Sweep Reversal",
-        "levelTested": "12-Bar Swing Low Sweep ($3,773.83)",
-        "confirmation": "Stop-hunt wick below $3,773.83 & bullish reclaim in 4H+1H BULLISH trend (RSI 26.4)",
-        "htfAlignment": "4H: BULLISH \u00b7 1H: BULLISH",
-        "absorption": "V20-A Quant 76/100 \u00b7 TM Odds 47.1% \u00b7 ADX 12.4 \u00b7 VWAP Z -1.88 \u00b7 1.15x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "Outside London/NY session (13:30-23:30 IST) | ADX=12.4 < 19.5 (Adaptive Chop filter) | RSI=26.4 < 40.0 (Falling-knife LONG guard)",
-      "option": {
-        "symbol": "C-XAUT-3780-101226",
-        "strike": 3780.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.46)",
-        "mark_price": 26.5,
-        "buy_zone": "$26.0 - $26.9",
-        "tp1_price": 38.4,
-        "tp1_pct": "+45.0%",
-        "target_price": 50.9,
-        "target_pct": "+92.1%",
-        "stop_price": 18.5,
-        "eff_delta": 0.6,
-        "mark_iv": 49.2,
-        "iv_rating": "ELEVATED (IV 49.2% \u00b7 Scalp Focus)",
-        "iv_badge": "\ud83d\udd34 ELEVATED"
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 26.5
-    }
+    "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1796467500",
   "last_trade_time_BTC": 1796471668,
@@ -95,7 +23,7 @@
   "last_trade_time_ETH": 1796811749,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v23_liqsweep_long_1796865300",
-  "last_trade_time_XAUT": 1796858188,
+  "last_trade_time_XAUT": 1796867185,
   "last_trade_direction_XAUT": "LONG",
   "last_scalp_id_BTC": "scalp5m_btc_pe_1796394600",
   "active_scalp_trades": {
@@ -116,17 +44,17 @@
         "mc_min_odds": 25.0
       },
       "XAUT": {
-        "adx_min": 19.5,
+        "adx_min": 20.25,
         "rvol_max": 3.2,
         "mc_min_odds": 25.0
       }
     },
     "stats": {
-      "total_reviewed": 17,
+      "total_reviewed": 18,
       "wins": 9,
-      "losses": 7,
+      "losses": 8,
       "timeouts": 1,
-      "streak": -1
+      "streak": -2
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -150,6 +78,11 @@
         "timeouts": 0
       },
       "FVG_MIT": {
+        "wins": 0,
+        "losses": 1,
+        "timeouts": 0
+      },
+      "LIQ_SWEEP": {
         "wins": 0,
         "losses": 1,
         "timeouts": 0
@@ -178,7 +111,7 @@
       },
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 0,
-        "losses": 0,
+        "losses": 1,
         "timeouts": 1
       },
       "London Session (13:30 - 19:00 IST)": {
@@ -193,6 +126,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "07:16 AM \u00b7 10 Dec 2026 IST",
+        "trade_id": "cloud_xaut_v23_liqsweep_long_1796865300",
+        "asset": "XAUT",
+        "engine": "V20-A 15m",
+        "setup": "LIQ_SWEEP",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 12.4); raised XAUT ADX floor to 20.25.",
+        "param_change": "ADX 19.5->20.25",
+        "adx": 12.4,
+        "rvol": 1.15
+      },
       {
         "time_ist": "04:46 AM \u00b7 10 Dec 2026 IST",
         "trade_id": "cloud_xaut_v22_fvg_long_1796851800",
@@ -432,7 +379,7 @@
         "rvol": 1.41
       }
     ],
-    "updated_at": "2026-12-09T23:16:27.752939+00:00",
+    "updated_at": "2026-12-10T01:46:25.089806+00:00",
     "adx_band_version": 2
   }
 }
