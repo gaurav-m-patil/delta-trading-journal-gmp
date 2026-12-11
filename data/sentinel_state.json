@@ -22,7 +22,7 @@
       "entry": 1451.1,
       "tp": 1434.85,
       "tp1": 1441.96,
-      "sl": 1461.26,
+      "sl": 1449.58,
       "initial_sl": 1461.26,
       "slDist": 10.16,
       "uncappedRunner": true,
@@ -84,7 +84,10 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 8.2
+      "optionEntryLockedMark": 8.2,
+      "barsHeld": 4,
+      "reached_tp1": true,
+      "trailed_stop": 1449.58
     },
     "XAUT": null
   },
