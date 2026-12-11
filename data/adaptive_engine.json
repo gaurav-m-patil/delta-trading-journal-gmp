@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 33,
-    "wins": 18,
+    "total_reviewed": 34,
+    "wins": 19,
     "losses": 13,
     "timeouts": 2,
-    "streak": 1
+    "streak": 2
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -30,7 +30,7 @@
       "timeouts": 0
     },
     "SR_BOUNCE": {
-      "wins": 4,
+      "wins": 5,
       "losses": 1,
       "timeouts": 1
     },
@@ -77,7 +77,7 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 4,
+      "wins": 5,
       "losses": 2,
       "timeouts": 1
     },
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:34 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1796994900",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 18.2,
+      "rvol": 0.83
+    },
     {
       "time_ist": "06:04 PM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_tl_short_1796989500",
@@ -503,22 +517,8 @@
       "param_change": "ADX 21.75->22.0",
       "adx": 42.4,
       "rvol": 1.16
-    },
-    {
-      "time_ist": "12:02 AM \u00b7 05 Dec 2026 IST",
-      "trade_id": "scalp5m_eth_pe_1796408700",
-      "asset": "ETH",
-      "engine": "5M Scalper",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
-      "outcome": "LOSS",
-      "root_cause": "STOP_SWEPT_OR_REVERSAL",
-      "lesson": "5M_SCALP stopped in {'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}; nudged ETH ADX floor to 22.0.",
-      "param_change": "ADX 21.75->22.0",
-      "adx": 27.5,
-      "rvol": 1.18
     }
   ],
-  "updated_at": "2026-12-11T12:34:27.614003+00:00",
+  "updated_at": "2026-12-11T14:04:28.492536+00:00",
   "adx_band_version": 2
 }
