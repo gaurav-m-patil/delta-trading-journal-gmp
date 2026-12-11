@@ -6,7 +6,7 @@
       "mc_min_odds": 25.0
     },
     "ETH": {
-      "adx_min": 21.75,
+      "adx_min": 22.5,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 40,
+    "total_reviewed": 41,
     "wins": 21,
-    "losses": 17,
+    "losses": 18,
     "timeouts": 2,
-    "streak": 1
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -31,7 +31,7 @@
     },
     "SR_BOUNCE": {
       "wins": 6,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 1
     },
     "TL_BOUNCE": {
@@ -78,7 +78,7 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 6,
-      "losses": 6,
+      "losses": 7,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:00 AM \u00b7 12 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1797019200",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 11.6); raised ETH ADX floor to 22.5.",
+      "param_change": "ADX 21.75->22.5",
+      "adx": 11.6,
+      "rvol": 0.38
+    },
     {
       "time_ist": "02:02 AM \u00b7 12 Dec 2026 IST",
       "trade_id": "cloud_btc_v24_sr_short_1797012900",
@@ -503,22 +517,8 @@
       "param_change": "ADX 18.5->19.25",
       "adx": 22.1,
       "rvol": 0.58
-    },
-    {
-      "time_ist": "12:16 PM \u00b7 09 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_tl_short_1796788800",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "TL_BOUNCE",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "TIMEOUT",
-      "root_cause": "THETA_CONSOLIDATION",
-      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST); raised ETH ADX floor & MC odds to require stronger impulse.",
-      "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
-      "adx": 21.5,
-      "rvol": 1.51
     }
   ],
-  "updated_at": "2026-12-11T20:32:28.307902+00:00",
+  "updated_at": "2026-12-11T22:30:44.060542+00:00",
   "adx_band_version": 2
 }
