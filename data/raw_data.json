@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 00:28:26 UTC",
+  "generated_at": "2026-12-11 00:32:30 UTC",
   "wallet_txs": [
     {
       "balance": "46.89336629",
@@ -21,6 +21,87 @@
     }
   ],
   "orders": [
+    {
+      "gst_rate": null,
+      "state": "cancelled",
+      "time_in_force": "gtc",
+      "fee_by_voucher": null,
+      "quote_size": null,
+      "margin_mode": "isolated",
+      "bracket_take_profit_price": null,
+      "bracket_order": null,
+      "reduce_only": true,
+      "bracket_stop_loss_price": null,
+      "stop_price": null,
+      "updated_at": "2026-12-11T00:31:27.175281Z",
+      "referral_fee_discount": null,
+      "options_premium_cap": null,
+      "product_id": 170568,
+      "options_premium_amount": null,
+      "bracket_stop_loss_limit_price": null,
+      "commission": "0",
+      "unfilled_size": 345,
+      "paid_commission": "0",
+      "created_at": "2026-12-11T00:27:13.768055Z",
+      "side": "sell",
+      "cancellation_reason": "cancelled_by_user",
+      "order_type": "limit_order",
+      "applied_fee_rate": null,
+      "average_fill_price": null,
+      "stop_order_type": null,
+      "actual_fee_rate": null,
+      "limit_price": "510",
+      "mmp": "disabled",
+      "post_offers_fee_rate": null,
+      "product_symbol": "P-BTC-46800-111226",
+      "client_order_id": null,
+      "stop_trigger_method": null,
+      "bracket_take_profit_limit_price": null,
+      "size": 345,
+      "product": {
+        "id": 170568,
+        "symbol": "P-BTC-46800-111226",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "id": 1767762811,
+      "fees_calculated": null,
+      "user_id": 27404882,
+      "scalper_size": null,
+      "credits_used": "0",
+      "meta_data": {
+        "ip": "202.179.86.170",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "mobile_app"
+      },
+      "bracket_trail_amount": null,
+      "options_index_price": null,
+      "fee_reason": null,
+      "trail_amount": null,
+      "final_fee": null
+    },
     {
       "final_fee": null,
       "state": "cancelled",
