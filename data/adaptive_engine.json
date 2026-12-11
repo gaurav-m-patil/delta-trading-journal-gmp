@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 24,
-    "wins": 12,
+    "total_reviewed": 26,
+    "wins": 14,
     "losses": 10,
     "timeouts": 2,
-    "streak": 2
+    "streak": 4
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -35,7 +35,7 @@
       "timeouts": 1
     },
     "TL_BOUNCE": {
-      "wins": 1,
+      "wins": 2,
       "losses": 2,
       "timeouts": 1
     },
@@ -45,7 +45,7 @@
       "timeouts": 0
     },
     "FVG_MIT": {
-      "wins": 1,
+      "wins": 2,
       "losses": 1,
       "timeouts": 0
     },
@@ -77,7 +77,7 @@
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
-      "wins": 2,
+      "wins": 4,
       "losses": 2,
       "timeouts": 1
     },
@@ -93,6 +93,34 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "08:38 AM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v22_fvg_short_1796951700",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "FVG_MIT",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 25.9,
+      "rvol": 1.47
+    },
+    {
+      "time_ist": "08:38 AM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_btc_v24_tl_short_1796956200",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "TL_BOUNCE",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 39.8,
+      "rvol": 1.32
+    },
     {
       "time_ist": "07:22 AM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_btc_v22_fvg_short_1796950800",
@@ -430,6 +458,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-11T01:52:26.188919+00:00",
+  "updated_at": "2026-12-11T03:08:26.848773+00:00",
   "adx_band_version": 2
 }
