@@ -156,7 +156,7 @@
       "isEstimation": true,
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
       "optionEntryLockedMark": 598.4,
-      "barsHeld": 3
+      "barsHeld": 5
     },
     "ETH": {
       "id": "cloud_eth_v24_sr_short_1796994900",
@@ -167,7 +167,7 @@
       "entry": 1449.75,
       "tp": 1433.51,
       "tp1": 1440.62,
-      "sl": 1459.9,
+      "sl": 1448.23,
       "initial_sl": 1459.9,
       "slDist": 10.15,
       "uncappedRunner": true,
@@ -229,7 +229,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 20.2
+      "optionEntryLockedMark": 20.2,
+      "barsHeld": 4,
+      "reached_tp1": true,
+      "trailed_stop": 1448.23
     },
     "XAUT": null
   },
