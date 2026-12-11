@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 23:54:28 UTC",
+  "generated_at": "2026-12-11 00:28:26 UTC",
   "wallet_txs": [
     {
       "balance": "46.89336629",
@@ -21,6 +21,87 @@
     }
   ],
   "orders": [
+    {
+      "final_fee": null,
+      "state": "cancelled",
+      "product": {
+        "id": 170568,
+        "symbol": "P-BTC-46800-111226",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "stop_order_type": null,
+      "client_order_id": null,
+      "referral_fee_discount": null,
+      "paid_commission": "0",
+      "trail_amount": null,
+      "bracket_stop_loss_price": null,
+      "bracket_order": null,
+      "reduce_only": true,
+      "options_premium_amount": null,
+      "applied_fee_rate": null,
+      "options_premium_cap": null,
+      "credits_used": "0",
+      "meta_data": {
+        "ip": "202.179.86.170",
+        "net_pnl": "0",
+        "otc": false,
+        "source": "mobile_app"
+      },
+      "average_fill_price": null,
+      "cancellation_reason": "offset_by_reduce_only",
+      "product_id": 170568,
+      "stop_trigger_method": null,
+      "time_in_force": "gtc",
+      "mmp": "disabled",
+      "fee_reason": null,
+      "product_symbol": "P-BTC-46800-111226",
+      "gst_rate": null,
+      "margin_mode": "isolated",
+      "fee_by_voucher": null,
+      "options_index_price": null,
+      "bracket_take_profit_price": null,
+      "limit_price": "550",
+      "quote_size": null,
+      "commission": "0",
+      "updated_at": "2026-12-11T00:27:13.856959Z",
+      "actual_fee_rate": null,
+      "post_offers_fee_rate": null,
+      "order_type": "limit_order",
+      "bracket_trail_amount": null,
+      "scalper_size": null,
+      "side": "sell",
+      "created_at": "2026-12-11T00:12:47.487297Z",
+      "bracket_stop_loss_limit_price": null,
+      "size": 345,
+      "unfilled_size": 345,
+      "id": 1767749294,
+      "user_id": 27404882,
+      "bracket_take_profit_limit_price": null,
+      "stop_price": null,
+      "fees_calculated": null
+    },
     {
       "quote_size": null,
       "order_type": "limit_order",
