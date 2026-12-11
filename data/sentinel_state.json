@@ -9,7 +9,7 @@
     "entry": 46788.0,
     "tp": 46264.0,
     "tp1": 46493.0,
-    "sl": 47116.0,
+    "sl": 46739.0,
     "initial_sl": 47116.0,
     "slDist": 328.0,
     "uncappedRunner": true,
@@ -71,7 +71,10 @@
       "tp_bias": "Scalp Focus (TP1 priority)"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 261.9
+    "optionEntryLockedMark": 261.9,
+    "barsHeld": 2,
+    "reached_tp1": true,
+    "trailed_stop": 46739.0
   },
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
@@ -93,7 +96,7 @@
       "entry": 46788.0,
       "tp": 46264.0,
       "tp1": 46493.0,
-      "sl": 47116.0,
+      "sl": 46739.0,
       "initial_sl": 47116.0,
       "slDist": 328.0,
       "uncappedRunner": true,
@@ -155,7 +158,10 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 261.9
+      "optionEntryLockedMark": 261.9,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 46739.0
     },
     "ETH": {
       "id": "cloud_eth_v24_tl_short_1796972400",
