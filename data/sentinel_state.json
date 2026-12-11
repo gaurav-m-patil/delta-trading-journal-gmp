@@ -1,82 +1,6 @@
 {
   "last_alerted_trade_id": "cloud_btc_v24_sr_short_1797012900",
-  "active_trade": {
-    "id": "cloud_btc_v24_sr_short_1797012900",
-    "name": "BTC Bearish Major S/R (9x) Rejection (V24 S/R+TL)",
-    "asset": "BTC",
-    "direction": "SHORT",
-    "time": 1797012900,
-    "entry": 46820.0,
-    "tp": 46296.0,
-    "tp1": 46525.0,
-    "sl": 46525.0,
-    "initial_sl": 47148.0,
-    "slDist": 328.0,
-    "uncappedRunner": true,
-    "rr": "1:1.60 (Fast Profit Lock)",
-    "rsi": 76.8,
-    "rvol": 0.62,
-    "quantScore": 78,
-    "adx": 19.4,
-    "mc_win_odds": 38.4,
-    "vwapZ": 0.74,
-    "squeezeFired": false,
-    "fundingRate": 0.001885,
-    "oiChange6h": -2529070.92,
-    "htf_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-      "cur_price": 46782.5,
-      "ema20": 46842.36,
-      "ema50": 47359.87
-    },
-    "htf_4h_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-      "cur_price": 46782.5,
-      "ema20": 47504.73,
-      "ema50": 49623.95
-    },
-    "rationale": {
-      "pattern": "Bearish Major S/R (9x) Rejection",
-      "levelTested": "Major Resistance $46,988 (9 touches)",
-      "confirmation": "Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI 76.8)",
-      "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-      "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 38.4% \u00b7 ADX 19.4 \u00b7 VWAP Z +0.74 \u00b7 0.62x RVOL"
-    },
-    "isEstimation": true,
-    "skipped": true,
-    "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital | ADX=19.4 < 20.8 (Adaptive Chop filter) | Entry within 0.45x ATR of major opposing S/R | RSI=76.8 > 60.0 (Upward-surge SHORT guard)",
-    "option": {
-      "symbol": "P-BTC-46600-121226",
-      "strike": 46600.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.42)",
-      "mark_price": 291.3,
-      "buy_zone": "$291.3 - $296.0",
-      "tp1_price": 393.8,
-      "tp1_pct": "+35.2%",
-      "target_price": 519.4,
-      "target_pct": "+78.3%",
-      "stop_price": 203.9,
-      "eff_delta": 0.45,
-      "mark_iv": 46.4,
-      "iv_rating": "FAIR (IV 46.4% \u00b7 Calibrated)",
-      "iv_badge": "\ud83d\udfe1 FAIR"
-    },
-    "session": {
-      "name": "New York Session (19:00 - 02:30 IST)",
-      "code": "NEW_YORK",
-      "flag": "\ud83d\udd25",
-      "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-      "tp_bias": "Maximum DOEV Runner Potential"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 291.3,
-    "barsHeld": 9,
-    "reached_tp1": true,
-    "trailed_stop": 46525.0,
-    "locked_tier2": true
-  },
+  "active_trade": null,
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
     "date": "2026-12-11",
@@ -88,83 +12,7 @@
   "last_trade_time": 1796985986,
   "last_trade_direction": "SHORT",
   "active_trades": {
-    "BTC": {
-      "id": "cloud_btc_v24_sr_short_1797012900",
-      "name": "BTC Bearish Major S/R (9x) Rejection (V24 S/R+TL)",
-      "asset": "BTC",
-      "direction": "SHORT",
-      "time": 1797012900,
-      "entry": 46820.0,
-      "tp": 46296.0,
-      "tp1": 46525.0,
-      "sl": 46525.0,
-      "initial_sl": 47148.0,
-      "slDist": 328.0,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 76.8,
-      "rvol": 0.62,
-      "quantScore": 78,
-      "adx": 19.4,
-      "mc_win_odds": 38.4,
-      "vwapZ": 0.74,
-      "squeezeFired": false,
-      "fundingRate": 0.001885,
-      "oiChange6h": -2529070.92,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-        "cur_price": 46782.5,
-        "ema20": 46842.36,
-        "ema50": 47359.87
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-        "cur_price": 46782.5,
-        "ema20": 47504.73,
-        "ema50": 49623.95
-      },
-      "rationale": {
-        "pattern": "Bearish Major S/R (9x) Rejection",
-        "levelTested": "Major Resistance $46,988 (9 touches)",
-        "confirmation": "Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI 76.8)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 38.4% \u00b7 ADX 19.4 \u00b7 VWAP Z +0.74 \u00b7 0.62x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital | ADX=19.4 < 20.8 (Adaptive Chop filter) | Entry within 0.45x ATR of major opposing S/R | RSI=76.8 > 60.0 (Upward-surge SHORT guard)",
-      "option": {
-        "symbol": "P-BTC-46600-121226",
-        "strike": 46600.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.42)",
-        "mark_price": 291.3,
-        "buy_zone": "$291.3 - $296.0",
-        "tp1_price": 393.8,
-        "tp1_pct": "+35.2%",
-        "target_price": 519.4,
-        "target_pct": "+78.3%",
-        "stop_price": 203.9,
-        "eff_delta": 0.45,
-        "mark_iv": 46.4,
-        "iv_rating": "FAIR (IV 46.4% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "New York Session (19:00 - 02:30 IST)",
-        "code": "NEW_YORK",
-        "flag": "\ud83d\udd25",
-        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-        "tp_bias": "Maximum DOEV Runner Potential"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 291.3,
-      "barsHeld": 9,
-      "reached_tp1": true,
-      "trailed_stop": 46525.0,
-      "locked_tier2": true
-    },
+    "BTC": null,
     "ETH": {
       "id": "cloud_eth_v24_sr_short_1797019200",
       "name": "ETH Bearish Major S/R (5x) Rejection (V24 S/R+TL)",
@@ -241,7 +89,7 @@
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_sr_short_1797012900",
-  "last_trade_time_BTC": 1797011443,
+  "last_trade_time_BTC": 1797021148,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1797019200",
   "last_trade_time_ETH": 1797011444,
@@ -274,11 +122,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 39,
-      "wins": 20,
+      "total_reviewed": 40,
+      "wins": 21,
       "losses": 17,
       "timeouts": 2,
-      "streak": -4
+      "streak": 1
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -287,7 +135,7 @@
         "timeouts": 0
       },
       "SR_BOUNCE": {
-        "wins": 5,
+        "wins": 6,
         "losses": 1,
         "timeouts": 1
       },
@@ -334,7 +182,7 @@
         "timeouts": 0
       },
       "New York Session (19:00 - 02:30 IST)": {
-        "wins": 5,
+        "wins": 6,
         "losses": 6,
         "timeouts": 1
       },
@@ -355,6 +203,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "02:02 AM \u00b7 12 Dec 2026 IST",
+        "trade_id": "cloud_btc_v24_sr_short_1797012900",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "SR_BOUNCE",
+        "session": "New York Session (19:00 - 02:30 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+        "param_change": "Hold current gates",
+        "adx": 19.4,
+        "rvol": 0.62
+      },
       {
         "time_ist": "11:20 PM \u00b7 11 Dec 2026 IST",
         "trade_id": "cloud_eth_v22_fvg_short_1797009300",
@@ -760,23 +622,9 @@
         "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
         "adx": 21.5,
         "rvol": 1.51
-      },
-      {
-        "time_ist": "09:06 AM \u00b7 09 Dec 2026 IST",
-        "trade_id": "cloud_eth_v24_sr_short_1796753700",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "SR_BOUNCE",
-        "session": "New York Session (19:00 - 02:30 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
-        "param_change": "Hold current gates",
-        "adx": 30.3,
-        "rvol": 0.93
       }
     ],
-    "updated_at": "2026-12-11T17:50:44.472372+00:00",
+    "updated_at": "2026-12-11T20:32:28.307902+00:00",
     "adx_band_version": 2
   }
 }

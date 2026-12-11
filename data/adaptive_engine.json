@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 39,
-    "wins": 20,
+    "total_reviewed": 40,
+    "wins": 21,
     "losses": 17,
     "timeouts": 2,
-    "streak": -4
+    "streak": 1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -30,7 +30,7 @@
       "timeouts": 0
     },
     "SR_BOUNCE": {
-      "wins": 5,
+      "wins": 6,
       "losses": 1,
       "timeouts": 1
     },
@@ -77,7 +77,7 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 5,
+      "wins": 6,
       "losses": 6,
       "timeouts": 1
     },
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:02 AM \u00b7 12 Dec 2026 IST",
+      "trade_id": "cloud_btc_v24_sr_short_1797012900",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 19.4,
+      "rvol": 0.62
+    },
     {
       "time_ist": "11:20 PM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_eth_v22_fvg_short_1797009300",
@@ -503,22 +517,8 @@
       "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
       "adx": 21.5,
       "rvol": 1.51
-    },
-    {
-      "time_ist": "09:06 AM \u00b7 09 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_sr_short_1796753700",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "SR_BOUNCE",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 30.3,
-      "rvol": 0.93
     }
   ],
-  "updated_at": "2026-12-11T17:50:44.472372+00:00",
+  "updated_at": "2026-12-11T20:32:28.307902+00:00",
   "adx_band_version": 2
 }
