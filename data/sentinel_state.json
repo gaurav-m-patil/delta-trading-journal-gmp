@@ -13,90 +13,14 @@
   "last_trade_direction": "SHORT",
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v22_dispob_short_1796964300",
-      "name": "ETH Bearish 4H+1H Displacement OB (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1796964300,
-      "entry": 1451.1,
-      "tp": 1434.85,
-      "tp1": 1441.96,
-      "sl": 1441.96,
-      "initial_sl": 1461.26,
-      "slDist": 10.16,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 47.4,
-      "rvol": 0.69,
-      "quantScore": 84,
-      "adx": 25.6,
-      "mc_win_odds": 47.3,
-      "vwapZ": -0.24,
-      "squeezeFired": false,
-      "fundingRate": 0.002961,
-      "oiChange6h": 1969468.84,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1453.8,
-        "ema20": 1460.0,
-        "ema50": 1462.76
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1453.8,
-        "ema20": 1461.28,
-        "ema50": 1495.05
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H Displacement OB",
-        "levelTested": "Bearish Displacement OB ($1,452.25-$1,459.80)",
-        "confirmation": "Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 84/100 \u00b7 TM Odds 47.3% \u00b7 ADX 25.6 \u00b7 VWAP Z -0.24 \u00b7 0.69x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "Entry within 0.45x ATR of major opposing S/R",
-      "option": {
-        "symbol": "P-ETH-1450-111226",
-        "strike": 1450.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.44)",
-        "mark_price": 8.2,
-        "buy_zone": "$8.2 - $8.5",
-        "tp1_price": 11.3,
-        "tp1_pct": "+38.4%",
-        "target_price": 15.2,
-        "target_pct": "+85.4%",
-        "stop_price": 5.7,
-        "eff_delta": 0.46,
-        "mark_iv": 60.6,
-        "iv_rating": "FAIR (IV 60.6% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 8.2,
-      "barsHeld": 6,
-      "reached_tp1": true,
-      "trailed_stop": 1441.96,
-      "locked_tier2": true
-    },
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1796956200",
   "last_trade_time_BTC": 1796958505,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v22_dispob_short_1796964300",
-  "last_trade_time_ETH": 1796962470,
+  "last_trade_time_ETH": 1796969185,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v22_dispob_long_1796912100",
   "last_trade_time_XAUT": 1796914949,
@@ -126,11 +50,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 27,
-      "wins": 14,
+      "total_reviewed": 28,
+      "wins": 15,
       "losses": 11,
       "timeouts": 2,
-      "streak": -1
+      "streak": 1
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -149,7 +73,7 @@
         "timeouts": 1
       },
       "DISP_OB": {
-        "wins": 1,
+        "wins": 2,
         "losses": 1,
         "timeouts": 0
       },
@@ -191,7 +115,7 @@
         "timeouts": 1
       },
       "Asia Session (05:30 - 13:30 IST)": {
-        "wins": 4,
+        "wins": 5,
         "losses": 3,
         "timeouts": 1
       },
@@ -207,6 +131,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "11:36 AM \u00b7 11 Dec 2026 IST",
+        "trade_id": "cloud_eth_v22_dispob_short_1796964300",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "DISP_OB",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
+        "param_change": "Hold current gates",
+        "adx": 25.6,
+        "rvol": 0.69
+      },
       {
         "time_ist": "09:44 AM \u00b7 11 Dec 2026 IST",
         "trade_id": "cloud_eth_v20a_smc_short_1796959800",
@@ -586,7 +524,7 @@
         "rvol": 1.41
       }
     ],
-    "updated_at": "2026-12-11T04:14:29.945145+00:00",
+    "updated_at": "2026-12-11T06:06:25.233150+00:00",
     "adx_band_version": 2
   }
 }
