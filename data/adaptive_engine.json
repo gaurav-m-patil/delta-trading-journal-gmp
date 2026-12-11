@@ -1,12 +1,12 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 19.25,
+      "adx_min": 20.0,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
     "ETH": {
-      "adx_min": 20.25,
+      "adx_min": 21.0,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 35,
+    "total_reviewed": 37,
     "wins": 20,
-    "losses": 13,
+    "losses": 15,
     "timeouts": 2,
-    "streak": 3
+    "streak": -2
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -41,7 +41,7 @@
     },
     "DISP_OB": {
       "wins": 2,
-      "losses": 1,
+      "losses": 3,
       "timeouts": 0
     },
     "FVG_MIT": {
@@ -78,7 +78,7 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 5,
-      "losses": 2,
+      "losses": 4,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -98,6 +98,34 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "09:54 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v22_dispob_short_1797004800",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "DISP_OB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 20.0); raised ETH ADX floor to 21.0.",
+      "param_change": "ADX 20.25->21.0",
+      "adx": 20.0,
+      "rvol": 0.96
+    },
+    {
+      "time_ist": "09:54 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_btc_v22_dispob_short_1797004800",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "DISP_OB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 19.3); raised BTC ADX floor to 20.0.",
+      "param_change": "ADX 19.25->20.0",
+      "adx": 19.3,
+      "rvol": 1.17
+    },
     {
       "time_ist": "07:42 PM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_btc_v20a_smc_short_1796994000",
@@ -489,36 +517,8 @@
       "param_change": "Hold current gates",
       "adx": 24.0,
       "rvol": 0.8
-    },
-    {
-      "time_ist": "05:24 PM \u00b7 05 Dec 2026 IST",
-      "trade_id": "cloud_btc_v20a_pb_short_1796467500",
-      "asset": "BTC",
-      "engine": "V20-A 15m",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when {'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'} reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 22.7,
-      "rvol": 2.72
-    },
-    {
-      "time_ist": "03:50 PM \u00b7 05 Dec 2026 IST",
-      "trade_id": "cloud_eth_v20a_pb_short_1796462100",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 24.2); raised ETH ADX floor to 22.75.",
-      "param_change": "ADX 22.0->22.75",
-      "adx": 24.2,
-      "rvol": 3.17
     }
   ],
-  "updated_at": "2026-12-11T14:12:25.683873+00:00",
+  "updated_at": "2026-12-11T16:24:26.453442+00:00",
   "adx_band_version": 2
 }

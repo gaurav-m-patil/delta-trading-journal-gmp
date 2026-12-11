@@ -1,78 +1,6 @@
 {
   "last_alerted_trade_id": "cloud_btc_v22_dispob_short_1797004800",
-  "active_trade": {
-    "id": "cloud_btc_v22_dispob_short_1797004800",
-    "name": "BTC Bearish 4H+1H Displacement OB (V24 S/R+TL)",
-    "asset": "BTC",
-    "direction": "SHORT",
-    "time": 1797004800,
-    "entry": 46568.0,
-    "tp": 46046.0,
-    "tp1": 46275.0,
-    "sl": 46894.0,
-    "initial_sl": 46894.0,
-    "slDist": 326.0,
-    "uncappedRunner": true,
-    "rr": "1:1.60 (Fast Profit Lock)",
-    "rsi": 47.9,
-    "rvol": 1.17,
-    "quantScore": 82,
-    "adx": 19.3,
-    "mc_win_odds": 49.3,
-    "vwapZ": 0.03,
-    "squeezeFired": false,
-    "fundingRate": 0.000673,
-    "oiChange6h": 2257213.56,
-    "htf_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-      "cur_price": 46709.5,
-      "ema20": 46835.06,
-      "ema50": 47398.34
-    },
-    "htf_4h_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-      "cur_price": 46709.5,
-      "ema20": 47497.77,
-      "ema50": 49621.09
-    },
-    "rationale": {
-      "pattern": "Bearish 4H+1H Displacement OB",
-      "levelTested": "Bearish Displacement OB ($46,478-$46,687)",
-      "confirmation": "Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
-      "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-      "absorption": "V20-A Quant 82/100 \u00b7 TM Odds 49.3% \u00b7 ADX 19.3 \u00b7 VWAP Z +0.03 \u00b7 1.17x RVOL"
-    },
-    "option": {
-      "symbol": "P-BTC-46600-121226",
-      "strike": 46600.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-      "mark_price": 421.4,
-      "buy_zone": "$420.0 - $423.0",
-      "tp1_price": 539.4,
-      "tp1_pct": "+28.0%",
-      "target_price": 665.3,
-      "target_pct": "+57.9%",
-      "stop_price": 295.0,
-      "eff_delta": 0.48,
-      "mark_iv": 54.8,
-      "iv_rating": "FAIR (IV 54.8% \u00b7 Calibrated)",
-      "iv_badge": "\ud83d\udfe1 FAIR"
-    },
-    "session": {
-      "name": "New York Session (19:00 - 02:30 IST)",
-      "code": "NEW_YORK",
-      "flag": "\ud83d\udd25",
-      "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-      "tp_bias": "Maximum DOEV Runner Potential"
-    },
-    "outcome": "ACTIVE",
-    "skipped": true,
-    "isEstimation": true,
-    "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-    "optionEntryLockedMark": 421.4
-  },
+  "active_trade": null,
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
     "date": "2026-12-11",
@@ -84,159 +12,15 @@
   "last_trade_time": 1796985986,
   "last_trade_direction": "SHORT",
   "active_trades": {
-    "BTC": {
-      "id": "cloud_btc_v22_dispob_short_1797004800",
-      "name": "BTC Bearish 4H+1H Displacement OB (V24 S/R+TL)",
-      "asset": "BTC",
-      "direction": "SHORT",
-      "time": 1797004800,
-      "entry": 46568.0,
-      "tp": 46046.0,
-      "tp1": 46275.0,
-      "sl": 46894.0,
-      "initial_sl": 46894.0,
-      "slDist": 326.0,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 47.9,
-      "rvol": 1.17,
-      "quantScore": 82,
-      "adx": 19.3,
-      "mc_win_odds": 49.3,
-      "vwapZ": 0.03,
-      "squeezeFired": false,
-      "fundingRate": 0.000673,
-      "oiChange6h": 2257213.56,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-        "cur_price": 46709.5,
-        "ema20": 46835.06,
-        "ema50": 47398.34
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-        "cur_price": 46709.5,
-        "ema20": 47497.77,
-        "ema50": 49621.09
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H Displacement OB",
-        "levelTested": "Bearish Displacement OB ($46,478-$46,687)",
-        "confirmation": "Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 82/100 \u00b7 TM Odds 49.3% \u00b7 ADX 19.3 \u00b7 VWAP Z +0.03 \u00b7 1.17x RVOL"
-      },
-      "option": {
-        "symbol": "P-BTC-46600-121226",
-        "strike": 46600.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-        "mark_price": 421.4,
-        "buy_zone": "$420.0 - $423.0",
-        "tp1_price": 539.4,
-        "tp1_pct": "+28.0%",
-        "target_price": 665.3,
-        "target_pct": "+57.9%",
-        "stop_price": 295.0,
-        "eff_delta": 0.48,
-        "mark_iv": 54.8,
-        "iv_rating": "FAIR (IV 54.8% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "New York Session (19:00 - 02:30 IST)",
-        "code": "NEW_YORK",
-        "flag": "\ud83d\udd25",
-        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-        "tp_bias": "Maximum DOEV Runner Potential"
-      },
-      "outcome": "ACTIVE",
-      "skipped": true,
-      "isEstimation": true,
-      "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 421.4
-    },
-    "ETH": {
-      "id": "cloud_eth_v22_dispob_short_1797004800",
-      "name": "ETH Bearish 4H+1H Displacement OB (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797004800,
-      "entry": 1438.5,
-      "tp": 1422.39,
-      "tp1": 1429.44,
-      "sl": 1448.57,
-      "initial_sl": 1448.57,
-      "slDist": 10.07,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 43.6,
-      "rvol": 0.96,
-      "quantScore": 78,
-      "adx": 20.0,
-      "mc_win_odds": 49.4,
-      "vwapZ": -0.41,
-      "squeezeFired": false,
-      "fundingRate": -0.000802,
-      "oiChange6h": 1013070.81,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1440.65,
-        "ema20": 1448.05,
-        "ema50": 1456.13
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1440.65,
-        "ema20": 1455.7,
-        "ema50": 1491.37
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H Displacement OB",
-        "levelTested": "Bearish Displacement OB ($1,439.45-$1,446.75)",
-        "confirmation": "Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 49.4% \u00b7 ADX 20.0 \u00b7 VWAP Z -0.41 \u00b7 0.96x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital | ADX=20.0 < 20.2 (Adaptive Chop filter) | Entry within 0.45x ATR of major opposing S/R | RSI=43.6 < 44.0 (Oversold-bottom SHORT guard)",
-      "option": {
-        "symbol": "P-ETH-1440-121226",
-        "strike": 1440.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.48)",
-        "mark_price": 15.1,
-        "buy_zone": "$15.0 - $15.3",
-        "tp1_price": 19.3,
-        "tp1_pct": "+28.0%",
-        "target_price": 22.8,
-        "target_pct": "+51.0%",
-        "stop_price": 10.6,
-        "eff_delta": 0.5,
-        "mark_iv": 58.8,
-        "iv_rating": "FAIR (IV 58.8% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "New York Session (19:00 - 02:30 IST)",
-        "code": "NEW_YORK",
-        "flag": "\ud83d\udd25",
-        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-        "tp_bias": "Maximum DOEV Runner Potential"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 15.1
-    },
+    "BTC": null,
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v22_dispob_short_1797004800",
-  "last_trade_time_BTC": 1796998345,
+  "last_trade_time_BTC": 1797006265,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v22_dispob_short_1797004800",
-  "last_trade_time_ETH": 1796997868,
+  "last_trade_time_ETH": 1797006266,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v22_dispob_long_1796912100",
   "last_trade_time_XAUT": 1796914949,
@@ -250,12 +34,12 @@
   "adaptive_engine": {
     "params": {
       "BTC": {
-        "adx_min": 19.25,
+        "adx_min": 20.0,
         "rvol_max": 3.25,
         "mc_min_odds": 25.0
       },
       "ETH": {
-        "adx_min": 20.25,
+        "adx_min": 21.0,
         "rvol_max": 3.25,
         "mc_min_odds": 25.0
       },
@@ -266,11 +50,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 35,
+      "total_reviewed": 37,
       "wins": 20,
-      "losses": 13,
+      "losses": 15,
       "timeouts": 2,
-      "streak": 3
+      "streak": -2
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -290,7 +74,7 @@
       },
       "DISP_OB": {
         "wins": 2,
-        "losses": 1,
+        "losses": 3,
         "timeouts": 0
       },
       "FVG_MIT": {
@@ -327,7 +111,7 @@
       },
       "New York Session (19:00 - 02:30 IST)": {
         "wins": 5,
-        "losses": 2,
+        "losses": 4,
         "timeouts": 1
       },
       "Asia Session (05:30 - 13:30 IST)": {
@@ -347,6 +131,34 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "09:54 PM \u00b7 11 Dec 2026 IST",
+        "trade_id": "cloud_eth_v22_dispob_short_1797004800",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "DISP_OB",
+        "session": "New York Session (19:00 - 02:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 20.0); raised ETH ADX floor to 21.0.",
+        "param_change": "ADX 20.25->21.0",
+        "adx": 20.0,
+        "rvol": 0.96
+      },
+      {
+        "time_ist": "09:54 PM \u00b7 11 Dec 2026 IST",
+        "trade_id": "cloud_btc_v22_dispob_short_1797004800",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "DISP_OB",
+        "session": "New York Session (19:00 - 02:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 19.3); raised BTC ADX floor to 20.0.",
+        "param_change": "ADX 19.25->20.0",
+        "adx": 19.3,
+        "rvol": 1.17
+      },
       {
         "time_ist": "07:42 PM \u00b7 11 Dec 2026 IST",
         "trade_id": "cloud_btc_v20a_smc_short_1796994000",
@@ -738,37 +550,9 @@
         "param_change": "Hold current gates",
         "adx": 24.0,
         "rvol": 0.8
-      },
-      {
-        "time_ist": "05:24 PM \u00b7 05 Dec 2026 IST",
-        "trade_id": "cloud_btc_v20a_pb_short_1796467500",
-        "asset": "BTC",
-        "engine": "V20-A 15m",
-        "setup": "5M_SCALP",
-        "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when {'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'} reversed; BE lock validated.",
-        "param_change": "Hold current gates",
-        "adx": 22.7,
-        "rvol": 2.72
-      },
-      {
-        "time_ist": "03:50 PM \u00b7 05 Dec 2026 IST",
-        "trade_id": "cloud_eth_v20a_pb_short_1796462100",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "5M_SCALP",
-        "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
-        "outcome": "LOSS",
-        "root_cause": "CHOP_LOW_ADX",
-        "lesson": "Choppy entry (ADX 24.2); raised ETH ADX floor to 22.75.",
-        "param_change": "ADX 22.0->22.75",
-        "adx": 24.2,
-        "rvol": 3.17
       }
     ],
-    "updated_at": "2026-12-11T14:12:25.683873+00:00",
+    "updated_at": "2026-12-11T16:24:26.453442+00:00",
     "adx_band_version": 2
   }
 }
