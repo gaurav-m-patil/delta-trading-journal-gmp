@@ -158,90 +158,14 @@
       "optionEntryLockedMark": 627.7,
       "barsHeld": 3
     },
-    "ETH": {
-      "id": "cloud_eth_v24_tl_short_1796989500",
-      "name": "ETH Bearish Dynamic Trendline Rejection (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1796989500,
-      "entry": 1458.8,
-      "tp": 1444.62,
-      "tp1": 1450.82,
-      "sl": 1450.82,
-      "initial_sl": 1467.66,
-      "slDist": 8.86,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 69.5,
-      "rvol": 0.47,
-      "quantScore": 72,
-      "adx": 23.4,
-      "mc_win_odds": 43.5,
-      "vwapZ": 1.23,
-      "squeezeFired": false,
-      "fundingRate": 0.00358,
-      "oiChange6h": 1934342.27,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1456.95,
-        "ema20": 1455.17,
-        "ema50": 1459.84
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1456.95,
-        "ema20": 1459.04,
-        "ema50": 1493.44
-      },
-      "rationale": {
-        "pattern": "Bearish Dynamic Trendline Rejection",
-        "levelTested": "Descending Resistance Trendline ($1,459.98)",
-        "confirmation": "Lower-high trendline rejection in 4H+1H BEARISH trend (RSI 69.5)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 72/100 \u00b7 TM Odds 43.5% \u00b7 ADX 23.4 \u00b7 VWAP Z +1.23 \u00b7 0.47x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital | Entry within 0.45x ATR of major opposing S/R | RSI=69.5 > 60.0 (Upward-surge SHORT guard)",
-      "option": {
-        "symbol": "P-ETH-1450-121226",
-        "strike": 1450.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.44)",
-        "mark_price": 18.1,
-        "buy_zone": "$17.9 - $18.2",
-        "tp1_price": 23.2,
-        "tp1_pct": "+28.0%",
-        "target_price": 27.2,
-        "target_pct": "+50.0%",
-        "stop_price": 12.7,
-        "eff_delta": 0.45,
-        "mark_iv": 71.5,
-        "iv_rating": "FAIR (IV 71.5% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 18.1,
-      "barsHeld": 4,
-      "reached_tp1": true,
-      "trailed_stop": 1450.82,
-      "locked_tier2": true
-    },
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1796990400",
   "last_trade_time_BTC": 1796988043,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_short_1796989500",
-  "last_trade_time_ETH": 1796987906,
+  "last_trade_time_ETH": 1796992467,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v22_dispob_long_1796912100",
   "last_trade_time_XAUT": 1796914949,
@@ -271,11 +195,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 32,
-      "wins": 17,
+      "total_reviewed": 33,
+      "wins": 18,
       "losses": 13,
       "timeouts": 2,
-      "streak": -2
+      "streak": 1
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -289,7 +213,7 @@
         "timeouts": 1
       },
       "TL_BOUNCE": {
-        "wins": 4,
+        "wins": 5,
         "losses": 4,
         "timeouts": 1
       },
@@ -341,7 +265,7 @@
         "timeouts": 1
       },
       "London Session (13:30 - 19:00 IST)": {
-        "wins": 1,
+        "wins": 2,
         "losses": 3,
         "timeouts": 0
       },
@@ -352,6 +276,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "06:04 PM \u00b7 11 Dec 2026 IST",
+        "trade_id": "cloud_eth_v24_tl_short_1796989500",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "TL_BOUNCE",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+        "param_change": "Hold current gates",
+        "adx": 23.4,
+        "rvol": 0.47
+      },
       {
         "time_ist": "04:50 PM \u00b7 11 Dec 2026 IST",
         "trade_id": "cloud_btc_v24_tl_short_1796985000",
@@ -757,23 +695,9 @@
         "param_change": "ADX 21.75->22.0",
         "adx": 27.5,
         "rvol": 1.18
-      },
-      {
-        "time_ist": "11:34 PM \u00b7 04 Dec 2026 IST",
-        "trade_id": "cloud_btc_v20a_smc_short_1796394600",
-        "asset": "BTC",
-        "engine": "V20-A 15m",
-        "setup": "5M_SCALP",
-        "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
-        "outcome": "WIN",
-        "root_cause": "CLEAN_TREND_CAPTURE",
-        "lesson": "Clean 5M_SCALP win (3W streak); gently relaxed BTC gates.",
-        "param_change": "ADX 22.0->21.75, RVOL 3.2->3.25, MC 25.0%->24.5%",
-        "adx": 23.1,
-        "rvol": 1.73
       }
     ],
-    "updated_at": "2026-12-11T11:20:43.388048+00:00",
+    "updated_at": "2026-12-11T12:34:27.614003+00:00",
     "adx_band_version": 2
   }
 }

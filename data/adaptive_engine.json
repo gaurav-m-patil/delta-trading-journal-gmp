@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 32,
-    "wins": 17,
+    "total_reviewed": 33,
+    "wins": 18,
     "losses": 13,
     "timeouts": 2,
-    "streak": -2
+    "streak": 1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -35,7 +35,7 @@
       "timeouts": 1
     },
     "TL_BOUNCE": {
-      "wins": 4,
+      "wins": 5,
       "losses": 4,
       "timeouts": 1
     },
@@ -87,7 +87,7 @@
       "timeouts": 1
     },
     "London Session (13:30 - 19:00 IST)": {
-      "wins": 1,
+      "wins": 2,
       "losses": 3,
       "timeouts": 0
     },
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "06:04 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_tl_short_1796989500",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "TL_BOUNCE",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 23.4,
+      "rvol": 0.47
+    },
     {
       "time_ist": "04:50 PM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_btc_v24_tl_short_1796985000",
@@ -503,22 +517,8 @@
       "param_change": "ADX 21.75->22.0",
       "adx": 27.5,
       "rvol": 1.18
-    },
-    {
-      "time_ist": "11:34 PM \u00b7 04 Dec 2026 IST",
-      "trade_id": "cloud_btc_v20a_smc_short_1796394600",
-      "asset": "BTC",
-      "engine": "V20-A 15m",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
-      "outcome": "WIN",
-      "root_cause": "CLEAN_TREND_CAPTURE",
-      "lesson": "Clean 5M_SCALP win (3W streak); gently relaxed BTC gates.",
-      "param_change": "ADX 22.0->21.75, RVOL 3.2->3.25, MC 25.0%->24.5%",
-      "adx": 23.1,
-      "rvol": 1.73
     }
   ],
-  "updated_at": "2026-12-11T11:20:43.388048+00:00",
+  "updated_at": "2026-12-11T12:34:27.614003+00:00",
   "adx_band_version": 2
 }
