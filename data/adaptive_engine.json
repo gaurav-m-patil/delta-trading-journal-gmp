@@ -6,7 +6,7 @@
       "mc_min_odds": 25.0
     },
     "ETH": {
-      "adx_min": 19.25,
+      "adx_min": 19.5,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 26,
+    "total_reviewed": 27,
     "wins": 14,
-    "losses": 10,
+    "losses": 11,
     "timeouts": 2,
-    "streak": 4
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -53,6 +53,11 @@
       "wins": 0,
       "losses": 1,
       "timeouts": 0
+    },
+    "SMC_SweepDisp": {
+      "wins": 0,
+      "losses": 1,
+      "timeouts": 0
     }
   },
   "session_stats": {
@@ -78,7 +83,7 @@
     },
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 4,
-      "losses": 2,
+      "losses": 3,
       "timeouts": 1
     },
     "London Session (13:30 - 19:00 IST)": {
@@ -93,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "09:44 AM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v20a_smc_short_1796959800",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SMC_SweepDisp",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "SMC_SweepDisp stopped in Asia Session (05:30 - 13:30 IST); nudged ETH ADX floor to 19.5.",
+      "param_change": "ADX 19.25->19.5",
+      "adx": 29.5,
+      "rvol": 1.1
+    },
     {
       "time_ist": "08:38 AM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_eth_v22_fvg_short_1796951700",
@@ -458,6 +477,6 @@
       "rvol": 1.41
     }
   ],
-  "updated_at": "2026-12-11T03:08:26.848773+00:00",
+  "updated_at": "2026-12-11T04:14:29.945145+00:00",
   "adx_band_version": 2
 }
