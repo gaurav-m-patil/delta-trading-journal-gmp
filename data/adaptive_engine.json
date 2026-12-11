@@ -1,7 +1,7 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 20.75,
+      "adx_min": 21.5,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 41,
+    "total_reviewed": 42,
     "wins": 21,
-    "losses": 18,
+    "losses": 19,
     "timeouts": 2,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -36,7 +36,7 @@
     },
     "TL_BOUNCE": {
       "wins": 5,
-      "losses": 4,
+      "losses": 5,
       "timeouts": 1
     },
     "DISP_OB": {
@@ -93,11 +93,25 @@
     },
     "Off-Hours Drift (02:30 - 05:30 IST)": {
       "wins": 0,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:22 AM \u00b7 12 Dec 2026 IST",
+      "trade_id": "cloud_btc_v24_tl_short_1797026400",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "TL_BOUNCE",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 11.7); raised BTC ADX floor to 21.5.",
+      "param_change": "ADX 20.75->21.5",
+      "adx": 11.7,
+      "rvol": 0.36
+    },
     {
       "time_ist": "04:00 AM \u00b7 12 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_sr_short_1797019200",
@@ -503,22 +517,8 @@
       "param_change": "Hold current gates",
       "adx": 13.7,
       "rvol": 1.78
-    },
-    {
-      "time_ist": "03:52 PM \u00b7 09 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_sr_short_1796802300",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "SR_BOUNCE",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 22.1); raised ETH ADX floor to 19.25.",
-      "param_change": "ADX 18.5->19.25",
-      "adx": 22.1,
-      "rvol": 0.58
     }
   ],
-  "updated_at": "2026-12-11T22:30:44.060542+00:00",
+  "updated_at": "2026-12-11T22:52:35.839481+00:00",
   "adx_band_version": 2
 }
