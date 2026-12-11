@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 07:46:32 UTC",
+  "generated_at": "2026-12-11 10:28:28 UTC",
   "wallet_txs": [
     {
       "balance": "46.89336629",
@@ -21,6 +21,88 @@
     }
   ],
   "orders": [
+    {
+      "actual_fee_rate": null,
+      "options_premium_amount": null,
+      "stop_trigger_method": null,
+      "state": "cancelled",
+      "cancellation_reason": "cancelled_by_user",
+      "time_in_force": "gtc",
+      "credits_used": "0",
+      "bracket_take_profit_limit_price": null,
+      "trail_amount": null,
+      "post_offers_fee_rate": null,
+      "product_symbol": "P-BTC-46800-111226",
+      "bracket_order": null,
+      "limit_price": "95",
+      "average_fill_price": null,
+      "options_index_price": null,
+      "reduce_only": false,
+      "side": "buy",
+      "product": {
+        "id": 170568,
+        "symbol": "P-BTC-46800-111226",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "final_fee": null,
+      "client_order_id": null,
+      "margin_mode": "isolated",
+      "fees_calculated": null,
+      "bracket_stop_loss_limit_price": null,
+      "paid_commission": "0",
+      "product_id": 170568,
+      "scalper_size": null,
+      "fee_reason": null,
+      "referral_fee_discount": null,
+      "options_premium_cap": null,
+      "applied_fee_rate": null,
+      "fee_by_voucher": null,
+      "quote_size": null,
+      "updated_at": "2026-12-11T10:26:43.178997Z",
+      "stop_price": null,
+      "created_at": "2026-12-11T10:26:19.518403Z",
+      "size": 1798,
+      "mmp": "disabled",
+      "bracket_stop_loss_price": null,
+      "stop_order_type": null,
+      "id": 1769079576,
+      "order_type": "limit_order",
+      "bracket_trail_amount": null,
+      "gst_rate": null,
+      "meta_data": {
+        "ip": "136.226.232.124",
+        "net_pnl": "0",
+        "order_source": "place_order",
+        "otc": false,
+        "source": "desktop"
+      },
+      "user_id": 27404882,
+      "unfilled_size": 1798,
+      "bracket_take_profit_price": null,
+      "commission": "0"
+    },
     {
       "gst_rate": null,
       "state": "closed",
