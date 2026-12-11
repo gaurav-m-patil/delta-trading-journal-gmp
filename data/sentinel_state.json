@@ -73,7 +73,7 @@
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
     "date": "2026-12-11",
-    "trades_given": 1,
+    "trades_given": 2,
     "wins": 0,
     "losses": 0
   },
@@ -149,16 +149,86 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 374.6
+      "optionEntryLockedMark": 374.6,
+      "barsHeld": 3
     },
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v22_fvg_short_1796951700",
+      "name": "ETH Bearish 4H+1H FVG Mitigation (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1796951700,
+      "entry": 1454.5,
+      "tp": 1438.21,
+      "tp1": 1445.34,
+      "sl": 1464.68,
+      "initial_sl": 1464.68,
+      "slDist": 10.18,
+      "uncappedRunner": true,
+      "rr": "1:1.60 (Fast Profit Lock)",
+      "rsi": 44.4,
+      "rvol": 1.47,
+      "quantScore": 92,
+      "adx": 25.9,
+      "mc_win_odds": 51.3,
+      "vwapZ": -0.05,
+      "squeezeFired": false,
+      "fundingRate": 0.005376,
+      "oiChange6h": -1061924.54,
+      "htf_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
+        "cur_price": 1454.15,
+        "ema20": 1464.4,
+        "ema50": 1464.5
+      },
+      "htf_4h_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
+        "cur_price": 1454.15,
+        "ema20": 1462.61,
+        "ema50": 1495.79
+      },
+      "rationale": {
+        "pattern": "Bearish 4H+1H FVG Mitigation",
+        "levelTested": "15m Bearish FVG ($1,453.00-$1,460.45)",
+        "confirmation": "Mitigated institutional FVG imbalance in 4H+1H BEARISH trend (RSI 44.4)",
+        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
+        "absorption": "V20-A Quant 92/100 \u00b7 TM Odds 51.3% \u00b7 ADX 25.9 \u00b7 VWAP Z -0.05 \u00b7 1.47x RVOL"
+      },
+      "option": {
+        "symbol": "P-ETH-1450-111226",
+        "strike": 1450.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
+        "mark_price": 10.7,
+        "buy_zone": "$10.7 - $10.9",
+        "tp1_price": 13.8,
+        "tp1_pct": "+29.0%",
+        "target_price": 17.6,
+        "target_pct": "+64.5%",
+        "stop_price": 7.5,
+        "eff_delta": 0.46,
+        "mark_iv": 66.2,
+        "iv_rating": "FAIR (IV 66.2% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR"
+      },
+      "session": {
+        "name": "Asia Session (05:30 - 13:30 IST)",
+        "code": "ASIA",
+        "flag": "\ud83c\udf10",
+        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
+        "tp_bias": "Scalp Focus (TP1 priority)"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 10.7
+    },
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v22_fvg_short_1796950800",
   "last_trade_time_BTC": 1796951789,
   "last_trade_direction_BTC": "SHORT",
-  "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1796802300",
-  "last_trade_time_ETH": 1796811749,
+  "last_alerted_trade_id_ETH": "cloud_eth_v22_fvg_short_1796951700",
+  "last_trade_time_ETH": 1796953348,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v22_dispob_long_1796912100",
   "last_trade_time_XAUT": 1796914949,
