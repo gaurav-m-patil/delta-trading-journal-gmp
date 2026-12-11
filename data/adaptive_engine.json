@@ -1,12 +1,12 @@
 {
   "params": {
     "BTC": {
-      "adx_min": 20.0,
+      "adx_min": 20.75,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
     "ETH": {
-      "adx_min": 21.0,
+      "adx_min": 21.75,
       "rvol_max": 3.25,
       "mc_min_odds": 25.0
     },
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 37,
+    "total_reviewed": 39,
     "wins": 20,
-    "losses": 15,
+    "losses": 17,
     "timeouts": 2,
-    "streak": -2
+    "streak": -4
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -41,12 +41,12 @@
     },
     "DISP_OB": {
       "wins": 2,
-      "losses": 3,
+      "losses": 4,
       "timeouts": 0
     },
     "FVG_MIT": {
       "wins": 2,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 0
     },
     "LIQ_SWEEP": {
@@ -78,7 +78,7 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 5,
-      "losses": 4,
+      "losses": 6,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -98,6 +98,34 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "11:20 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_eth_v22_fvg_short_1797009300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "FVG_MIT",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 15.9); raised ETH ADX floor to 21.75.",
+      "param_change": "ADX 21.0->21.75",
+      "adx": 15.9,
+      "rvol": 0.57
+    },
+    {
+      "time_ist": "11:20 PM \u00b7 11 Dec 2026 IST",
+      "trade_id": "cloud_btc_v22_dispob_short_1797009300",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "DISP_OB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 18.6); raised BTC ADX floor to 20.75.",
+      "param_change": "ADX 20.0->20.75",
+      "adx": 18.6,
+      "rvol": 0.59
+    },
     {
       "time_ist": "09:54 PM \u00b7 11 Dec 2026 IST",
       "trade_id": "cloud_eth_v22_dispob_short_1797004800",
@@ -489,36 +517,8 @@
       "param_change": "Hold current gates",
       "adx": 30.3,
       "rvol": 0.93
-    },
-    {
-      "time_ist": "06:50 AM \u00b7 06 Dec 2026 IST",
-      "trade_id": "cloud_eth_v20a_pb_short_1796498100",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'New York Session (19:00 - 02:30 IST)', 'code': 'NEW_YORK', 'flag': '\ud83d\udd25', 'volatility': 'Peak Liquidity (Gamma Spikes & Momentum)', 'tp_bias': 'Maximum DOEV Runner Potential'}",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 22.8); raised ETH ADX floor to 23.5.",
-      "param_change": "ADX 22.75->23.5",
-      "adx": 22.8,
-      "rvol": 0.62
-    },
-    {
-      "time_ist": "05:30 PM \u00b7 05 Dec 2026 IST",
-      "trade_id": "cloud_eth_v20a_pb_short_1796470200",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "5M_SCALP",
-      "session": "{'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'}",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when {'name': 'London Session (13:30 - 19:00 IST)', 'code': 'LONDON', 'flag': '\u26a1', 'volatility': 'High (Breakout & Liquidity Expansion)', 'tp_bias': 'Structural Runner Expansion'} reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 24.0,
-      "rvol": 0.8
     }
   ],
-  "updated_at": "2026-12-11T16:24:26.453442+00:00",
+  "updated_at": "2026-12-11T17:50:44.472372+00:00",
   "adx_band_version": 2
 }
