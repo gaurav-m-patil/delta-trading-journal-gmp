@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-11T18:36:22.608907+00:00",
-  "generated_ts": 1797014181,
-  "upcoming": [
+  "generated_at": "2026-12-11T20:14:35.437659+00:00",
+  "generated_ts": 1797020073,
+  "upcoming": [],
+  "past": [
     {
       "title": "FOMC Member Waller Speaks",
       "impact": "MEDIUM",
@@ -12,10 +13,10 @@
       "previous": "",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "Core CPI m/m",
       "impact": "HIGH",
@@ -146,6 +147,13 @@
   "wire": {
     "crypto": [
       {
+        "title": "AI agents went mainstream in 2026, but their use of crypto was mostly limited to micropayments. That might not change in 2027",
+        "url": "https://www.coindesk.com/business/2026/12/11/ai-agents-went-mainstream-in-2026-but-their-use-of-crypto-was-mostly-limited-to-micropayments-that-might-not-change-in-2027",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1797017393
+      },
+      {
         "title": "Kraken owner Payward offered to buy FalconX for around $2 billion last year",
         "url": "https://www.coindesk.com/business/2026/12/07/kraken-owner-payward-offered-to-buy-falconx-for-around-usd2-billion-last-year",
         "source": "CoinDesk",
@@ -193,16 +201,16 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1796984854
-      },
-      {
-        "title": "Zcash\u2019s quantum-resistant payment upgrade goes live on official testnet",
-        "url": "https://www.coindesk.com/tech/2026/12/11/zcash-s-quantum-resistant-payment-upgrade-goes-live-on-official-testnet",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1796971969
       }
     ],
     "macro": [
+      {
+        "title": "OpenAI introduces GPT 6.3 Astra",
+        "url": "https://investinglive.com/news/openai-introduces-gpt-6-3-astra/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797018610
+      },
       {
         "title": "US Senate advances funding bill to avert government shutdown",
         "url": "https://investinglive.com/news/us-senate-advances-funding-bill-to-avert-government-shutdown/",
@@ -265,13 +273,6 @@
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1796938673
-      },
-      {
-        "title": "investingLive Americas market news wrap: A rout in stock markets",
-        "url": "https://investinglive.com/news/investinglive-americas-market-news-wrap-a-rout-in-stock-markets/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1796936937
       }
     ]
   }
