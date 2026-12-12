@@ -6,9 +6,9 @@
       "mc_min_odds": 25.0
     },
     "ETH": {
-      "adx_min": 24.0,
+      "adx_min": 24.5,
       "rvol_max": 3.25,
-      "mc_min_odds": 25.0
+      "mc_min_odds": 25.5
     },
     "XAUT": {
       "adx_min": 21.0,
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 45,
+    "total_reviewed": 46,
     "wins": 21,
     "losses": 22,
-    "timeouts": 2,
-    "streak": -5
+    "timeouts": 3,
+    "streak": 0
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -32,7 +32,7 @@
     "SR_BOUNCE": {
       "wins": 6,
       "losses": 4,
-      "timeouts": 1
+      "timeouts": 2
     },
     "TL_BOUNCE": {
       "wins": 5,
@@ -84,7 +84,7 @@
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 7,
       "losses": 5,
-      "timeouts": 1
+      "timeouts": 2
     },
     "London Session (13:30 - 19:00 IST)": {
       "wins": 3,
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "10:16 AM \u00b7 12 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1797040800",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST); raised ETH ADX floor & MC odds to require stronger impulse.",
+      "param_change": "ADX 24.0->24.5, MC 25.0%->25.5%",
+      "adx": 24.4,
+      "rvol": 1.35
+    },
     {
       "time_ist": "07:04 AM \u00b7 12 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_sr_short_1797035400",
@@ -503,22 +517,8 @@
       "param_change": "ADX 18.75->19.5",
       "adx": 19.9,
       "rvol": 0.39
-    },
-    {
-      "time_ist": "02:34 AM \u00b7 10 Dec 2026 IST",
-      "trade_id": "cloud_xaut_v22_dispob_long_1796848200",
-      "asset": "XAUT",
-      "engine": "V20-A 15m",
-      "setup": "DISP_OB",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 18.6,
-      "rvol": 1.03
     }
   ],
-  "updated_at": "2026-12-12T01:34:40.272637+00:00",
+  "updated_at": "2026-12-12T04:46:25.070368+00:00",
   "adx_band_version": 2
 }
