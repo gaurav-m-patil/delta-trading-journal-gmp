@@ -1,78 +1,6 @@
 {
   "last_alerted_trade_id": "cloud_btc_v24_tl_short_1797035400",
-  "active_trade": {
-    "id": "cloud_btc_v24_tl_short_1797035400",
-    "name": "BTC Bearish Dynamic Trendline Rejection (V24 S/R+TL)",
-    "asset": "BTC",
-    "direction": "SHORT",
-    "time": 1797035400,
-    "entry": 47196.0,
-    "tp": 46690.0,
-    "tp1": 46911.0,
-    "sl": 47513.0,
-    "initial_sl": 47513.0,
-    "slDist": 317.0,
-    "uncappedRunner": true,
-    "rr": "1:1.60 (Fast Profit Lock)",
-    "rsi": 73.6,
-    "rvol": 0.75,
-    "quantScore": 78,
-    "adx": 20.4,
-    "mc_win_odds": 28.3,
-    "vwapZ": 0.94,
-    "squeezeFired": false,
-    "fundingRate": -0.001189,
-    "oiChange6h": -4216411.51,
-    "htf_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-      "cur_price": 47198.5,
-      "ema20": 46836.0,
-      "ema50": 47247.4
-    },
-    "htf_4h_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-      "cur_price": 47198.5,
-      "ema20": 47414.81,
-      "ema50": 49484.32
-    },
-    "rationale": {
-      "pattern": "Bearish Dynamic Trendline Rejection",
-      "levelTested": "Descending Resistance Trendline ($47,320)",
-      "confirmation": "Lower-high trendline rejection in 4H+1H BEARISH trend (RSI 73.6)",
-      "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-      "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 28.3% \u00b7 ADX 20.4 \u00b7 VWAP Z +0.94 \u00b7 0.75x RVOL"
-    },
-    "isEstimation": true,
-    "skipped": true,
-    "skippedReason": "ADX=20.4 < 21.5 (Adaptive Chop filter) | RSI=73.6 > 60.0 (Upward-surge SHORT guard)",
-    "option": {
-      "symbol": "P-BTC-47000-121226",
-      "strike": 47000.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.37)",
-      "mark_price": 160.6,
-      "buy_zone": "$160.0 - $163.0",
-      "tp1_price": 232.9,
-      "tp1_pct": "+45.0%",
-      "target_price": 360.9,
-      "target_pct": "+124.7%",
-      "stop_price": 112.4,
-      "eff_delta": 0.41,
-      "mark_iv": 37.9,
-      "iv_rating": "CHEAP (IV 37.9% \u00b7 High Gamma Edge)",
-      "iv_badge": "\ud83d\udfe2 CHEAP"
-    },
-    "session": {
-      "name": "Asia Session (05:30 - 13:30 IST)",
-      "code": "ASIA",
-      "flag": "\ud83c\udf10",
-      "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-      "tp_bias": "Scalp Focus (TP1 priority)"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 160.6
-  },
+  "active_trade": null,
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
     "date": "2026-12-12",
@@ -84,80 +12,7 @@
   "last_trade_time": 1796985986,
   "last_trade_direction": "SHORT",
   "active_trades": {
-    "BTC": {
-      "id": "cloud_btc_v24_tl_short_1797035400",
-      "name": "BTC Bearish Dynamic Trendline Rejection (V24 S/R+TL)",
-      "asset": "BTC",
-      "direction": "SHORT",
-      "time": 1797035400,
-      "entry": 47196.0,
-      "tp": 46690.0,
-      "tp1": 46911.0,
-      "sl": 47513.0,
-      "initial_sl": 47513.0,
-      "slDist": 317.0,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 73.6,
-      "rvol": 0.75,
-      "quantScore": 78,
-      "adx": 20.4,
-      "mc_win_odds": 28.3,
-      "vwapZ": 0.94,
-      "squeezeFired": false,
-      "fundingRate": -0.001189,
-      "oiChange6h": -4216411.51,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-        "cur_price": 47198.5,
-        "ema20": 46836.0,
-        "ema50": 47247.4
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-        "cur_price": 47198.5,
-        "ema20": 47414.81,
-        "ema50": 49484.32
-      },
-      "rationale": {
-        "pattern": "Bearish Dynamic Trendline Rejection",
-        "levelTested": "Descending Resistance Trendline ($47,320)",
-        "confirmation": "Lower-high trendline rejection in 4H+1H BEARISH trend (RSI 73.6)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 28.3% \u00b7 ADX 20.4 \u00b7 VWAP Z +0.94 \u00b7 0.75x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "ADX=20.4 < 21.5 (Adaptive Chop filter) | RSI=73.6 > 60.0 (Upward-surge SHORT guard)",
-      "option": {
-        "symbol": "P-BTC-47000-121226",
-        "strike": 47000.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.37)",
-        "mark_price": 160.6,
-        "buy_zone": "$160.0 - $163.0",
-        "tp1_price": 232.9,
-        "tp1_pct": "+45.0%",
-        "target_price": 360.9,
-        "target_pct": "+124.7%",
-        "stop_price": 112.4,
-        "eff_delta": 0.41,
-        "mark_iv": 37.9,
-        "iv_rating": "CHEAP (IV 37.9% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP"
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 160.6,
-      "barsHeld": 2
-    },
+    "BTC": null,
     "ETH": {
       "id": "cloud_eth_v24_sr_short_1797035400",
       "name": "ETH Bearish Major S/R (5x) Rejection (V24 S/R+TL)",
@@ -234,7 +89,7 @@
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1797035400",
-  "last_trade_time_BTC": 1797029556,
+  "last_trade_time_BTC": 1797038672,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1797035400",
   "last_trade_time_ETH": 1797034000,
@@ -251,7 +106,7 @@
   "adaptive_engine": {
     "params": {
       "BTC": {
-        "adx_min": 21.5,
+        "adx_min": 22.25,
         "rvol_max": 3.25,
         "mc_min_odds": 25.0
       },
@@ -267,11 +122,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 43,
+      "total_reviewed": 44,
       "wins": 21,
-      "losses": 20,
+      "losses": 21,
       "timeouts": 2,
-      "streak": -3
+      "streak": -4
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -286,7 +141,7 @@
       },
       "TL_BOUNCE": {
         "wins": 5,
-        "losses": 5,
+        "losses": 6,
         "timeouts": 1
       },
       "DISP_OB": {
@@ -333,7 +188,7 @@
       },
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 7,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 1
       },
       "London Session (13:30 - 19:00 IST)": {
@@ -348,6 +203,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "06:54 AM \u00b7 12 Dec 2026 IST",
+        "trade_id": "cloud_btc_v24_tl_short_1797035400",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "TL_BOUNCE",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 20.4); raised BTC ADX floor to 22.25.",
+        "param_change": "ADX 21.5->22.25",
+        "adx": 20.4,
+        "rvol": 0.75
+      },
       {
         "time_ist": "05:36 AM \u00b7 12 Dec 2026 IST",
         "trade_id": "cloud_eth_v24_sr_short_1797030900",
@@ -753,23 +622,9 @@
         "param_change": "Hold current gates",
         "adx": 20.7,
         "rvol": 2.56
-      },
-      {
-        "time_ist": "12:30 AM \u00b7 10 Dec 2026 IST",
-        "trade_id": "cloud_xaut_v24_tl_long_1796833800",
-        "asset": "XAUT",
-        "engine": "V20-A 15m",
-        "setup": "TL_BOUNCE",
-        "session": "New York Session (19:00 - 02:30 IST)",
-        "outcome": "LOSS",
-        "root_cause": "CHOP_LOW_ADX",
-        "lesson": "Choppy entry (ADX 24.3); raised XAUT ADX floor to 18.75.",
-        "param_change": "ADX 18.0->18.75",
-        "adx": 24.3,
-        "rvol": 0.54
       }
     ],
-    "updated_at": "2026-12-12T00:06:39.854727+00:00",
+    "updated_at": "2026-12-12T01:24:31.877020+00:00",
     "adx_band_version": 2
   }
 }
