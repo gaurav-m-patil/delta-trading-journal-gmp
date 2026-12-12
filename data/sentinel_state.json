@@ -13,86 +13,14 @@
   "last_trade_direction": "SHORT",
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v24_sr_short_1797035400",
-      "name": "ETH Bearish Major S/R (5x) Rejection (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797035400,
-      "entry": 1452.0,
-      "tp": 1437.89,
-      "tp1": 1444.06,
-      "sl": 1460.82,
-      "initial_sl": 1460.82,
-      "slDist": 8.82,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 70.9,
-      "rvol": 0.94,
-      "quantScore": 82,
-      "adx": 12.7,
-      "mc_win_odds": 39.8,
-      "vwapZ": -0.33,
-      "squeezeFired": true,
-      "fundingRate": 0.001568,
-      "oiChange6h": -1843150.53,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1450.9,
-        "ema20": 1446.44,
-        "ema50": 1453.3
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1450.9,
-        "ema20": 1454.71,
-        "ema50": 1489.37
-      },
-      "rationale": {
-        "pattern": "Bearish Major S/R (5x) Rejection",
-        "levelTested": "Major Resistance $1,452.53 (5 touches)",
-        "confirmation": "Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI 70.9)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 82/100 \u00b7 TM Odds 39.8% \u00b7 ADX 12.7 \u00b7 VWAP Z -0.33 \u00b7 0.94x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "ADX=12.7 < 23.2 (Adaptive Chop filter) | RSI=70.9 > 60.0 (Upward-surge SHORT guard)",
-      "option": {
-        "symbol": "P-ETH-1450-121226",
-        "strike": 1450.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.47)",
-        "mark_price": 7.4,
-        "buy_zone": "$7.3 - $7.6",
-        "tp1_price": 10.3,
-        "tp1_pct": "+39.5%",
-        "target_price": 13.9,
-        "target_pct": "+87.8%",
-        "stop_price": 5.2,
-        "eff_delta": 0.48,
-        "mark_iv": 40.0,
-        "iv_rating": "CHEAP (IV 40.0% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP"
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 7.4
-    },
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1797035400",
   "last_trade_time_BTC": 1797038672,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1797035400",
-  "last_trade_time_ETH": 1797034000,
+  "last_trade_time_ETH": 1797039280,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v22_dispob_long_1796912100",
   "last_trade_time_XAUT": 1796914949,
@@ -111,7 +39,7 @@
         "mc_min_odds": 25.0
       },
       "ETH": {
-        "adx_min": 23.25,
+        "adx_min": 24.0,
         "rvol_max": 3.25,
         "mc_min_odds": 25.0
       },
@@ -122,11 +50,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 44,
+      "total_reviewed": 45,
       "wins": 21,
-      "losses": 21,
+      "losses": 22,
       "timeouts": 2,
-      "streak": -4
+      "streak": -5
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -136,7 +64,7 @@
       },
       "SR_BOUNCE": {
         "wins": 6,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 1
       },
       "TL_BOUNCE": {
@@ -188,7 +116,7 @@
       },
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 7,
-        "losses": 4,
+        "losses": 5,
         "timeouts": 1
       },
       "London Session (13:30 - 19:00 IST)": {
@@ -203,6 +131,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "07:04 AM \u00b7 12 Dec 2026 IST",
+        "trade_id": "cloud_eth_v24_sr_short_1797035400",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "SR_BOUNCE",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 12.7); raised ETH ADX floor to 24.0.",
+        "param_change": "ADX 23.25->24.0",
+        "adx": 12.7,
+        "rvol": 0.94
+      },
       {
         "time_ist": "06:54 AM \u00b7 12 Dec 2026 IST",
         "trade_id": "cloud_btc_v24_tl_short_1797035400",
@@ -608,23 +550,9 @@
         "param_change": "Hold current gates",
         "adx": 18.6,
         "rvol": 1.03
-      },
-      {
-        "time_ist": "01:30 AM \u00b7 10 Dec 2026 IST",
-        "trade_id": "cloud_xaut_v24_sr_long_1796844600",
-        "asset": "XAUT",
-        "engine": "V20-A 15m",
-        "setup": "SR_BOUNCE",
-        "session": "New York Session (19:00 - 02:30 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
-        "param_change": "Hold current gates",
-        "adx": 20.7,
-        "rvol": 2.56
       }
     ],
-    "updated_at": "2026-12-12T01:24:31.877020+00:00",
+    "updated_at": "2026-12-12T01:34:40.272637+00:00",
     "adx_band_version": 2
   }
 }
