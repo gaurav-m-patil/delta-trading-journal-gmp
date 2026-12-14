@@ -9,7 +9,7 @@
     "entry": 47670.0,
     "tp": 47258.0,
     "tp1": 47438.0,
-    "sl": 47927.0,
+    "sl": 47631.0,
     "initial_sl": 47927.0,
     "slDist": 257.0,
     "uncappedRunner": true,
@@ -71,7 +71,10 @@
       "tp_bias": "Scalp Focus (TP1 priority)"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 294.2
+    "optionEntryLockedMark": 294.2,
+    "barsHeld": 3,
+    "reached_tp1": true,
+    "trailed_stop": 47631.0
   },
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
@@ -93,7 +96,7 @@
       "entry": 47670.0,
       "tp": 47258.0,
       "tp1": 47438.0,
-      "sl": 47927.0,
+      "sl": 47631.0,
       "initial_sl": 47927.0,
       "slDist": 257.0,
       "uncappedRunner": true,
@@ -155,7 +158,10 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 294.2
+      "optionEntryLockedMark": 294.2,
+      "barsHeld": 3,
+      "reached_tp1": true,
+      "trailed_stop": 47631.0
     },
     "ETH": null,
     "XAUT": null
