@@ -348,8 +348,8 @@ window.DeltaLiveChart = (function() {
       const isWin = st.outcome === "WIN";
       const isBeWin = st.outcome === "BE_WIN";
       const isLoss = st.outcome === "LOSS";
-      const isActive = st.outcome === "ACTIVE";
       const isEstimation = st.outcome === "SKIPPED_CIRCUIT_BREAKER" || st.skipped || st.isEstimation;
+      const isActive = st.outcome === "ACTIVE" && !isEstimation;
 
       // Plot verified WIN, BE_WIN, LOSS, and LIVE ACTIVE trades so the user has 100% complete transparency
       if (isWin || isBeWin || isLoss || isActive) {
@@ -3551,8 +3551,8 @@ Expected Profit: +50% Option Gross / +40% Net`;
         const realTrades = (remoteSignals && remoteSignals.length > 0) ? remoteSignals : initialTrades;
         const assetTrades = filterTradesForActiveAsset(realTrades);
 
-        // Check for active trade or fall back to selected setup
-        const activeTrade = assetTrades.find(t => t.outcome === "ACTIVE");
+        // Check for real active trade only (never treat old skipped/estimation docs as LIVE ACTIVE TRADE)
+        const activeTrade = assetTrades.find(t => t.outcome === "ACTIVE" && !t.skipped && !t.isEstimation);
         if (activeTrade) {
           selectedTrade = activeTrade;
           renderPositionBox(selectedTrade);
