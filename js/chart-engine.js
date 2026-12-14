@@ -348,52 +348,65 @@ window.DeltaLiveChart = (function() {
       const isWin = st.outcome === "WIN";
       const isBeWin = st.outcome === "BE_WIN";
       const isLoss = st.outcome === "LOSS";
+      const isTimeout = st.outcome === "TIMEOUT";
       const isEstimation = st.outcome === "SKIPPED_CIRCUIT_BREAKER" || st.skipped || st.isEstimation;
       const isActive = st.outcome === "ACTIVE" && !isEstimation;
 
-      // Plot verified WIN, BE_WIN, LOSS, and LIVE ACTIVE trades so the user has 100% complete transparency
-      if (isWin || isBeWin || isLoss || isActive) {
-        let markerText = `${dirSymbol} ${isCall ? 'CALL' : 'PUT'}`;
-        let markerColor = isCall ? "#38bdf8" : "#818cf8";
-        let markerPos = isCall ? "belowBar" : "aboveBar";
-        let markerShape = isCall ? "arrowUp" : "arrowDown";
+      // Plot ALL Sentinel / Firestore trades (Real + Timeout + Skipped/Estimation) for complete chart transparency
+      let markerText = `${dirSymbol} ${isCall ? 'CALL' : 'PUT'}`;
+      let markerColor = isCall ? "#38bdf8" : "#818cf8";
+      let markerPos = isCall ? "belowBar" : "aboveBar";
+      let markerShape = isCall ? "arrowUp" : "arrowDown";
 
-        if (isActive) {
-          markerText = `${dirSymbol} LIVE`;
-          markerColor = "#38bdf8";
-        } else if (isWin) {
-          const runnerPct = st.optionPnlPct || (st.realOption && st.realOption.targetGainPct) || "+72%";
-          const cleanPct = runnerPct.startsWith('+') ? runnerPct : `+${runnerPct}`;
-          markerText = `${dirSymbol} ${cleanPct}`;
-          markerColor = "#10b981";
-        } else if (isBeWin) {
-          // Dynamic calculation for BE_WIN / Ratchet exits (avoid hardcoded +25%!)
-          let bePct = 25;
-          if (st.optionExitLockedMark && st.optionEntryLockedMark && st.optionEntryLockedMark > 0) {
-            bePct = Math.round(((st.optionExitLockedMark - st.optionEntryLockedMark) / st.optionEntryLockedMark) * 100);
-          } else if (st.locked_tier2) {
-            bePct = 75;
-          } else if (st.optionPnlPct) {
-            const parsed = parseInt(st.optionPnlPct.replace(/[^0-9-]/g, ''), 10);
-            if (!isNaN(parsed) && parsed > 0) bePct = parsed;
-          }
-          markerText = `${dirSymbol} +${bePct}%`;
-          markerColor = "#10b981";
+      if (isEstimation) {
+        markerColor = "#94a3b8";
+        if (isWin || isBeWin) {
+          markerText = `${dirSymbol} EST WIN`;
         } else if (isLoss) {
-          markerText = `${dirSymbol} -30% SL`;
-          markerColor = "#f43f5e";
+          markerText = `${dirSymbol} EST -30%`;
+        } else if (isTimeout) {
+          markerText = `${dirSymbol} EST TO`;
+        } else {
+          markerText = `${dirSymbol} EST`;
         }
-
-        verifiedMarkers.push({
-          time: st.time,
-          position: markerPos,
-          color: markerColor,
-          shape: markerShape,
-          text: markerText,
-          size: 1,
-          tradeRef: st
-        });
+      } else if (isActive) {
+        markerText = `${dirSymbol} LIVE`;
+        markerColor = "#38bdf8";
+      } else if (isWin) {
+        const runnerPct = st.optionPnlPct || (st.realOption && st.realOption.targetGainPct) || "+72%";
+        const cleanPct = runnerPct.startsWith('+') ? runnerPct : `+${runnerPct}`;
+        markerText = `${dirSymbol} ${cleanPct}`;
+        markerColor = "#10b981";
+      } else if (isBeWin) {
+        // Dynamic calculation for BE_WIN / Ratchet exits (avoid hardcoded +25%!)
+        let bePct = 25;
+        if (st.optionExitLockedMark && st.optionEntryLockedMark && st.optionEntryLockedMark > 0) {
+          bePct = Math.round(((st.optionExitLockedMark - st.optionEntryLockedMark) / st.optionEntryLockedMark) * 100);
+        } else if (st.locked_tier2) {
+          bePct = 75;
+        } else if (st.optionPnlPct) {
+          const parsed = parseInt(st.optionPnlPct.replace(/[^0-9-]/g, ''), 10);
+          if (!isNaN(parsed) && parsed > 0) bePct = parsed;
+        }
+        markerText = `${dirSymbol} +${bePct}%`;
+        markerColor = "#10b981";
+      } else if (isLoss) {
+        markerText = `${dirSymbol} -30% SL`;
+        markerColor = "#f43f5e";
+      } else if (isTimeout) {
+        markerText = `${dirSymbol} 9H TO`;
+        markerColor = "#f59e0b";
       }
+
+      verifiedMarkers.push({
+        time: st.time,
+        position: markerPos,
+        color: markerColor,
+        shape: markerShape,
+        text: markerText,
+        size: 1,
+        tradeRef: st
+      });
     });
 
     // 3. Strictly render ONLY verified Sentinel / Firestore markers (zero synthetic client-side backtest markers)
