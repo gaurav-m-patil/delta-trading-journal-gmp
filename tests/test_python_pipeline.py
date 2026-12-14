@@ -120,7 +120,7 @@ class TestPipelineHardening(unittest.TestCase):
 
                 legacy_state = {"adaptive_engine": {"params": {"BTC": {"adx_min": 26.75}}}}
                 migrated = cloud_sentinel.ensure_adaptive_engine_state(legacy_state)
-                self.assertEqual(migrated["adx_band_version"], 2)
+                self.assertEqual(migrated["adx_band_version"], 3)
                 self.assertEqual(migrated["params"]["BTC"]["adx_min"], 18.0)
             finally:
                 cloud_sentinel.ADAPTIVE_ENGINE_PATH = orig_ae_path
@@ -511,6 +511,49 @@ class TestPipelineHardening(unittest.TestCase):
         plain = cloud_sentinel._format_plain_reason("RSI=64.4 > 60.0 (Upward-surge SHORT guard)")
         self.assertIn("rising fast", plain)
         self.assertNotIn("guard", plain.lower())
+
+    def test_v25_90d_stable_autopsy_guard_and_adx_v3_reset(self):
+        state = {"adaptive_engine": {"adx_band_version": 2, "params": {"BTC": {"adx_min": 22.25}, "ETH": {"adx_min": 24.5}}}}
+        ae = cloud_sentinel.ensure_adaptive_engine_state(state)
+        self.assertEqual(ae["adx_band_version"], 3)
+        self.assertEqual(ae["params"]["BTC"]["adx_min"], 18.0)
+        self.assertEqual(ae["params"]["ETH"]["adx_min"], 18.0)
+        est_trade = {"id": "est_1", "isEstimation": True, "adx": 12.0, "rvol": 0.4, "mc_win_odds": 10.0}
+        res = cloud_sentinel.run_post_trade_autopsy_and_adapt(state, est_trade, "BTC", "LOSS")
+        self.assertIsNone(res)
+        self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 18.0)
+
+    def test_xaut_gold_bollinger_mean_reversion_setup(self):
+        from datetime import datetime, timezone
+        # Mon Dec 14 2026 16:00 IST = 10:30 UTC (London/NY active Gold session)
+        base_ts = int(datetime(2026, 12, 14, 10, 30, tzinfo=timezone.utc).timestamp())
+        candles = []
+        # Oscillating range around 3700 (low ADX <= 32), then 9-bar pullback & bullish bounce at lower BB
+        for i in range(60):
+            ts = base_ts - (60 - i) * 900
+            if i < 50:
+                c = 3700.0 + (1.5 if i % 2 == 0 else -1.5)
+                o = c - 0.5 if i % 2 == 0 else c + 0.5
+            elif i < 59:
+                c = 3700.0 - (i - 50) * 1.2
+                o = c + 0.5
+            else:
+                o = 3688.0
+                c = 3689.5
+            h = max(o, c) + 0.8
+            l = min(o, c) - (2.0 if i == 59 else 0.8)
+            candles.append({"time": ts, "open": o, "high": h, "low": l, "close": c, "volume": 100.0})
+        candles.append({"time": base_ts, "open": 3691.5, "high": 3692.0, "low": 3691.0, "close": 3691.5, "volume": 50.0})
+        sig = cloud_sentinel.evaluate_smc_setup(
+            candles,
+            htf_trend={"trend": "NEUTRAL"},
+            asset="XAUT",
+            htf_4h_trend={"trend": "NEUTRAL"},
+            adaptive_params={"adx_min": 18.0, "rvol_max": 3.2, "mc_min_odds": 25.0},
+        )
+        self.assertIsNotNone(sig)
+        self.assertEqual(sig["direction"], "LONG")
+        self.assertIn("Gold Bollinger Mean-Reversion", sig["name"])
 
 
 if __name__ == "__main__":

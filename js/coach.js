@@ -487,11 +487,11 @@ Give me your high-impact coaching review based strictly on this quantitative pro
         }
       }
     } catch (e) {}
-    if (best && best.params && Number(best.adx_band_version || 1) < 2) {
+    if (best && best.params && Number(best.adx_band_version || 1) < 3) {
       ['BTC', 'ETH', 'XAUT'].forEach(a => {
         if (best.params[a]) best.params[a].adx_min = 18.0;
       });
-      best.adx_band_version = 2;
+      best.adx_band_version = 3;
     }
     return best;
   }

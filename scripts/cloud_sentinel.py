@@ -392,6 +392,8 @@ def _format_plain_reason(raw_reason):
             out.append("Daily 2-loss limit hit — protecting capital")
         elif "single-crypto lock" in pl:
             out.append("Another live crypto trade is already open")
+        elif "xaut in estimation-only" in pl:
+            out.append("Gold (XAUT) tracked in estimation mode — BTC & ETH Real focus")
         else:
             out.append(p)
     return " | ".join(out)
@@ -1179,19 +1181,19 @@ def ensure_adaptive_engine_state(state):
     params = ae.get("params")
     if not isinstance(params, dict):
         params = {}
-    needs_adx_v2_reset = int(ae.get("adx_band_version", 1) or 1) < 2
+    needs_adx_v3_reset = int(ae.get("adx_band_version", 1) or 1) < 3
     for a in ("BTC", "ETH", "XAUT"):
         if not isinstance(params.get(a), dict):
             params[a] = _default_adaptive_params()
         else:
             p = params[a]
-            if needs_adx_v2_reset:
+            if needs_adx_v3_reset:
                 p["adx_min"] = 18.0
             else:
                 p["adx_min"] = round(max(16.0, min(26.0, float(p.get("adx_min", 18.0)))), 2)
             p["rvol_max"] = round(max(2.0, min(3.5, float(p.get("rvol_max", 3.2)))), 2)
             p["mc_min_odds"] = round(max(22.0, min(38.0, float(p.get("mc_min_odds", 25.0)))), 1)
-    ae["adx_band_version"] = 2
+    ae["adx_band_version"] = 3
     ae["params"] = params
     if not isinstance(ae.get("stats"), dict):
         ae["stats"] = {"total_reviewed": 0, "wins": 0, "losses": 0, "timeouts": 0, "streak": 0}
@@ -1232,9 +1234,12 @@ def sync_adaptive_engine_to_firestore(adaptive_engine):
 def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label="V20-A 15m"):
     """
     Post-Trade Forensic Autopsy & Bounded Self-Adaptation:
-    Runs after EVERY closed trade (WIN, BE_WIN, LOSS, TIMEOUT), diagnoses root cause
+    Runs after EVERY closed Real trade (WIN, BE_WIN, LOSS, TIMEOUT), diagnoses root cause
     or edge reinforcement, nudges bounded filters safely, and logs the lesson.
     """
+    if _is_estimation_trade(trade):
+        print(f"[AdaptiveEngine] 🛡️ Skipped {asset} {outcome} autopsy: Estimation trade never mutates Real gates.")
+        return None
     ae = ensure_adaptive_engine_state(state)
     p = ae["params"].setdefault(asset, _default_adaptive_params())
     stats = ae["stats"]
@@ -1263,6 +1268,8 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
         setup_key = "TL_BOUNCE"
     elif "smc" in tid_low:
         setup_key = "SMC_SweepDisp"
+    elif "gold" in tid_low:
+        setup_key = "GOLD_BB_MR"
     else:
         setup_key = "EMA21_PB"
 
@@ -1756,12 +1763,17 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     atr14 = atr_series[-1] if atr_series and atr_series[-1] > 0 else default_atr
     adx14 = calculate_adx(closed_candles, 14)
 
-    if adx14 < adx_floor:
-        print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
-        estimation_reasons.append(f"ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter)")
-    elif adx14 > ADX_EXHAUSTION_CAP:
-        print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
-        estimation_reasons.append(f"ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap)")
+    if asset == "XAUT":
+        if adx14 > 32.0:
+            print(f"[V24] 🛡️ XAUT Estimation Filter: ADX={adx14:.1f} > 32.0 (Gold runaway trend cap).")
+            estimation_reasons.append(f"ADX={adx14:.1f} > 32.0 (Exhaustion cap)")
+    else:
+        if adx14 < adx_floor:
+            print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
+            estimation_reasons.append(f"ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter)")
+        elif adx14 > ADX_EXHAUSTION_CAP:
+            print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
+            estimation_reasons.append(f"ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap)")
 
     rsi = calculate_rsi(closed_candles, 14)
     volumes = [c["volume"] for c in closed_candles[-21:-1]]
@@ -1799,18 +1811,42 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     confirm_desc = ""
     sweep_sl_anchor = None
 
-    # 4A. 90-Day Champion: 4H+1H FVG Mitigation (63.5% WR, PF 3.30 combined with Disp OB)
-    fvg_hit = detect_fvg_mitigation_setup(closed_candles, htf4h_bias, htf1h_bias, atr14, rsi, asset)
-    if fvg_hit:
-        direction = fvg_hit["direction"]
-        setup_type = fvg_hit["setup_type"]
-        setup_label = fvg_hit["setup_label"]
-        sweep_sl_anchor = fvg_hit["sweep_sl_anchor"]
-        level_tested_desc = fvg_hit["level_tested_desc"]
-        confirm_desc = fvg_hit["confirm_desc"]
+    # 4. Dedicated Gold Mean-Reversion Engine (XAUT) vs Trend/SMC Engine (BTC & ETH)
+    if asset == "XAUT":
+        if len(closed_candles) >= 20:
+            closes20 = [c["close"] for c in closed_candles[-20:]]
+            sma20 = sum(closes20) / 20.0
+            var20 = sum((x - sma20) ** 2 for x in closes20) / 20.0
+            sd20 = max(1e-6, var20 ** 0.5)
+            bb_up = sma20 + 1.8 * sd20
+            bb_dn = sma20 - 1.8 * sd20
+            if low <= bb_dn and close_p > open_p and rsi <= 35.0 and htf4h_bias != "BEARISH":
+                direction = "LONG"
+                setup_type = "GOLD_BB_MR"
+                setup_label = "Gold Bollinger Mean-Reversion Bounce"
+                sweep_sl_anchor = low
+                level_tested_desc = f"Lower BB(20, 1.8σ) ({format_asset_price(bb_dn, asset)}) + RSI {rsi:.1f}"
+                confirm_desc = f"Oversold Gold mean-reversion bounce (4H {htf4h_bias}, ADX {adx14:.1f})"
+            elif high >= bb_up and close_p < open_p and rsi >= 65.0 and htf4h_bias != "BULLISH":
+                direction = "SHORT"
+                setup_type = "GOLD_BB_MR"
+                setup_label = "Gold Bollinger Mean-Reversion Rejection"
+                sweep_sl_anchor = high
+                level_tested_desc = f"Upper BB(20, 1.8σ) ({format_asset_price(bb_up, asset)}) + RSI {rsi:.1f}"
+                confirm_desc = f"Overbought Gold mean-reversion rejection (4H {htf4h_bias}, ADX {adx14:.1f})"
+    else:
+        # 4A. 90-Day Champion: 4H+1H FVG Mitigation (63.5% WR, PF 3.30 combined with Disp OB)
+        fvg_hit = detect_fvg_mitigation_setup(closed_candles, htf4h_bias, htf1h_bias, atr14, rsi, asset)
+        if fvg_hit:
+            direction = fvg_hit["direction"]
+            setup_type = fvg_hit["setup_type"]
+            setup_label = fvg_hit["setup_label"]
+            sweep_sl_anchor = fvg_hit["sweep_sl_anchor"]
+            level_tested_desc = fvg_hit["level_tested_desc"]
+            confirm_desc = fvg_hit["confirm_desc"]
 
     # 4B. 90-Day Champion: 4H+1H Displacement Order Block Retest
-    if not direction:
+    if not direction and asset != "XAUT":
         ob_hit = detect_displacement_ob_setup(closed_candles, htf4h_bias, htf1h_bias, atr14, rsi, asset)
         if ob_hit:
             direction = ob_hit["direction"]
@@ -1821,7 +1857,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             confirm_desc = ob_hit["confirm_desc"]
 
     # 4C. V23 Champion: 4H+1H Aligned 12-Bar Liquidity Sweep Reversal
-    if not direction:
+    if not direction and asset != "XAUT":
         sweep_hit = detect_liquidity_sweep_setup(closed_candles, htf4h_bias, htf1h_bias, rsi, asset)
         if sweep_hit:
             direction = sweep_hit["direction"]
@@ -1832,7 +1868,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             confirm_desc = sweep_hit["confirm_desc"]
 
     # 4D. SMC Liquidity Sweep + Displacement + OTE Retest (Fallback Liquidity Engine)
-    if not direction and len(closed_candles) >= 35:
+    if not direction and asset != "XAUT" and len(closed_candles) >= 35:
         for k in range(len(closed_candles) - 6, len(closed_candles) - 1):
             disp = closed_candles[k]
             d_rng = disp["high"] - disp["low"]
@@ -1879,7 +1915,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     struct_sr_tl = compute_sr_and_trendlines(closed_candles, atr14)
 
     # 4E. V24 Champion: Major S/R Cluster (>=2 touches) Bounce/Rejection
-    if not direction:
+    if not direction and asset != "XAUT":
         sr_hit = detect_sr_bounce_setup(closed_candles, struct_sr_tl, htf4h_bias, htf1h_bias, atr14, rsi, asset)
         if sr_hit:
             direction = sr_hit["direction"]
@@ -1890,7 +1926,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             confirm_desc = sr_hit["confirm_desc"]
 
     # 4F. V24 Champion: Dynamic Trendline Bounce/Rejection
-    if not direction:
+    if not direction and asset != "XAUT":
         tl_hit = detect_trendline_bounce_setup(closed_candles, struct_sr_tl, htf4h_bias, htf1h_bias, atr14, rsi, asset)
         if tl_hit:
             direction = tl_hit["direction"]
@@ -1899,6 +1935,25 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             sweep_sl_anchor = tl_hit["sweep_sl_anchor"]
             level_tested_desc = tl_hit["level_tested_desc"]
             confirm_desc = tl_hit["confirm_desc"]
+
+    # 4G. 90-Day Stable Champion: 4H+1H Aligned EMA9/EMA21 Pullback Bounce
+    if not direction and asset != "XAUT":
+        if (htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and ema9 > ema21
+                and low <= (ema9 + 0.15 * atr14) and close_p > ema9 and close_p > open_p and rsi < 62.0):
+            direction = "LONG"
+            setup_type = "EMA21_PB"
+            setup_label = "Bullish EMA9/21 Trend Pullback"
+            sweep_sl_anchor = min(low, ema21)
+            level_tested_desc = f"EMA9/21 Dynamic Support ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
+            confirm_desc = f"Bullish pullback continuation in 4H+1H BULLISH trend ({rvol}x RVOL)"
+        elif (htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and ema9 < ema21
+                and high >= (ema9 - 0.15 * atr14) and close_p < ema9 and close_p < open_p and rsi > 38.0):
+            direction = "SHORT"
+            setup_type = "EMA21_PB"
+            setup_label = "Bearish EMA9/21 Trend Pullback"
+            sweep_sl_anchor = max(high, ema21)
+            level_tested_desc = f"EMA9/21 Dynamic Resistance ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
+            confirm_desc = f"Bearish pullback rejection in 4H+1H BEARISH trend ({rvol}x RVOL)"
 
     if not direction:
         return None
@@ -1909,15 +1964,16 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         estimation_reasons.append("Entry within 0.45x ATR of major opposing S/R")
 
     # V24 Directional RSI Momentum Guard: Tag falling-knife LONGs (RSI < 40) or upward-surge SHORTs (RSI > 60) as Estimation
-    rsi_guard_reason = has_counter_momentum_rsi(direction, rsi)
-    if rsi_guard_reason:
-        print(f"[V24 RSI Guard] 🛡️ {asset} {direction} Estimation Filter: {rsi_guard_reason}.")
-        estimation_reasons.append(rsi_guard_reason)
+    if setup_type != "GOLD_BB_MR":
+        rsi_guard_reason = has_counter_momentum_rsi(direction, rsi)
+        if rsi_guard_reason:
+            print(f"[V24 RSI Guard] 🛡️ {asset} {direction} Estimation Filter: {rsi_guard_reason}.")
+            estimation_reasons.append(rsi_guard_reason)
 
-    # 5. Fast Profit Lock SL & TP Calibration (0.7% Max Spot SL, Goal 1=0.90R, Final Goal=1.60R)
+    # 5. 90-Day Stable SL & TP Calibration (1.2% Max Spot SL for BTC/ETH, 0.6% for XAUT Gold MR; Goal 1=0.90R, Final Goal=1.60R)
     prec = 2 if asset in ["ETH", "XAUT"] else 0
-    min_sl_pct = 0.0040 if asset == "BTC" else (0.0045 if asset == "ETH" else 0.0035)
-    max_sl_pct = 0.0070
+    min_sl_pct = 0.0040 if asset == "BTC" else (0.0045 if asset == "ETH" else 0.0025)
+    max_sl_pct = 0.0060 if asset == "XAUT" else 0.0120
 
     if sweep_sl_anchor is not None:
         raw_dist = (close_p - sweep_sl_anchor + atr14 * 0.8) if direction == "LONG" else (sweep_sl_anchor - close_p + atr14 * 0.8)
@@ -1980,6 +2036,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         "SR_BOUNCE": "v24_sr",
         "TL_BOUNCE": "v24_tl",
         "SMC_SweepDisp": "v20a_smc",
+        "GOLD_BB_MR": "v25_gold_bb",
     }
     id_tag = tag_map.get(setup_type, "v20a_pb")
     trade = {
@@ -2103,6 +2160,25 @@ def evaluate_5m_swing_scalper(candles_5m, htf_1h_trend, asset="BTC"):
         elif htf1h_bias == "BEARISH" and ema9 < ema21 and high >= ema21 and close_p < ema9 and close_p < open_p and rvol >= 1.10 and rsi14 > 35.0:
             direction = "SHORT"
             setup_label = "5m Swing EMA21 Pullback (PE +20%)"
+
+    # 4G. 90-Day Stable Champion: 4H+1H Aligned EMA9/EMA21 Pullback Bounce
+    if not direction and asset != "XAUT":
+        if (htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and ema9 > ema21
+                and low <= (ema9 + 0.15 * atr14) and close_p > ema9 and close_p > open_p and rsi < 62.0):
+            direction = "LONG"
+            setup_type = "EMA21_PB"
+            setup_label = "Bullish EMA9/21 Trend Pullback"
+            sweep_sl_anchor = min(low, ema21)
+            level_tested_desc = f"EMA9/21 Dynamic Support ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
+            confirm_desc = f"Bullish pullback continuation in 4H+1H BULLISH trend ({rvol}x RVOL)"
+        elif (htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and ema9 < ema21
+                and high >= (ema9 - 0.15 * atr14) and close_p < ema9 and close_p < open_p and rsi > 38.0):
+            direction = "SHORT"
+            setup_type = "EMA21_PB"
+            setup_label = "Bearish EMA9/21 Trend Pullback"
+            sweep_sl_anchor = max(high, ema21)
+            level_tested_desc = f"EMA9/21 Dynamic Resistance ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
+            confirm_desc = f"Bearish pullback rejection in 4H+1H BEARISH trend ({rvol}x RVOL)"
 
     if not direction:
         return None
@@ -2756,9 +2832,9 @@ def run_sentinel():
                         else:
                             is_be_win = True
 
-            # 5. Fast Profit Lock 12-Bar (3h) Horizon Timeout Defense
+            # 5. 90-Day Stable 36-Bar (9h) Horizon Timeout Defense
             if not is_win and not is_tp1_derisk and not is_be_win and not is_loss and not reached_tp1:
-                if bars_held >= 12:
+                if bars_held >= 36:
                     is_timeout = True
 
             entry_str = f"${entry:,.2f}" if asset in ["ETH", "XAUT"] else f"${entry:,.0f}"
@@ -2925,7 +3001,8 @@ def run_sentinel():
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
-                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "WIN", engine_label="V20-A 15m")
+                if not is_est:
+                    run_post_trade_autopsy_and_adapt(state, active_trade, asset, "WIN", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -2985,7 +3062,8 @@ def run_sentinel():
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
-                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "BE_WIN", engine_label="V20-A 15m")
+                if not is_est:
+                    run_post_trade_autopsy_and_adapt(state, active_trade, asset, "BE_WIN", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -3034,7 +3112,8 @@ def run_sentinel():
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
-                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "LOSS", engine_label="V20-A 15m")
+                if not is_est:
+                    run_post_trade_autopsy_and_adapt(state, active_trade, asset, "LOSS", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
@@ -3068,9 +3147,9 @@ def run_sentinel():
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
                         ("EXIT MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · {to_pct:+.1f}%)"),
-                        ("RESULT", "Stalled 3h sideways · ₹0 risked (Skipped)"),
+                        ("RESULT", "Stalled 9h sideways · ₹0 risked (Skipped)"),
                     ])
-                    msg = f"""⏭️ <b>SKIPPED RESULT · 3H NO MOVE ({to_pct:+.1f}%) · {asset} {strike_disp}</b>
+                    msg = f"""⏭️ <b>SKIPPED RESULT · 9H NO MOVE ({to_pct:+.1f}%) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3078,9 +3157,9 @@ def run_sentinel():
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
                         ("EXIT MARK", f"${sell_p:.1f} (Bought: ${buy_p:.1f} · {to_pct:+.1f}%)"),
-                        ("REASON", "Closed after 3h sideways to protect from time decay"),
+                        ("REASON", "Closed after 9h sideways to protect from time decay"),
                     ])
-                    msg = f"""⏳ <b>CLOSED AFTER 3H (NO MOVE) · {asset} {strike_disp}</b>
+                    msg = f"""⏳ <b>CLOSED AFTER 9H (NO MOVE) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3089,7 +3168,8 @@ def run_sentinel():
                 active_trade["exitPrice"] = current_price
                 active_trade["optionSellPrice"] = sell_p
                 active_trade["optionExitLockedMark"] = sell_p
-                run_post_trade_autopsy_and_adapt(state, active_trade, asset, "TIMEOUT", engine_label="V20-A 15m")
+                if not is_est:
+                    run_post_trade_autopsy_and_adapt(state, active_trade, asset, "TIMEOUT", engine_label="V20-A 15m")
                 sync_trade_to_firestore(active_trade)
 
                 active_trades[asset] = None
