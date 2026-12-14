@@ -73,7 +73,7 @@
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
     "date": "2026-12-14",
-    "trades_given": 2,
+    "trades_given": 3,
     "wins": 0,
     "losses": 1
   },
@@ -150,16 +150,85 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 547.9,
-      "barsHeld": 7
+      "barsHeld": 10
     },
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v24_sr_short_1797263100",
+      "name": "ETH Bearish Major S/R (6x) Rejection (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1797263100,
+      "entry": 1458.2,
+      "tp": 1430.43,
+      "tp1": 1442.58,
+      "sl": 1475.56,
+      "initial_sl": 1475.56,
+      "slDist": 17.36,
+      "uncappedRunner": true,
+      "rr": "1:1.60 (Fast Profit Lock)",
+      "rsi": 58.5,
+      "rvol": 1.26,
+      "quantScore": 92,
+      "adx": 30.1,
+      "mc_win_odds": 37.9,
+      "vwapZ": -0.99,
+      "squeezeFired": false,
+      "fundingRate": 0.000272,
+      "oiChange6h": 1952950.34,
+      "htf_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
+        "cur_price": 1459.75,
+        "ema20": 1464.42,
+        "ema50": 1467.72
+      },
+      "htf_4h_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
+        "cur_price": 1459.75,
+        "ema20": 1465.78,
+        "ema50": 1480.28
+      },
+      "rationale": {
+        "pattern": "Bearish Major S/R (6x) Rejection",
+        "levelTested": "Major Resistance $1,462.45 (6 touches)",
+        "confirmation": "Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI 58.5)",
+        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
+        "absorption": "V20-A Quant 92/100 \u00b7 TM Odds 37.9% \u00b7 ADX 30.1 \u00b7 VWAP Z -0.99 \u00b7 1.26x RVOL"
+      },
+      "option": {
+        "symbol": "P-ETH-1450-151226",
+        "strike": 1450.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.39)",
+        "mark_price": 11.6,
+        "buy_zone": "$11.6 - $12.0",
+        "tp1_price": 16.8,
+        "tp1_pct": "+45.0%",
+        "target_price": 23.2,
+        "target_pct": "+100.0%",
+        "stop_price": 8.1,
+        "eff_delta": 0.43,
+        "mark_iv": 58.9,
+        "iv_rating": "FAIR (IV 58.9% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR"
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 11.6
+    },
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v23_liqsweep_short_1797255900",
   "last_trade_time_BTC": 1797256868,
   "last_trade_direction_BTC": "SHORT",
-  "last_alerted_trade_id_ETH": "cloud_eth_v23_liqsweep_short_1797258600",
-  "last_trade_time_ETH": 1797261505,
+  "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1797263100",
+  "last_trade_time_ETH": 1797264282,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v24_tl_short_1797228000",
   "last_trade_time_XAUT": 1797236788,
