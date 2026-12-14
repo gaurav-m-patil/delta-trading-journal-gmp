@@ -9,7 +9,7 @@
     "entry": 46864.0,
     "tp": 46010.0,
     "tp1": 46383.0,
-    "sl": 47398.0,
+    "sl": 46784.0,
     "initial_sl": 47398.0,
     "slDist": 534.0,
     "uncappedRunner": true,
@@ -68,7 +68,10 @@
       "tp_bias": "Maximum DOEV Runner Potential"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 547.9
+    "optionEntryLockedMark": 547.9,
+    "barsHeld": 30,
+    "reached_tp1": true,
+    "trailed_stop": 46784.0
   },
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
@@ -90,7 +93,7 @@
       "entry": 46864.0,
       "tp": 46010.0,
       "tp1": 46383.0,
-      "sl": 47398.0,
+      "sl": 46784.0,
       "initial_sl": 47398.0,
       "slDist": 534.0,
       "uncappedRunner": true,
@@ -150,7 +153,9 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 547.9,
-      "barsHeld": 27
+      "barsHeld": 30,
+      "reached_tp1": true,
+      "trailed_stop": 46784.0
     },
     "ETH": {
       "id": "cloud_eth_v23_liqsweep_short_1797278400",
@@ -161,7 +166,7 @@
       "entry": 1438.7,
       "tp": 1411.08,
       "tp1": 1423.16,
-      "sl": 1455.96,
+      "sl": 1436.11,
       "initial_sl": 1455.96,
       "slDist": 17.26,
       "uncappedRunner": true,
@@ -223,7 +228,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 10.3
+      "optionEntryLockedMark": 10.3,
+      "barsHeld": 5,
+      "reached_tp1": true,
+      "trailed_stop": 1436.11
     },
     "XAUT": null
   },
