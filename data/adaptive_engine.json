@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 51,
-    "wins": 24,
+    "total_reviewed": 52,
+    "wins": 25,
     "losses": 24,
     "timeouts": 3,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -30,7 +30,7 @@
       "timeouts": 0
     },
     "SR_BOUNCE": {
-      "wins": 6,
+      "wins": 7,
       "losses": 5,
       "timeouts": 2
     },
@@ -77,7 +77,7 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 6,
+      "wins": 7,
       "losses": 8,
       "timeouts": 1
     },
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "10:26 PM \u00b7 14 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1797263100",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when New York Session (19:00 - 02:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 30.1,
+      "rvol": 1.26
+    },
     {
       "time_ist": "08:48 PM \u00b7 14 Dec 2026 IST",
       "trade_id": "cloud_eth_v23_liqsweep_short_1797258600",
@@ -503,22 +517,8 @@
       "param_change": "Hold current gates",
       "adx": 21.6,
       "rvol": 0.25
-    },
-    {
-      "time_ist": "01:16 AM \u00b7 11 Dec 2026 IST",
-      "trade_id": "cloud_btc_v24_sr_short_1796922000",
-      "asset": "BTC",
-      "engine": "V20-A 15m",
-      "setup": "SR_BOUNCE",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "TIMEOUT",
-      "root_cause": "THETA_CONSOLIDATION",
-      "lesson": "Stalled in New York Session (19:00 - 02:30 IST); raised BTC ADX floor & MC odds to require stronger impulse.",
-      "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
-      "adx": 21.0,
-      "rvol": 0.57
     }
   ],
-  "updated_at": "2026-12-14T15:18:25.398364+00:00",
+  "updated_at": "2026-12-14T16:56:27.052210+00:00",
   "adx_band_version": 3
 }
