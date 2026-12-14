@@ -14,79 +14,7 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": {
-      "id": "cloud_xaut_v24_sr_long_1797203700",
-      "name": "XAUT Bullish Major S/R (12x) Bounce (V24 S/R+TL)",
-      "asset": "XAUT",
-      "direction": "LONG",
-      "time": 1797203700,
-      "entry": 3720.42,
-      "tp": 3748.55,
-      "tp1": 3736.24,
-      "sl": 3702.84,
-      "initial_sl": 3702.84,
-      "slDist": 17.58,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 57.1,
-      "rvol": 6.12,
-      "quantScore": 90,
-      "adx": 32.9,
-      "mc_win_odds": 100.0,
-      "vwapZ": 3.08,
-      "squeezeFired": false,
-      "fundingRate": 0.005,
-      "oiChange6h": 249104.53,
-      "htf_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H XAUT Macro Uptrend)",
-        "cur_price": 3719.75,
-        "ema20": 3713.39,
-        "ema50": 3713.37
-      },
-      "htf_4h_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (4H XAUT Macro Uptrend)",
-        "cur_price": 3719.75,
-        "ema20": 3715.36,
-        "ema50": 3714.01
-      },
-      "rationale": {
-        "pattern": "Bullish Major S/R (12x) Bounce",
-        "levelTested": "Major Support $3,712.54 (12 touches)",
-        "confirmation": "Clean S/R support bounce in 4H+1H BULLISH trend (RSI 57.1)",
-        "htfAlignment": "4H: BULLISH \u00b7 1H: BULLISH",
-        "absorption": "V20-A Quant 90/100 \u00b7 TM Odds 100.0% \u00b7 ADX 32.9 \u00b7 VWAP Z +3.08 \u00b7 6.12x RVOL"
-      },
-      "isEstimation": true,
-      "skipped": true,
-      "skippedReason": "Outside London/NY session (13:30-23:30 IST) | RVOL=6.12x > 3.20x (Adaptive Climax filter) | |VWAP_Z|=3.08 > 2.2 (Over-extended) | Entry within 0.45x ATR of major opposing S/R",
-      "option": {
-        "symbol": "C-XAUT-3720-141226",
-        "strike": 3720.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.47)",
-        "mark_price": 18.0,
-        "buy_zone": "$17.7 - $18.2",
-        "tp1_price": 24.8,
-        "tp1_pct": "+38.0%",
-        "target_price": 33.2,
-        "target_pct": "+84.4%",
-        "stop_price": 12.6,
-        "eff_delta": 0.56,
-        "mark_iv": 30.9,
-        "iv_rating": "FAIR (IV 30.9% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "Off-Hours Drift (02:30 - 05:30 IST)",
-        "code": "DRIFT",
-        "flag": "\ud83c\udf19",
-        "volatility": "Low (Consolidation Range)",
-        "tp_bias": "Strict Scalp Derisk"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 18.0
-    }
+    "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1797035400",
   "last_trade_time_BTC": 1797038672,
@@ -95,7 +23,7 @@
   "last_trade_time_ETH": 1797050785,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v24_sr_long_1797203700",
-  "last_trade_time_XAUT": 1796914949,
+  "last_trade_time_XAUT": 1797212313,
   "last_trade_direction_XAUT": "LONG",
   "last_scalp_id_BTC": "scalp5m_btc_pe_1796394600",
   "active_scalp_trades": {
@@ -117,16 +45,16 @@
       },
       "XAUT": {
         "adx_min": 21.0,
-        "rvol_max": 3.2,
+        "rvol_max": 3.05,
         "mc_min_odds": 26.0
       }
     },
     "stats": {
-      "total_reviewed": 46,
+      "total_reviewed": 47,
       "wins": 21,
-      "losses": 22,
+      "losses": 23,
       "timeouts": 3,
-      "streak": 0
+      "streak": -1
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -136,7 +64,7 @@
       },
       "SR_BOUNCE": {
         "wins": 6,
-        "losses": 4,
+        "losses": 5,
         "timeouts": 2
       },
       "TL_BOUNCE": {
@@ -198,11 +126,25 @@
       },
       "Off-Hours Drift (02:30 - 05:30 IST)": {
         "wins": 0,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 0
       }
     },
     "learning_log": [
+      {
+        "time_ist": "07:08 AM \u00b7 14 Dec 2026 IST",
+        "trade_id": "cloud_xaut_v24_sr_long_1797203700",
+        "asset": "XAUT",
+        "engine": "V20-A 15m",
+        "setup": "SR_BOUNCE",
+        "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CLIMAX_SPIKE_REVERSAL",
+        "lesson": "Exhaustion spike (6.12x RVOL); tightened XAUT RVOL cap to 3.05x.",
+        "param_change": "RVOL 3.2->3.05",
+        "adx": 32.9,
+        "rvol": 6.12
+      },
       {
         "time_ist": "10:16 AM \u00b7 12 Dec 2026 IST",
         "trade_id": "cloud_eth_v24_sr_short_1797040800",
@@ -608,23 +550,9 @@
         "param_change": "ADX 19.5->20.25",
         "adx": 12.4,
         "rvol": 1.15
-      },
-      {
-        "time_ist": "04:46 AM \u00b7 10 Dec 2026 IST",
-        "trade_id": "cloud_xaut_v22_fvg_long_1796851800",
-        "asset": "XAUT",
-        "engine": "V20-A 15m",
-        "setup": "FVG_MIT",
-        "session": "Off-Hours Drift (02:30 - 05:30 IST)",
-        "outcome": "LOSS",
-        "root_cause": "CHOP_LOW_ADX",
-        "lesson": "Choppy entry (ADX 19.9); raised XAUT ADX floor to 19.5.",
-        "param_change": "ADX 18.75->19.5",
-        "adx": 19.9,
-        "rvol": 0.39
       }
     ],
-    "updated_at": "2026-12-12T04:46:25.070368+00:00",
+    "updated_at": "2026-12-14T01:38:32.804082+00:00",
     "adx_band_version": 2
   }
 }

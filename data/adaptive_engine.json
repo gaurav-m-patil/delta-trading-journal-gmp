@@ -12,16 +12,16 @@
     },
     "XAUT": {
       "adx_min": 21.0,
-      "rvol_max": 3.2,
+      "rvol_max": 3.05,
       "mc_min_odds": 26.0
     }
   },
   "stats": {
-    "total_reviewed": 46,
+    "total_reviewed": 47,
     "wins": 21,
-    "losses": 22,
+    "losses": 23,
     "timeouts": 3,
-    "streak": 0
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -31,7 +31,7 @@
     },
     "SR_BOUNCE": {
       "wins": 6,
-      "losses": 4,
+      "losses": 5,
       "timeouts": 2
     },
     "TL_BOUNCE": {
@@ -93,11 +93,25 @@
     },
     "Off-Hours Drift (02:30 - 05:30 IST)": {
       "wins": 0,
-      "losses": 3,
+      "losses": 4,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:08 AM \u00b7 14 Dec 2026 IST",
+      "trade_id": "cloud_xaut_v24_sr_long_1797203700",
+      "asset": "XAUT",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (6.12x RVOL); tightened XAUT RVOL cap to 3.05x.",
+      "param_change": "RVOL 3.2->3.05",
+      "adx": 32.9,
+      "rvol": 6.12
+    },
     {
       "time_ist": "10:16 AM \u00b7 12 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_sr_short_1797040800",
@@ -503,22 +517,8 @@
       "param_change": "ADX 19.5->20.25",
       "adx": 12.4,
       "rvol": 1.15
-    },
-    {
-      "time_ist": "04:46 AM \u00b7 10 Dec 2026 IST",
-      "trade_id": "cloud_xaut_v22_fvg_long_1796851800",
-      "asset": "XAUT",
-      "engine": "V20-A 15m",
-      "setup": "FVG_MIT",
-      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 19.9); raised XAUT ADX floor to 19.5.",
-      "param_change": "ADX 18.75->19.5",
-      "adx": 19.9,
-      "rvol": 0.39
     }
   ],
-  "updated_at": "2026-12-12T04:46:25.070368+00:00",
+  "updated_at": "2026-12-14T01:38:32.804082+00:00",
   "adx_band_version": 2
 }
