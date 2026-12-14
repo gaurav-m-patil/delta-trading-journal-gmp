@@ -7,7 +7,7 @@
     },
     "ETH": {
       "adx_min": 18.0,
-      "rvol_max": 3.25,
+      "rvol_max": 3.1,
       "mc_min_odds": 25.5
     },
     "XAUT": {
@@ -17,11 +17,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 50,
+    "total_reviewed": 51,
     "wins": 24,
-    "losses": 23,
+    "losses": 24,
     "timeouts": 3,
-    "streak": 3
+    "streak": -1
   },
   "setup_stats": {
     "5M_SCALP": {
@@ -51,7 +51,7 @@
     },
     "LIQ_SWEEP": {
       "wins": 0,
-      "losses": 1,
+      "losses": 2,
       "timeouts": 0
     },
     "SMC_SweepDisp": {
@@ -78,7 +78,7 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 6,
-      "losses": 7,
+      "losses": 8,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -98,6 +98,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "08:48 PM \u00b7 14 Dec 2026 IST",
+      "trade_id": "cloud_eth_v23_liqsweep_short_1797258600",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "LIQ_SWEEP",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (2.22x RVOL); tightened ETH RVOL cap to 3.1x.",
+      "param_change": "RVOL 3.25->3.1",
+      "adx": 35.8,
+      "rvol": 2.22
+    },
     {
       "time_ist": "02:04 PM \u00b7 14 Dec 2026 IST",
       "trade_id": "cloud_btc_v20a_smc_short_1797234300",
@@ -503,22 +517,8 @@
       "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
       "adx": 21.0,
       "rvol": 0.57
-    },
-    {
-      "time_ist": "08:32 PM \u00b7 10 Dec 2026 IST",
-      "trade_id": "cloud_xaut_v22_dispob_long_1796912100",
-      "asset": "XAUT",
-      "engine": "V20-A 15m",
-      "setup": "DISP_OB",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "WEAK_MC_ODDS",
-      "lesson": "Marginal MC odds (30.6%); raised XAUT MC floor to 26.0%.",
-      "param_change": "MC 25.0%->26.0%",
-      "adx": 30.9,
-      "rvol": 1.15
     }
   ],
-  "updated_at": "2026-12-14T08:34:25.371408+00:00",
+  "updated_at": "2026-12-14T15:18:25.398364+00:00",
   "adx_band_version": 3
 }

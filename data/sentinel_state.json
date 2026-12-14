@@ -75,7 +75,7 @@
     "date": "2026-12-14",
     "trades_given": 2,
     "wins": 0,
-    "losses": 0
+    "losses": 1
   },
   "telegram_handshake_sent": true,
   "last_trade_time": 1797256868,
@@ -150,85 +150,16 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 547.9,
-      "barsHeld": 5
+      "barsHeld": 7
     },
-    "ETH": {
-      "id": "cloud_eth_v23_liqsweep_short_1797258600",
-      "name": "ETH Bearish 4H+1H Liquidity Sweep Reversal (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797258600,
-      "entry": 1453.6,
-      "tp": 1426.16,
-      "tp1": 1438.17,
-      "sl": 1470.75,
-      "initial_sl": 1470.75,
-      "slDist": 17.15,
-      "uncappedRunner": true,
-      "rr": "1:1.60 (Fast Profit Lock)",
-      "rsi": 50.2,
-      "rvol": 2.22,
-      "quantScore": 90,
-      "adx": 35.8,
-      "mc_win_odds": 59.5,
-      "vwapZ": -1.27,
-      "squeezeFired": false,
-      "fundingRate": -0.000257,
-      "oiChange6h": 7833019.56,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1453.8,
-        "ema20": 1465.66,
-        "ema50": 1468.53
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1453.8,
-        "ema20": 1465.98,
-        "ema50": 1480.93
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H Liquidity Sweep Reversal",
-        "levelTested": "12-Bar Swing High Sweep ($1,459.40)",
-        "confirmation": "Stop-hunt wick above $1,459.40 & bearish reclaim in 4H+1H BEARISH trend (RSI 50.2)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 90/100 \u00b7 TM Odds 59.5% \u00b7 ADX 35.8 \u00b7 VWAP Z -1.27 \u00b7 2.22x RVOL"
-      },
-      "option": {
-        "symbol": "P-ETH-1450-151226",
-        "strike": 1450.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-        "mark_price": 16.3,
-        "buy_zone": "$15.9 - $16.4",
-        "tp1_price": 22.2,
-        "tp1_pct": "+35.9%",
-        "target_price": 29.3,
-        "target_pct": "+79.8%",
-        "stop_price": 11.4,
-        "eff_delta": 0.48,
-        "mark_iv": 65.4,
-        "iv_rating": "FAIR (IV 65.4% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR"
-      },
-      "session": {
-        "name": "New York Session (19:00 - 02:30 IST)",
-        "code": "NEW_YORK",
-        "flag": "\ud83d\udd25",
-        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-        "tp_bias": "Maximum DOEV Runner Potential"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 16.3
-    },
+    "ETH": null,
     "XAUT": null
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v23_liqsweep_short_1797255900",
   "last_trade_time_BTC": 1797256868,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_ETH": "cloud_eth_v23_liqsweep_short_1797258600",
-  "last_trade_time_ETH": 1797259587,
+  "last_trade_time_ETH": 1797261505,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v24_tl_short_1797228000",
   "last_trade_time_XAUT": 1797236788,
@@ -248,7 +179,7 @@
       },
       "ETH": {
         "adx_min": 18.0,
-        "rvol_max": 3.25,
+        "rvol_max": 3.1,
         "mc_min_odds": 25.5
       },
       "XAUT": {
@@ -258,11 +189,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 50,
+      "total_reviewed": 51,
       "wins": 24,
-      "losses": 23,
+      "losses": 24,
       "timeouts": 3,
-      "streak": 3
+      "streak": -1
     },
     "setup_stats": {
       "5M_SCALP": {
@@ -292,7 +223,7 @@
       },
       "LIQ_SWEEP": {
         "wins": 0,
-        "losses": 1,
+        "losses": 2,
         "timeouts": 0
       },
       "SMC_SweepDisp": {
@@ -319,7 +250,7 @@
       },
       "New York Session (19:00 - 02:30 IST)": {
         "wins": 6,
-        "losses": 7,
+        "losses": 8,
         "timeouts": 1
       },
       "Asia Session (05:30 - 13:30 IST)": {
@@ -339,6 +270,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "08:48 PM \u00b7 14 Dec 2026 IST",
+        "trade_id": "cloud_eth_v23_liqsweep_short_1797258600",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "LIQ_SWEEP",
+        "session": "New York Session (19:00 - 02:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CLIMAX_SPIKE_REVERSAL",
+        "lesson": "Exhaustion spike (2.22x RVOL); tightened ETH RVOL cap to 3.1x.",
+        "param_change": "RVOL 3.25->3.1",
+        "adx": 35.8,
+        "rvol": 2.22
+      },
       {
         "time_ist": "02:04 PM \u00b7 14 Dec 2026 IST",
         "trade_id": "cloud_btc_v20a_smc_short_1797234300",
@@ -744,23 +689,9 @@
         "param_change": "ADX 18.0->18.5, MC 24.5%->25.0%",
         "adx": 21.0,
         "rvol": 0.57
-      },
-      {
-        "time_ist": "08:32 PM \u00b7 10 Dec 2026 IST",
-        "trade_id": "cloud_xaut_v22_dispob_long_1796912100",
-        "asset": "XAUT",
-        "engine": "V20-A 15m",
-        "setup": "DISP_OB",
-        "session": "New York Session (19:00 - 02:30 IST)",
-        "outcome": "LOSS",
-        "root_cause": "WEAK_MC_ODDS",
-        "lesson": "Marginal MC odds (30.6%); raised XAUT MC floor to 26.0%.",
-        "param_change": "MC 25.0%->26.0%",
-        "adx": 30.9,
-        "rvol": 1.15
       }
     ],
-    "updated_at": "2026-12-14T08:34:25.371408+00:00",
+    "updated_at": "2026-12-14T15:18:25.398364+00:00",
     "adx_band_version": 3
   }
 }
