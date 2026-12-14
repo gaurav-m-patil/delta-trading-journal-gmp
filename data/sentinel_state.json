@@ -150,7 +150,7 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 547.9,
-      "barsHeld": 12
+      "barsHeld": 13
     },
     "ETH": {
       "id": "cloud_eth_v24_sr_short_1797263100",
@@ -161,7 +161,7 @@
       "entry": 1458.2,
       "tp": 1430.43,
       "tp1": 1442.58,
-      "sl": 1455.6,
+      "sl": 1442.58,
       "initial_sl": 1475.56,
       "slDist": 17.36,
       "uncappedRunner": true,
@@ -221,9 +221,10 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 11.6,
-      "barsHeld": 4,
+      "barsHeld": 5,
       "reached_tp1": true,
-      "trailed_stop": 1455.6
+      "trailed_stop": 1442.58,
+      "locked_tier2": true
     },
     "XAUT": null
   },
