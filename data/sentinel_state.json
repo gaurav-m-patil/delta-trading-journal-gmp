@@ -10,7 +10,7 @@
       "entry": 1406.0,
       "tp": 1304.78,
       "tp1": 1389.13,
-      "sl": 1422.87,
+      "sl": 1403.47,
       "initial_sl": 1422.87,
       "slDist": 16.87,
       "uncappedRunner": true,
@@ -74,7 +74,10 @@
         "tp_bias": "Strict Scalp Derisk"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 13.0
+      "optionEntryLockedMark": 13.0,
+      "barsHeld": 8,
+      "reached_tp1": true,
+      "trailed_stop": 1403.47
     },
     "XAUT": null
   },
