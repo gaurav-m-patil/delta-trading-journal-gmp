@@ -1220,62 +1220,65 @@ window.DeltaApp = (function() {
             ? `Daily Loss Ceiling (-${formatUSD(Math.abs(netPnl))} vs max -$${savedMaxLoss})`
             : `${consecutiveLosses} Consecutive Stop-Outs (Max allowed: ${savedMaxConsec})`);
 
+      const compactLoss = `-$${Math.abs(netPnl).toFixed(0)}`;
       container.innerHTML = `
-        <div class="relative overflow-hidden rounded-2xl border-2 border-rose-500/80 bg-rose-950/40 p-4 sm:p-5 shadow-2xl shadow-rose-950/60 ring-1 ring-rose-500/50">
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-rose-500/30">
-            <div class="flex items-center gap-3">
-              <span class="relative flex h-3.5 w-3.5 shrink-0">
+        <div class="rounded-xl border border-rose-500/70 bg-rose-950/35 p-2.5 sm:p-3 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-2.5 w-2.5 shrink-0">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-rose-500"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
               </span>
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-rose-200 font-sans tracking-wide flex items-center gap-2">
-                  <i class="fa-solid fa-triangle-exclamation text-rose-400"></i>
-                  TILT BREAKER TRIGGERED — TERMINAL LOCK RECOMMENDED
-                </h3>
-                <p class="text-xs text-rose-300/90 font-mono mt-0.5">
-                  ${sessionLabel}: <strong class="text-rose-200">${triggerReason}</strong>
-                </p>
+              <h3 class="text-xs sm:text-sm font-bold text-rose-200 font-sans flex items-center gap-1.5 truncate">
+                <i class="fa-solid fa-triangle-exclamation text-rose-400 text-xs shrink-0"></i>
+                <span class="truncate">Tilt Breaker:</span>
+                <span class="text-rose-400 font-bold shrink-0">LOCKED</span>
+              </h3>
+              <span class="hidden md:inline text-[10px] font-mono text-rose-300/90 truncate">· ${triggerReason}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[9px] sm:text-[10px] font-mono text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded font-bold whitespace-nowrap">
+                ${compactLoss} · ${wins}W/${losses}L · ${consecutiveLosses}/${savedMaxConsec} SL
+              </span>
+              <button onclick="document.getElementById('tiltBreakerDetails').classList.toggle('hidden'); this.querySelector('i').classList.toggle('rotate-180')" class="px-2 py-0.5 text-[9px] sm:text-[10px] rounded bg-panelDark text-slate-300 hover:text-white font-mono flex items-center gap-1 border border-borderDark/60">
+                <span class="hidden sm:inline">Details</span> <i class="fa-solid fa-chevron-down text-[8px] transition-transform"></i>
+              </button>
+              <button onclick="DeltaApp.openSentinelConfigModal()" class="px-2 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-panelDark hover:bg-cardDark text-slate-300 hover:text-white border border-borderDark transition-colors">
+                <i class="fa-solid fa-gear"></i>
+              </button>
+              <button onclick="DeltaApp.acknowledgeSentinel()" class="px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold rounded bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+                Stand Down
+              </button>
+            </div>
+          </div>
+
+          <div id="tiltBreakerDetails" class="hidden mt-2.5 pt-2.5 border-t border-rose-500/25 space-y-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+              <div class="bg-black/40 border border-rose-500/30 p-2 rounded-lg">
+                <span class="text-[9px] uppercase text-rose-300/80 block font-sans">Session Realized</span>
+                <span class="text-xs sm:text-sm font-bold text-rose-400">-${formatUSD(Math.abs(netPnl))}</span>
+                <span class="text-[9px] text-rose-400/70 block">Limit: -$${savedMaxLoss}</span>
+              </div>
+              <div class="bg-black/40 border border-rose-500/30 p-2 rounded-lg">
+                <span class="text-[9px] uppercase text-rose-300/80 block font-sans">Stop-Outs</span>
+                <span class="text-xs sm:text-sm font-bold text-rose-400">${consecutiveLosses} / ${savedMaxConsec} Max</span>
+                <span class="text-[9px] text-rose-400/70 block">Ceiling breached</span>
+              </div>
+              <div class="bg-black/40 border border-rose-500/30 p-2 rounded-lg">
+                <span class="text-[9px] uppercase text-rose-300/80 block font-sans">Verdict</span>
+                <span class="text-xs sm:text-sm font-bold text-rose-300">HALT TRADING</span>
+                <span class="text-[9px] text-rose-400/70 block">Prevent revenge tilt</span>
+              </div>
+              <div class="bg-black/40 border border-rose-500/30 p-2 rounded-lg">
+                <span class="text-[9px] uppercase text-rose-300/80 block font-sans">Session Record</span>
+                <span class="text-xs sm:text-sm font-bold text-white">${todayTrades.length} Trades (${wins}W - ${losses}L)</span>
+                <span class="text-[9px] text-slate-400 block">Save capital</span>
               </div>
             </div>
-            <div class="flex items-center gap-2 self-end sm:self-auto">
-              <button onclick="DeltaApp.openSentinelConfigModal()" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-cardDark/80 hover:bg-cardDark text-slate-300 hover:text-white border border-borderDark transition-colors">
-                <i class="fa-solid fa-gear mr-1"></i> Limits
-              </button>
-              <button onclick="DeltaApp.acknowledgeSentinel()" class="px-3 py-1 text-[11px] font-bold rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition-colors shadow-md shadow-rose-600/30">
-                Acknowledge & Stand Down
-              </button>
+            <div class="text-[11px] text-rose-200/90 font-sans flex items-start gap-2 bg-rose-950/60 p-2 rounded-lg border border-rose-500/20">
+              <i class="fa-solid fa-hand text-rose-400 shrink-0 mt-0.5"></i>
+              <span><strong>Desk Risk Rule:</strong> ${sessionLabel}: ${triggerReason}. Step away and preserve capital for the next high-probability session.</span>
             </div>
-          </div>
-
-          <!-- Alert Metrics Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-3 font-mono">
-            <div class="bg-black/40 border border-rose-500/30 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-rose-300/80 block font-sans">Session Realized</span>
-              <span class="text-sm sm:text-base font-bold text-rose-400">-${formatUSD(Math.abs(netPnl))}</span>
-              <span class="text-[9px] text-rose-400/70 block mt-0.5">Limit: -$${savedMaxLoss}</span>
-            </div>
-            <div class="bg-black/40 border border-rose-500/30 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-rose-300/80 block font-sans">Consecutive Stop-Outs</span>
-              <span class="text-sm sm:text-base font-bold text-rose-400">${consecutiveLosses} / ${savedMaxConsec} Max</span>
-              <span class="text-[9px] text-rose-400/70 block mt-0.5">Ceiling breached</span>
-            </div>
-            <div class="bg-black/40 border border-rose-500/30 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-rose-300/80 block font-sans">Discipline Verdict</span>
-              <span class="text-sm sm:text-base font-bold text-rose-300">HALT TRADING</span>
-              <span class="text-[9px] text-rose-400/70 block mt-0.5">Prevent revenge tilt</span>
-            </div>
-            <div class="bg-black/40 border border-rose-500/30 p-2.5 rounded-xl">
-              <span class="text-[9px] uppercase tracking-wider text-rose-300/80 block font-sans">Session Record</span>
-              <span class="text-sm sm:text-base font-bold text-white">${todayTrades.length} Trades (${wins}W - ${losses}L)</span>
-              <span class="text-[9px] text-slate-400 block mt-0.5">Save capital for tomorrow</span>
-            </div>
-          </div>
-
-          <!-- Quant Advice -->
-          <div class="text-xs text-rose-200/90 leading-relaxed font-sans flex items-start gap-2 bg-rose-950/60 p-2.5 rounded-xl border border-rose-500/20">
-            <i class="fa-solid fa-hand text-rose-400 shrink-0 mt-0.5"></i>
-            <span><strong>Desk Risk Officer Rule:</strong> In BTC options, taking additional trades after 2 consecutive stop-outs or hitting your daily loss ceiling is the #1 cause of catastrophic account drawdowns. Step away from Delta Exchange, take a mental reset, and preserve your ammunition for the next high-probability session.</span>
           </div>
         </div>
       `;

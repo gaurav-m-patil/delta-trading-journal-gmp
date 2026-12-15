@@ -426,18 +426,43 @@ class TestPipelineHardening(unittest.TestCase):
         candles[69] = {"time": candles[69]["time"], "open": 48540.0, "high": 48555.0, "low": 48530.0, "close": 48545.0, "volume": 500.0}
 
         htf_bull = {"trend": "BULLISH", "ema21": 46500.0, "ema50": 46000.0, "price": 48700.0, "rsi": 58.0}
-        res = cloud_sentinel.evaluate_smc_setup(
+        htf_neut = {"trend": "NEUTRAL", "ema21": 46500.0, "ema50": 46000.0, "price": 48700.0, "rsi": 50.0}
+        # BTC skips 00:00-05:30 IST post-midnight chop cleanly
+        btc_midnight = cloud_sentinel.evaluate_smc_setup(
             candles, htf_trend=htf_bull, asset="BTC", htf_4h_trend=htf_bull
+        )
+        self.assertIsNone(btc_midnight)
+
+        # ETH with exhausted ADX=64.0 > 45.0 is cleanly skipped
+        eth_exhausted = cloud_sentinel.evaluate_smc_setup(
+            candles, htf_trend=htf_bull, asset="ETH", htf_4h_trend=htf_neut
+        )
+        self.assertIsNone(eth_exhausted)
+
+        # ETH with healthy ADX in [18, 45], 24/7 & 4H non-opposing (1H=BULLISH, 4H=NEUTRAL) fires 1:6.00
+        candles_ok = []
+        for idx in range(70):
+            ts = candles[idx]["time"]
+            base_p = 1500.0 + idx * 0.7 + (2.5 if idx % 4 < 2 else -1.5)
+            candles_ok.append({"time": ts, "open": base_p - 0.8, "high": base_p + 1.5, "low": base_p - 1.5, "close": base_p + 0.5, "volume": 500.0})
+        candles_ok[64] = {"time": candles_ok[64]["time"], "open": 1546.0, "high": 1546.5, "low": 1542.0, "close": 1542.5, "volume": 500.0}
+        candles_ok[65] = {"time": candles_ok[65]["time"], "open": 1542.5, "high": 1543.0, "low": 1539.5, "close": 1540.0, "volume": 500.0}
+        candles_ok[66] = {"time": candles_ok[66]["time"], "open": 1540.0, "high": 1541.0, "low": 1538.0, "close": 1538.5, "volume": 500.0}
+        candles_ok[67] = {"time": candles_ok[67]["time"], "open": 1538.5, "high": 1539.5, "low": 1537.0, "close": 1537.5, "volume": 600.0}
+        candles_ok[68] = {"time": candles_ok[68]["time"], "open": 1537.5, "high": 1544.0, "low": 1536.5, "close": 1543.5, "volume": 1300.0}
+        candles_ok[69] = {"time": candles_ok[69]["time"], "open": 1543.5, "high": 1544.5, "low": 1542.5, "close": 1544.0, "volume": 500.0}
+        res = cloud_sentinel.evaluate_smc_setup(
+            candles_ok, htf_trend=htf_bull, asset="ETH", htf_4h_trend=htf_neut
         )
         self.assertIsNotNone(res)
         self.assertFalse(bool(res.get("isEstimation")))
         self.assertFalse(bool(res.get("skipped")))
-        self.assertIn("00:00-05:30 IST post-midnight chop/reversal window", res.get("filterNotes", ""))
+        self.assertEqual(res.get("rr"), "1:6.00 (High-R:R Runner)")
 
-        # Conflicting HTF bias -> no valid 15m setup forms -> still returns None
+        # Conflicting HTF bias -> returns None
         htf_bear = {"trend": "BEARISH", "ema21": 49000.0, "ema50": 49500.0, "price": 48700.0, "rsi": 42.0}
         no_setup = cloud_sentinel.evaluate_smc_setup(
-            candles, htf_trend=htf_bear, asset="BTC", htf_4h_trend=htf_bull
+            candles, htf_trend=htf_bear, asset="ETH", htf_4h_trend=htf_bull
         )
         self.assertIsNone(no_setup)
 

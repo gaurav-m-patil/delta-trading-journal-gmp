@@ -1366,6 +1366,15 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
     return log_entry
 
 
+def _htf_aligned(asset: str, htf4h_bias: str, htf1h_bias: str, direction: str) -> bool:
+    """BTC requires strict 4H+1H alignment; ETH uses 4H non-opposing (1H-led)."""
+    want = "BULLISH" if direction == "LONG" else "BEARISH"
+    opp = "BEARISH" if direction == "LONG" else "BULLISH"
+    if asset == "ETH":
+        return htf1h_bias == want and htf4h_bias != opp
+    return htf4h_bias == want and htf1h_bias == want
+
+
 def detect_fvg_mitigation_setup(
     closed_candles: list[dict[str, float]],
     htf4h_bias: str,
@@ -1386,7 +1395,7 @@ def detect_fvg_mitigation_setup(
     for k in range(start_k, end_k):
         c0 = closed_candles[k - 2]
         c2 = closed_candles[k]
-        if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+        if _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG"):
             if c2["low"] > c0["high"] and (c2["low"] - c0["high"]) >= min_gap:
                 if low_p <= c2["low"] and close_p >= c0["high"] and close_p > open_p and rsi < 64.0:
                     return {
@@ -1397,7 +1406,7 @@ def detect_fvg_mitigation_setup(
                         "level_tested_desc": f"15m Bullish FVG ({format_asset_price(c0['high'], asset)}-{format_asset_price(c2['low'], asset)})",
                         "confirm_desc": f"Mitigated institutional FVG imbalance in 4H+1H BULLISH trend (RSI {rsi:.1f})",
                     }
-        if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+        if _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT"):
             if c0["low"] > c2["high"] and (c0["low"] - c2["high"]) >= min_gap:
                 if high_p >= c2["high"] and close_p <= c0["low"] and close_p < open_p and rsi > 36.0:
                     return {
@@ -1432,7 +1441,7 @@ def detect_displacement_ob_setup(
         ob = closed_candles[k]
         d1 = closed_candles[k + 1]
         d2 = closed_candles[k + 2]
-        if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+        if _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG"):
             if ob["close"] < ob["open"] and d1["close"] > d1["open"] and d2["close"] > d2["open"] and (d2["close"] - ob["close"]) >= min_disp:
                 ob_top, ob_bot = max(ob["open"], ob["close"]), ob["low"]
                 if low_p <= ob_top and close_p >= ob_bot and close_p > open_p and rsi < 65.0:
@@ -1444,7 +1453,7 @@ def detect_displacement_ob_setup(
                         "level_tested_desc": f"Bullish Displacement OB ({format_asset_price(ob_bot, asset)}-{format_asset_price(ob_top, asset)})",
                         "confirm_desc": f"Retested >=1.4x ATR displacement origin block in 4H+1H BULLISH trend",
                     }
-        if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+        if _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT"):
             if ob["close"] > ob["open"] and d1["close"] < d1["open"] and d2["close"] < d2["open"] and (ob["close"] - d2["close"]) >= min_disp:
                 ob_top, ob_bot = ob["high"], min(ob["open"], ob["close"])
                 if high_p >= ob_bot and close_p <= ob_top and close_p < open_p and rsi > 35.0:
@@ -1475,7 +1484,7 @@ def detect_liquidity_sweep_setup(
     prev_low = min(c["low"] for c in lookback)
     prev_high = max(c["high"] for c in lookback)
 
-    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG"):
         if low_p < prev_low and close_p > prev_low and close_p > open_p and rsi < 62.0:
             return {
                 "direction": "LONG",
@@ -1485,7 +1494,7 @@ def detect_liquidity_sweep_setup(
                 "level_tested_desc": f"12-Bar Swing Low Sweep ({format_asset_price(prev_low, asset)})",
                 "confirm_desc": f"Stop-hunt wick below {format_asset_price(prev_low, asset)} & bullish reclaim in 4H+1H BULLISH trend (RSI {rsi:.1f})",
             }
-    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT"):
         if high_p > prev_high and close_p < prev_high and close_p < open_p and rsi > 38.0:
             return {
                 "direction": "SHORT",
@@ -1609,7 +1618,7 @@ def detect_sr_bounce_setup(
     last = closed_candles[-1]
     close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
 
-    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG"):
         for s in struct.get("sup", []):
             if s["touches"] >= 2 and low_p <= s["price"] + 0.25 * atr14 and close_p > s["price"] and close_p > open_p and rsi < 62.0:
                 return {
@@ -1620,7 +1629,7 @@ def detect_sr_bounce_setup(
                     "level_tested_desc": f"Major Support {format_asset_price(s['price'], asset)} ({int(s['touches'])} touches)",
                     "confirm_desc": f"Clean S/R support bounce in 4H+1H BULLISH trend (RSI {rsi:.1f})",
                 }
-    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT"):
         for r in struct.get("res", []):
             if r["touches"] >= 2 and high_p >= r["price"] - 0.25 * atr14 and close_p < r["price"] and close_p < open_p and rsi > 38.0:
                 return {
@@ -1650,7 +1659,7 @@ def detect_trendline_bounce_setup(
     close_p, open_p, high_p, low_p = last["close"], last["open"], last["high"], last["low"]
 
     up_tl = struct.get("up_tl_now")
-    if htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and up_tl is not None:
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG") and up_tl is not None:
         if low_p <= up_tl + 0.30 * atr14 and close_p > up_tl and close_p > open_p and rsi < 62.0:
             return {
                 "direction": "LONG",
@@ -1661,7 +1670,7 @@ def detect_trendline_bounce_setup(
                 "confirm_desc": f"Higher-low trendline bounce in 4H+1H BULLISH trend (RSI {rsi:.1f})",
             }
     down_tl = struct.get("down_tl_now")
-    if htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and down_tl is not None:
+    if _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT") and down_tl is not None:
         if high_p >= down_tl - 0.30 * atr14 and close_p < down_tl and close_p < open_p and rsi > 38.0:
             return {
                 "direction": "SHORT",
@@ -1734,23 +1743,14 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     last_closed = closed_candles[-1]
     bar_time = last_closed["time"]
 
-    # 1. Session & Killzone Filters (IST) — Tag as Estimation Mode if outside optimal window
+    # 1. Per-Asset Session Filter (BTC skips 00:00-05:30 IST chop; ETH & XAUT run 24/7)
     estimation_reasons = []
     ist_dt = datetime.fromtimestamp(bar_time, tz=timezone.utc) + timedelta(hours=5, minutes=30)
     total_mins = ist_dt.hour * 60 + ist_dt.minute
-    dow = ist_dt.weekday()  # 0=Mon .. 5=Sat, 6=Sun
 
-    if asset == "XAUT":
-        if dow in (5, 6):
-            print("[V24] 🛡️ XAUT Estimation Window: Weekend market closed.")
-            estimation_reasons.append("Weekend market closed")
-        elif total_mins < 810 or total_mins > 1410:
-            print("[V24] 🛡️ XAUT Estimation Window: Outside London/NY session (13:30-23:30 IST).")
-            estimation_reasons.append("Outside London/NY session (13:30-23:30 IST)")
-    else:
-        if 0 <= total_mins < 330:
-            print(f"[V24] 🛡️ {asset} Estimation Window: 00:00-05:30 IST post-midnight chop/reversal window.")
-            estimation_reasons.append("00:00-05:30 IST post-midnight chop/reversal window")
+    if asset == "BTC" and 0 <= total_mins < 330:
+        print("[V25] 🛡️ BTC Session Filter: Skipping 00:00-05:30 IST post-midnight chop window.")
+        return None
 
     # 2. Quant Indicators (Closed Candles Only) + Adaptive Self-Improving Gates
     ap = adaptive_params or _default_adaptive_params()
@@ -1764,16 +1764,13 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     adx14 = calculate_adx(closed_candles, 14)
 
     if asset == "XAUT":
-        if adx14 > 32.0:
-            print(f"[V24] 🛡️ XAUT Estimation Filter: ADX={adx14:.1f} > 32.0 (Gold runaway trend cap).")
-            estimation_reasons.append(f"ADX={adx14:.1f} > 32.0 (Exhaustion cap)")
+        if adx14 > 28.0:
+            print(f"[V25] 🛡️ XAUT ADX Filter: ADX={adx14:.1f} > 28.0 (Gold runaway trend cap).")
+            return None
     else:
-        if adx14 < adx_floor:
-            print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter).")
-            estimation_reasons.append(f"ADX={adx14:.1f} < {adx_floor:.1f} (Adaptive Chop filter)")
-        elif adx14 > ADX_EXHAUSTION_CAP:
-            print(f"[V24] 🛡️ {asset} Estimation Filter: ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap).")
-            estimation_reasons.append(f"ADX={adx14:.1f} > {ADX_EXHAUSTION_CAP:.1f} (Exhaustion cap)")
+        if adx14 < adx_floor or adx14 > ADX_EXHAUSTION_CAP:
+            print(f"[V25] 🛡️ {asset} ADX Filter: ADX={adx14:.1f} outside [{adx_floor:.1f}, {ADX_EXHAUSTION_CAP:.1f}].")
+            return None
 
     rsi = calculate_rsi(closed_candles, 14)
     volumes = [c["volume"] for c in closed_candles[-21:-1]]
@@ -1818,21 +1815,21 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             sma20 = sum(closes20) / 20.0
             var20 = sum((x - sma20) ** 2 for x in closes20) / 20.0
             sd20 = max(1e-6, var20 ** 0.5)
-            bb_up = sma20 + 1.8 * sd20
-            bb_dn = sma20 - 1.8 * sd20
+            bb_up = sma20 + 1.6 * sd20
+            bb_dn = sma20 - 1.6 * sd20
             if low <= bb_dn and close_p > open_p and rsi <= 35.0 and htf4h_bias != "BEARISH":
                 direction = "LONG"
                 setup_type = "GOLD_BB_MR"
                 setup_label = "Gold Bollinger Mean-Reversion Bounce"
                 sweep_sl_anchor = low
-                level_tested_desc = f"Lower BB(20, 1.8σ) ({format_asset_price(bb_dn, asset)}) + RSI {rsi:.1f}"
+                level_tested_desc = f"Lower BB(20, 1.6σ) ({format_asset_price(bb_dn, asset)}) + RSI {rsi:.1f}"
                 confirm_desc = f"Oversold Gold mean-reversion bounce (4H {htf4h_bias}, ADX {adx14:.1f})"
             elif high >= bb_up and close_p < open_p and rsi >= 65.0 and htf4h_bias != "BULLISH":
                 direction = "SHORT"
                 setup_type = "GOLD_BB_MR"
                 setup_label = "Gold Bollinger Mean-Reversion Rejection"
                 sweep_sl_anchor = high
-                level_tested_desc = f"Upper BB(20, 1.8σ) ({format_asset_price(bb_up, asset)}) + RSI {rsi:.1f}"
+                level_tested_desc = f"Upper BB(20, 1.6σ) ({format_asset_price(bb_up, asset)}) + RSI {rsi:.1f}"
                 confirm_desc = f"Overbought Gold mean-reversion rejection (4H {htf4h_bias}, ADX {adx14:.1f})"
     else:
         # 4A. 90-Day Champion: 4H+1H FVG Mitigation (63.5% WR, PF 3.30 combined with Disp OB)
@@ -1893,7 +1890,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             recent_min_low = min(disp["low"], closed_candles[k-1]["low"], closed_candles[k-2]["low"])
             recent_max_high = max(disp["high"], closed_candles[k-1]["high"], closed_candles[k-2]["high"])
 
-            if disp["close"] > disp["open"] and htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH":
+            if disp["close"] > disp["open"] and _htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG"):
                 if any(recent_min_low < s for s in sls) and low <= (disp["low"] + d_rng * 0.65) and close_p >= (disp["low"] + d_rng * 0.20) and close_p > open_p and rsi < 66.0:
                     direction = "LONG"
                     setup_type = "SMC_SweepDisp"
@@ -1902,7 +1899,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
                     level_tested_desc = f"Swept Swing Low ({format_asset_price(recent_min_low, asset)}) + OTE Retest"
                     confirm_desc = f"Displacement + OTE pullback bounce in 4H+1H BULLISH trend ({rvol}x RVOL)"
                     break
-            elif disp["close"] < disp["open"] and htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH":
+            elif disp["close"] < disp["open"] and _htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT"):
                 if any(recent_max_high > s for s in shs) and high >= (disp["high"] - d_rng * 0.65) and close_p <= (disp["high"] - d_rng * 0.20) and close_p < open_p and rsi > 34.0:
                     direction = "SHORT"
                     setup_type = "SMC_SweepDisp"
@@ -1936,17 +1933,17 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             level_tested_desc = tl_hit["level_tested_desc"]
             confirm_desc = tl_hit["confirm_desc"]
 
-    # 4G. 90-Day Stable Champion: 4H+1H Aligned EMA9/EMA21 Pullback Bounce
+    # 4G. 90-Day Stable Champion: Aligned EMA9/EMA21 Pullback Bounce
     if not direction and asset != "XAUT":
-        if (htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and ema9 > ema21
+        if (_htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG") and ema9 > ema21
                 and low <= (ema9 + 0.15 * atr14) and close_p > ema9 and close_p > open_p and rsi < 62.0):
             direction = "LONG"
             setup_type = "EMA21_PB"
             setup_label = "Bullish EMA9/21 Trend Pullback"
             sweep_sl_anchor = min(low, ema21)
             level_tested_desc = f"EMA9/21 Dynamic Support ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
-            confirm_desc = f"Bullish pullback continuation in 4H+1H BULLISH trend ({rvol}x RVOL)"
-        elif (htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and ema9 < ema21
+            confirm_desc = f"Bullish pullback continuation in aligned trend ({rvol}x RVOL)"
+        elif (_htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT") and ema9 < ema21
                 and high >= (ema9 - 0.15 * atr14) and close_p < ema9 and close_p < open_p and rsi > 38.0):
             direction = "SHORT"
             setup_type = "EMA21_PB"
@@ -1970,10 +1967,10 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
             print(f"[V24 RSI Guard] 🛡️ {asset} {direction} Estimation Filter: {rsi_guard_reason}.")
             estimation_reasons.append(rsi_guard_reason)
 
-    # 5. 90-Day Stable SL & TP Calibration (1.2% Max Spot SL for BTC/ETH, 0.6% for XAUT Gold MR; Goal 1=0.90R, Final Goal=1.60R)
+    # 5. Per-Asset SL & TP Calibration (BTC/ETH: 1.2% SL, 1.0R/6.0R; XAUT: 0.5% SL, 1.0R/1.6R)
     prec = 2 if asset in ["ETH", "XAUT"] else 0
     min_sl_pct = 0.0040 if asset == "BTC" else (0.0045 if asset == "ETH" else 0.0025)
-    max_sl_pct = 0.0060 if asset == "XAUT" else 0.0120
+    max_sl_pct = 0.0050 if asset == "XAUT" else 0.0120
 
     if sweep_sl_anchor is not None:
         raw_dist = (close_p - sweep_sl_anchor + atr14 * 0.8) if direction == "LONG" else (sweep_sl_anchor - close_p + atr14 * 0.8)
@@ -1982,10 +1979,12 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
     base_sl_dist = min(close_p * max_sl_pct, max(raw_dist, close_p * min_sl_pct))
     sl_dist = min(close_p * max_sl_pct, base_sl_dist * SL_BREATHING_MULT)
 
+    tp1_mult = 1.00
+    tp2_mult = 1.60 if asset == "XAUT" else 6.00
     entry_v = round(close_p, prec)
     sl_v = round(entry_v - sl_dist if direction == "LONG" else entry_v + sl_dist, prec)
-    tp_v = round(entry_v + sl_dist * 1.60 if direction == "LONG" else entry_v - sl_dist * 1.60, prec)
-    tp1_v = round(entry_v + sl_dist * 0.90 if direction == "LONG" else entry_v - sl_dist * 0.90, prec)
+    tp_v = round(entry_v + sl_dist * tp2_mult if direction == "LONG" else entry_v - sl_dist * tp2_mult, prec)
+    tp1_v = round(entry_v + sl_dist * tp1_mult if direction == "LONG" else entry_v - sl_dist * tp1_mult, prec)
 
     # Adapted trader-timemachine: 1,000-path deterministic Monte Carlo (Seed 19) pre-trade odds check
     import random as _tm_rng
@@ -1994,7 +1993,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
                 for idx in range(max(1, len(closed_candles) - 55), len(closed_candles))]
     tm_tp_first = 0
     tm_sl_first = 0
-    tp_dist_v = sl_dist * 1.60
+    tp_dist_v = sl_dist * tp2_mult
     if bar_rets:
         for _ in range(1000):
             cum_move = 0.0
@@ -2052,7 +2051,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         "initial_sl": sl_v,
         "slDist": round(sl_dist, prec),
         "uncappedRunner": True,
-        "rr": "1:1.60 (Fast Profit Lock)",
+        "rr": "1:1.60 (Gold MR)" if asset == "XAUT" else "1:6.00 (High-R:R Runner)",
         "rsi": round(rsi, 1),
         "rvol": rvol,
         "quantScore": q_score,
@@ -2158,17 +2157,17 @@ def evaluate_5m_swing_scalper(candles_5m, htf_1h_trend, asset="BTC"):
             direction = "SHORT"
             setup_label = "5m Swing EMA21 Pullback (PE +20%)"
 
-    # 4G. 90-Day Stable Champion: 4H+1H Aligned EMA9/EMA21 Pullback Bounce
+    # 4G. 90-Day Stable Champion: Aligned EMA9/EMA21 Pullback Bounce
     if not direction and asset != "XAUT":
-        if (htf4h_bias == "BULLISH" and htf1h_bias == "BULLISH" and ema9 > ema21
+        if (_htf_aligned(asset, htf4h_bias, htf1h_bias, "LONG") and ema9 > ema21
                 and low <= (ema9 + 0.15 * atr14) and close_p > ema9 and close_p > open_p and rsi < 62.0):
             direction = "LONG"
             setup_type = "EMA21_PB"
             setup_label = "Bullish EMA9/21 Trend Pullback"
             sweep_sl_anchor = min(low, ema21)
             level_tested_desc = f"EMA9/21 Dynamic Support ({format_asset_price(ema9, asset)} / {format_asset_price(ema21, asset)})"
-            confirm_desc = f"Bullish pullback continuation in 4H+1H BULLISH trend ({rvol}x RVOL)"
-        elif (htf4h_bias == "BEARISH" and htf1h_bias == "BEARISH" and ema9 < ema21
+            confirm_desc = f"Bullish pullback continuation in aligned trend ({rvol}x RVOL)"
+        elif (_htf_aligned(asset, htf4h_bias, htf1h_bias, "SHORT") and ema9 < ema21
                 and high >= (ema9 - 0.15 * atr14) and close_p < ema9 and close_p < open_p and rsi > 38.0):
             direction = "SHORT"
             setup_type = "EMA21_PB"
@@ -2829,9 +2828,10 @@ def run_sentinel():
                         else:
                             is_be_win = True
 
-            # 5. 90-Day Stable 36-Bar (9h) Horizon Timeout Defense
+            # 5. Per-Asset Horizon Timeout Defense (BTC: 72 bars / 18h; ETH & XAUT: 48 bars / 12h)
+            timeout_bars = 72 if asset == "BTC" else 48
             if not is_win and not is_tp1_derisk and not is_be_win and not is_loss and not reached_tp1:
-                if bars_held >= 36:
+                if bars_held >= timeout_bars:
                     is_timeout = True
 
             entry_str = f"${entry:,.2f}" if asset in ["ETH", "XAUT"] else f"${entry:,.0f}"
@@ -3140,13 +3140,14 @@ def run_sentinel():
                 sell_p = round(live_opt_mark, 1) if live_opt_mark > 0 else round(buy_p * 0.90, 1)
                 to_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
                 strike_disp = _extract_strike_label(contract, active_trade.get("option"))
+                to_hrs = 18 if asset == "BTC" else 12
                 if is_est:
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
                         ("EXIT MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · {to_pct:+.1f}%)"),
-                        ("RESULT", "Stalled 9h sideways · ₹0 risked (Skipped)"),
+                        ("RESULT", f"Stalled {to_hrs}h sideways · ₹0 risked (Skipped)"),
                     ])
-                    msg = f"""⏭️ <b>SKIPPED RESULT · 9H NO MOVE ({to_pct:+.1f}%) · {asset} {strike_disp}</b>
+                    msg = f"""⏭️ <b>SKIPPED RESULT · {to_hrs}H NO MOVE ({to_pct:+.1f}%) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3154,9 +3155,9 @@ def run_sentinel():
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
                         ("EXIT MARK", f"${sell_p:.1f} (Bought: ${buy_p:.1f} · {to_pct:+.1f}%)"),
-                        ("REASON", "Closed after 9h sideways to protect from time decay"),
+                        ("REASON", f"Closed after {to_hrs}h sideways to protect from time decay"),
                     ])
-                    msg = f"""⏳ <b>CLOSED AFTER 9H (NO MOVE) · {asset} {strike_disp}</b>
+                    msg = f"""⏳ <b>CLOSED AFTER {to_hrs}H (NO MOVE) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""

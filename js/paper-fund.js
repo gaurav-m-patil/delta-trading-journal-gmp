@@ -69,8 +69,8 @@ window.DeltaPaperFund = (function() {
     const riskModel = getRiskModel(targetAsset);
     const allocPct = riskModel === 'COMPOUND' ? 1.0 : (riskModel === 'MODERATE' ? 0.50 : 0.25);
 
-    // Strictly filter trades to the target asset if specified
-    const filteredTrades = targetAsset
+    // Strictly filter trades to the target asset if specified (unless 'ALL')
+    const filteredTrades = (targetAsset && targetAsset.toUpperCase() !== 'ALL')
       ? (trades || []).filter(t => {
           if (!t) return false;
           const tAsset = (t.asset || (t.optionSymbol ? (t.optionSymbol.includes('ETH') ? 'ETH' : (t.optionSymbol.includes('XAUT') ? 'XAUT' : 'BTC')) : 'BTC')).toUpperCase();
@@ -133,29 +133,33 @@ window.DeltaPaperFund = (function() {
         estPnlPctStr = `${estPnlPts >= 0 ? '+' : ''}${(estPnlPct * 100).toFixed(1)}%`;
         const simMarginInr = Math.round(Math.max(0, currentBalance) * allocPct);
         const simGrossInr = Math.round(simMarginInr * estPnlPct);
-        const simFeeInr = simGrossInr > 0 ? Math.round(simGrossInr * 0.15) : Math.round(simMarginInr * 0.005);
+        const simFeeInr = simGrossInr > 0 ? Math.round(simGrossInr * 0.10) : Math.round(simMarginInr * 0.005);
         estNetPnlInr = simGrossInr - simFeeInr;
       }
+
+      const resolvedExitOpt = (t.optionExitLockedMark && t.optionExitLockedMark > 0)
+        ? t.optionExitLockedMark
+        : ((t.optionSellPrice && t.optionSellPrice > 0) ? t.optionSellPrice : 0);
 
       if (t.outcome === "WIN") {
         // Scaled Exit: 50% booked at TP1 (+45%), remaining 50% runner closed at TP2 (structural target)
         const { tp1Price, tp2Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
-        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(((tp1Price * 0.5) + (tp2Price * 0.5)) * 10) / 10;
+        sellPrice = resolvedExitOpt > 0 ? resolvedExitOpt : Math.round(((tp1Price * 0.5) + (tp2Price * 0.5)) * 10) / 10;
         isResolved = true;
       } else if (t.outcome === "BE_WIN") {
         // Trailed Stop-Loss Simulation (50% locked at TP1, remainder exited at Breakeven)
         const { tp1Price } = resolveTpPrices(opt, buyPrice, t.exitOpt);
-        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(((tp1Price * 0.5) + (buyPrice * 0.5)) * 10) / 10;
+        sellPrice = resolvedExitOpt > 0 ? resolvedExitOpt : Math.round(((tp1Price * 0.5) + (buyPrice * 0.5)) * 10) / 10;
         isResolved = true;
       } else if (t.outcome === "LOSS") {
-        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : ((opt && opt.stopPrice > 0) ? opt.stopPrice : Math.round(buyPrice * 0.7 * 10) / 10);
+        sellPrice = resolvedExitOpt > 0 ? resolvedExitOpt : ((opt && opt.stopPrice > 0) ? opt.stopPrice : Math.round(buyPrice * 0.7 * 10) / 10);
         isResolved = true;
       } else if (isSkipped) {
         // 🛡️ Estimation Mode: 2 SL Daily Limit Protected (Real capital = ₹0)
         sellPrice = estSellPrice;
         isResolved = true;
       } else if (t.outcome === "TIMEOUT") {
-        sellPrice = (t.optionExitLockedMark && t.optionExitLockedMark > 0) ? t.optionExitLockedMark : Math.round(buyPrice * 0.90 * 10) / 10;
+        sellPrice = resolvedExitOpt > 0 ? resolvedExitOpt : Math.round(buyPrice * 0.90 * 10) / 10;
         isResolved = true;
       } else {
         // ACTIVE
@@ -180,8 +184,8 @@ window.DeltaPaperFund = (function() {
 
       // Delta Exchange India transaction fee + 18% GST modeling
       const grossPnlInr = isSkipped ? 0 : Math.round(allocatedInr * pnlPct);
-      // Profitable option fee: ~12-15% of gross profits; Loss fee: 0.5% maker/taker + GST
-      const feeInr = isSkipped ? 0 : (grossPnlInr > 0 ? Math.round(grossPnlInr * 0.15) : Math.round(allocatedInr * 0.005));
+      // Delta Exchange India transaction fee + 18% GST modeling (~10% of gross profits; 0.5% on losses)
+      const feeInr = isSkipped ? 0 : (grossPnlInr > 0 ? Math.round(grossPnlInr * 0.10) : Math.round(allocatedInr * 0.005));
       const netPnlInr = isSkipped ? 0 : (grossPnlInr - feeInr);
 
       if (isResolved) {
@@ -284,7 +288,18 @@ window.DeltaPaperFund = (function() {
               <span class="text-[9px] text-slate-400 block font-sans">Simulating real ATM option buy/sell fills with Delta fee & GST deductions</span>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            ${(() => {
+              if (portfolio.asset && portfolio.asset.toUpperCase() !== 'ALL' && window.DeltaDB && typeof DeltaDB.getSignalTrades === 'function') {
+                const allSig = DeltaDB.getSignalTrades(0) || [];
+                if (allSig.length > portfolio.trades.length) {
+                  const comb = calculatePortfolio(allSig, 'ALL');
+                  const cSign = comb.realizedPnlInr >= 0 ? '+' : '';
+                  return `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">Combined All-Assets: <strong>₹${comb.currentEquity.toLocaleString('en-IN')}</strong> (${cSign}${comb.realizedPnlPct}%)</span>`;
+                }
+              }
+              return '';
+            })()}
             <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
               Risk Sizing: <strong>${portfolio.riskModel === 'COMPOUND' ? '100% Compounding' : (portfolio.riskModel === 'MODERATE' ? '50% Moderate' : '25% Institutional')}</strong>
             </span>
