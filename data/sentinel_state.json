@@ -96,7 +96,7 @@
       "entry": 3694.45,
       "tp": 3674.49,
       "tp1": 3683.22,
-      "sl": 3706.93,
+      "sl": 3692.58,
       "initial_sl": 3706.93,
       "slDist": 12.48,
       "uncappedRunner": true,
@@ -158,7 +158,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 14.0
+      "optionEntryLockedMark": 14.0,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 3692.58
     }
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1797300000",
