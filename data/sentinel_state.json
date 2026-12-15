@@ -22,7 +22,7 @@
       "entry": 1387.3,
       "tp": 1360.66,
       "tp1": 1372.32,
-      "sl": 1403.95,
+      "sl": 1384.8,
       "initial_sl": 1403.95,
       "slDist": 16.65,
       "uncappedRunner": true,
@@ -81,7 +81,10 @@
         "tp_bias": "Maximum DOEV Runner Potential"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 21.1
+      "optionEntryLockedMark": 21.1,
+      "barsHeld": 5,
+      "reached_tp1": true,
+      "trailed_stop": 1384.8
     },
     "XAUT": null
   },
