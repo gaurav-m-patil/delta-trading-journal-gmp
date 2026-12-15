@@ -9,7 +9,7 @@
     "entry": 45822.0,
     "tp": 45014.0,
     "tp1": 45367.0,
-    "sl": 46327.0,
+    "sl": 45746.0,
     "initial_sl": 46327.0,
     "slDist": 505.0,
     "uncappedRunner": true,
@@ -71,7 +71,10 @@
       "tp_bias": "Structural Runner Expansion"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 569.1
+    "optionEntryLockedMark": 569.1,
+    "barsHeld": 5,
+    "reached_tp1": true,
+    "trailed_stop": 45746.0
   },
   "last_alerted_catalyst_guid": null,
   "daily_counts": {
@@ -93,7 +96,7 @@
       "entry": 45822.0,
       "tp": 45014.0,
       "tp1": 45367.0,
-      "sl": 46327.0,
+      "sl": 45746.0,
       "initial_sl": 46327.0,
       "slDist": 505.0,
       "uncappedRunner": true,
@@ -156,7 +159,9 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 569.1,
-      "barsHeld": 3
+      "barsHeld": 5,
+      "reached_tp1": true,
+      "trailed_stop": 45746.0
     },
     "ETH": null,
     "XAUT": null
