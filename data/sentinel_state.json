@@ -1,13 +1,87 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v22_dispob_short_1797370200",
+      "name": "ETH Bearish 4H+1H Displacement OB (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1797370200,
+      "entry": 1406.0,
+      "tp": 1304.78,
+      "tp1": 1389.13,
+      "sl": 1422.87,
+      "initial_sl": 1422.87,
+      "slDist": 16.87,
+      "uncappedRunner": true,
+      "rr": "1:6.00 (Expiry 14.2h)",
+      "rsi": 43.3,
+      "rvol": 0.19,
+      "quantScore": 82,
+      "adx": 31.1,
+      "mc_win_odds": 0.0,
+      "vwapZ": 2.07,
+      "squeezeFired": false,
+      "fundingRate": 0.007132,
+      "oiChange6h": -1146979.69,
+      "htf_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
+        "cur_price": 1405.0,
+        "ema20": 1397.15,
+        "ema50": 1415.68
+      },
+      "htf_4h_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
+        "cur_price": 1405.0,
+        "ema20": 1426.78,
+        "ema50": 1452.37
+      },
+      "rationale": {
+        "pattern": "Bearish 4H+1H Displacement OB",
+        "levelTested": "Bearish Displacement OB ($1,391.15-$1,422.50)",
+        "confirmation": "Retested >=1.4x ATR displacement origin block in 4H+1H BEARISH trend",
+        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
+        "absorption": "V20-A Quant 82/100 \u00b7 TM Odds 0.0% \u00b7 ADX 31.1 \u00b7 VWAP Z +2.07 \u00b7 0.19x RVOL"
+      },
+      "filterNotes": "RSI=43.3 < 44.0 (Oversold-bottom SHORT guard) | MC Target-First odds 0.0% < 25.0% (Seed 19)",
+      "max_hold_bars": 24,
+      "expiry_ts": 1797422400,
+      "option": {
+        "symbol": "P-ETH-1400-161226",
+        "strike": 1400.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.44)",
+        "mark_price": 13.0,
+        "buy_zone": "$13.0 - $13.3",
+        "tp1_price": 18.8,
+        "tp1_pct": "+45.0%",
+        "target_price": 69.8,
+        "target_pct": "+436.9%",
+        "stop_price": 9.1,
+        "eff_delta": 0.57,
+        "mark_iv": 69.6,
+        "iv_rating": "FAIR (IV 69.6% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 14.23,
+        "expiry_ts": 1797422400
+      },
+      "session": {
+        "name": "Off-Hours Drift (02:30 - 05:30 IST)",
+        "code": "DRIFT",
+        "flag": "\ud83c\udf19",
+        "volatility": "Low (Consolidation Range)",
+        "tp_bias": "Strict Scalp Derisk"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 13.0
+    },
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-15",
-    "trades_given": 0,
+    "trades_given": 1,
     "wins": 0,
     "losses": 0
   },
@@ -41,5 +115,8 @@
     "session_stats": {},
     "learning_log": []
   },
-  "telegram_handshake_sent": true
+  "telegram_handshake_sent": true,
+  "last_alerted_trade_id_ETH": "cloud_eth_v22_dispob_short_1797370200",
+  "last_trade_time_ETH": 1797371187,
+  "last_trade_direction_ETH": "SHORT"
 }
