@@ -579,6 +579,19 @@ class TestPipelineHardening(unittest.TestCase):
         self.assertEqual(sig["direction"], "LONG")
         self.assertIn("Gold Bollinger Mean-Reversion", sig["name"])
 
+    def test_dynamic_expiry_target_scaling_btc_eth_xaut(self):
+        # >= 8h remaining -> full High-R:R runner
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("BTC", 18.0), (1.0, 6.0, 48))
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("ETH", 12.0), (1.0, 6.0, 24))
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("XAUT", 10.0), (1.0, 1.6, 24))
+        # 4h - 8h remaining -> medium 3R runner, capped at expiry - 30m
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("BTC", 5.5), (0.9, 3.0, 20))
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("ETH", 5.5), (0.9, 3.0, 20))
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("XAUT", 5.5), (0.9, 1.6, 20))
+        # < 4h remaining -> fast scalp 2R, capped at expiry - 30m
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("BTC", 2.5), (0.8, 2.0, 8))
+        self.assertEqual(cloud_sentinel._calibrate_dynamic_expiry_targets("XAUT", 2.5), (0.8, 1.4, 8))
+
 
 if __name__ == "__main__":
     unittest.main()

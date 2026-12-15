@@ -931,6 +931,19 @@ def get_current_trading_session():
         }
 
 
+def _calibrate_dynamic_expiry_targets(asset: str, hours_to_expiry: float) -> tuple[float, float, int]:
+    """Scales TP1/TP2 R-multiples and max_hold_bars dynamically by remaining hours to option expiry."""
+    hrs = max(0.5, float(hours_to_expiry or 24.0))
+    base_bars = 48 if asset == "BTC" else 24
+    cap_bars = max(4, int((hrs - 0.5) * 4))
+    max_bars = min(base_bars, cap_bars)
+    if hrs >= 8.0:
+        return 1.0, (1.60 if asset == "XAUT" else 6.00), max_bars
+    if hrs >= 4.0:
+        return 0.9, (1.60 if asset == "XAUT" else 3.00), max_bars
+    return 0.8, (1.40 if asset == "XAUT" else 2.00), max_bars
+
+
 def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BTC"):
     """
     Finds the active ATM or OTM-1 Delta Exchange India option contract (Call or Put)
@@ -966,8 +979,9 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                         day = int(d_str[0:2])
                         month = int(d_str[2:4])
                         year = 2000 + int(d_str[4:6])
-                        # Delta Exchange India options expire at 12:00 UTC (17:30 IST)
-                        expiry_dt = datetime(year, month, day, 12, 0, 0, tzinfo=timezone.utc)
+                        # Delta Exchange India: BTC/ETH expire 17:30 IST (12:00 UTC); XAUT expires 21:30 IST (16:00 UTC)
+                        exp_hour_utc = 16 if asset == "XAUT" else 12
+                        expiry_dt = datetime(year, month, day, exp_hour_utc, 0, 0, tzinfo=timezone.utc)
                         if expiry_dt > now_utc:
                             time_to_expiry_sec = (expiry_dt - now_utc).total_seconds()
                             is_near_expiry = time_to_expiry_sec <= (210 * 60)
@@ -1120,7 +1134,9 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     "eff_delta": round(eff_delta, 2),
                     "mark_iv": round(mark_iv_pct, 1),
                     "iv_rating": iv_rating,
-                    "iv_badge": iv_badge
+                    "iv_badge": iv_badge,
+                    "hours_to_expiry": round(best.get("hours_to_expiry", 24.0), 2),
+                    "expiry_ts": int(best["expiry_dt"].timestamp())
                 }
     except Exception as e:
         print(f"[Sentinel] Error querying Delta option tickers for {asset}: {e}")
@@ -2828,10 +2844,12 @@ def run_sentinel():
                         else:
                             is_be_win = True
 
-            # 5. Per-Asset Horizon Timeout Defense (BTC: 72 bars / 18h; ETH & XAUT: 48 bars / 12h)
-            timeout_bars = 72 if asset == "BTC" else 48
+            # 5. Dynamic Expiry-Aware Horizon & Pre-Expiry (30m) Safety Exit
+            timeout_bars = int(active_trade.get("max_hold_bars") or (48 if asset == "BTC" else 24))
+            expiry_ts = int(active_trade.get("expiry_ts") or active_trade.get("option", {}).get("expiry_ts") or 0)
+            is_pre_expiry_exit = bool(expiry_ts > 0 and time.time() >= (expiry_ts - 1800))
             if not is_win and not is_tp1_derisk and not is_be_win and not is_loss and not reached_tp1:
-                if bars_held >= timeout_bars:
+                if bars_held >= timeout_bars or is_pre_expiry_exit:
                     is_timeout = True
 
             entry_str = f"${entry:,.2f}" if asset in ["ETH", "XAUT"] else f"${entry:,.0f}"
@@ -3140,7 +3158,10 @@ def run_sentinel():
                 sell_p = round(live_opt_mark, 1) if live_opt_mark > 0 else round(buy_p * 0.90, 1)
                 to_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
                 strike_disp = _extract_strike_label(contract, active_trade.get("option"))
-                to_hrs = 18 if asset == "BTC" else 12
+                to_hrs_val = round(timeout_bars * 0.25, 1)
+                to_hrs = f"{to_hrs_val:g}"
+                to_title = "PRE-EXPIRY EXIT (30M LEFT)" if is_pre_expiry_exit else f"CLOSED AFTER {to_hrs}H (NO MOVE)"
+                to_reason = "Closed 30m before option expiry to protect from expiry decay" if is_pre_expiry_exit else f"Closed after {to_hrs}h sideways to protect from time decay"
                 if is_est:
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
@@ -3155,9 +3176,9 @@ def run_sentinel():
                     to_kv = _format_kv_rows([
                         ("CONTRACT", contract),
                         ("EXIT MARK", f"${sell_p:.1f} (Bought: ${buy_p:.1f} · {to_pct:+.1f}%)"),
-                        ("REASON", f"Closed after {to_hrs}h sideways to protect from time decay"),
+                        ("REASON", to_reason),
                     ])
-                    msg = f"""⏳ <b>CLOSED AFTER {to_hrs}H (NO MOVE) · {asset} {strike_disp}</b>
+                    msg = f"""⏳ <b>{to_title} · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{to_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3220,6 +3241,21 @@ def run_sentinel():
             if trade_id != last_alerted:
                 spot_dist = abs(setup["tp"] - setup["entry"])
                 opt = fetch_delta_option_contract(setup["direction"], current_price, spot_dist, asset=asset)
+                hrs_left = float(opt.get("hours_to_expiry") or 24.0)
+                dyn_tp1_r, dyn_tp2_r, dyn_max_bars = _calibrate_dynamic_expiry_targets(asset, hrs_left)
+                prec_dyn = 2 if asset in ["ETH", "XAUT"] else 0
+                sl_d_dyn = float(setup.get("slDist") or abs(setup["entry"] - setup["sl"]))
+                if setup["direction"] == "LONG":
+                    setup["tp1"] = round(setup["entry"] + sl_d_dyn * dyn_tp1_r, prec_dyn)
+                    setup["tp"] = round(setup["entry"] + sl_d_dyn * dyn_tp2_r, prec_dyn)
+                else:
+                    setup["tp1"] = round(setup["entry"] - sl_d_dyn * dyn_tp1_r, prec_dyn)
+                    setup["tp"] = round(setup["entry"] - sl_d_dyn * dyn_tp2_r, prec_dyn)
+                setup["rr"] = f"1:{dyn_tp2_r:.2f} (Expiry {hrs_left:.1f}h)"
+                setup["max_hold_bars"] = dyn_max_bars
+                setup["expiry_ts"] = int(opt.get("expiry_ts") or 0)
+                if hrs_left < 8.0:
+                    opt = fetch_delta_option_contract(setup["direction"], current_price, abs(setup["tp"] - setup["entry"]), asset=asset)
                 session = current_session
                 setup["option"] = opt
                 setup["session"] = session
@@ -3237,12 +3273,12 @@ def run_sentinel():
                 tp_val = float(setup['tp'])
                 sl_val = float(setup['sl'])
                 if setup["direction"] == "LONG":
-                    tp1_spot_val = entry_val + 0.5 * (tp_val - entry_val)
+                    tp1_spot_val = float(setup.get("tp1") or (entry_val + 0.5 * (tp_val - entry_val)))
                     tp1_pts = round(tp1_spot_val - entry_val, 2 if asset in ["ETH", "XAUT"] else 0)
                     tp2_pts = round(tp_val - entry_val, 2 if asset in ["ETH", "XAUT"] else 0)
                     sl_pts = round(entry_val - sl_val, 2 if asset in ["ETH", "XAUT"] else 0)
                 else:
-                    tp1_spot_val = entry_val - 0.5 * (entry_val - tp_val)
+                    tp1_spot_val = float(setup.get("tp1") or (entry_val - 0.5 * (entry_val - tp_val)))
                     tp1_pts = round(entry_val - tp1_spot_val, 2 if asset in ["ETH", "XAUT"] else 0)
                     tp2_pts = round(entry_val - tp_val, 2 if asset in ["ETH", "XAUT"] else 0)
                     sl_pts = round(sl_val - entry_val, 2 if asset in ["ETH", "XAUT"] else 0)
