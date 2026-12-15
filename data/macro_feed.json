@@ -1,31 +1,7 @@
 {
-  "generated_at": "2026-12-15T13:20:40.062275+00:00",
-  "generated_ts": 1797340839,
+  "generated_at": "2026-12-15T13:38:23.881271+00:00",
+  "generated_ts": 1797341902,
   "upcoming": [
-    {
-      "title": "Core PPI m/m",
-      "impact": "HIGH",
-      "ts": 1797341400,
-      "dateIst": "Tue 15 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "PPI m/m",
-      "impact": "HIGH",
-      "ts": 1797341400,
-      "dateIst": "Tue 15 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "-0.1%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "Core Retail Sales m/m",
       "impact": "HIGH",
@@ -87,7 +63,36 @@
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
     }
   ],
-  "past": [],
+  "past": [
+    {
+      "title": "Core PPI m/m",
+      "impact": "HIGH",
+      "ts": 1797341400,
+      "dateIst": "Tue 15 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "PPI m/m",
+      "impact": "HIGH",
+      "ts": 1797341400,
+      "dateIst": "Tue 15 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "-0.1%",
+      "previous": "0.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    }
+  ],
   "wire": {
     "crypto": [
       {

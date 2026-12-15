@@ -155,7 +155,8 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 569.1
+      "optionEntryLockedMark": 569.1,
+      "barsHeld": 3
     },
     "ETH": null,
     "XAUT": {
@@ -167,7 +168,7 @@
       "entry": 3696.86,
       "tp": 3676.9,
       "tp1": 3685.63,
-      "sl": 3709.34,
+      "sl": 3694.99,
       "initial_sl": 3709.34,
       "slDist": 12.48,
       "uncappedRunner": true,
@@ -229,7 +230,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 23.5
+      "optionEntryLockedMark": 23.5,
+      "barsHeld": 4,
+      "reached_tp1": true,
+      "trailed_stop": 3694.99
     }
   },
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1797339600",
