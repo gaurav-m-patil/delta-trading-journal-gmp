@@ -2073,10 +2073,7 @@ def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, 
         }
     }
     if estimation_reasons:
-        trade["isEstimation"] = True
-        trade["skipped"] = True
-        trade["skippedReason"] = " | ".join(estimation_reasons)
-        print(f"[V24] 🛡️ Tagging {asset} {direction} as ESTIMATION (₹0 Risk): {trade['skippedReason']}")
+        trade["filterNotes"] = " | ".join(estimation_reasons)
     return trade
 
 
@@ -3205,17 +3202,7 @@ def run_sentinel():
         # Evaluate V24 Setup with Live Adaptive Parameters
         setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend, adaptive_params=get_adaptive_asset_params(state, asset))
 
-        # Off-Hours Drift window (02:30 - 05:30 IST): ensure tagged as Estimation if triggered
-        if setup and is_drift_hours and asset_cfg.get("drift_block", True) and not setup.get("isEstimation"):
-            setup["isEstimation"] = True
-            setup["skipped"] = True
-            setup["skippedReason"] = "02:30-05:30 IST off-hours drift window"
-
-        # If an Estimation trade is already in-flight for this asset, allow a Real trade to override it,
-        # but avoid duplicate concurrent Estimation alerts on the same asset.
-        if setup and active_for_asset and _is_estimation_trade(active_for_asset) and _is_estimation_trade(setup):
-            print(f"[Sentinel] 🛡️ Estimation trade already active for {asset}; avoiding duplicate Estimation alert.")
-            setup = None
+        # Regular trades only (no Estimation mode going ahead)
 
         # BTC, ETH, and XAUT all run independently (no Single-Crypto Lock blocking BTC)
 
@@ -3268,7 +3255,7 @@ def run_sentinel():
                 tp_disp = f"${tp_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(tp_val):,}"
                 sl_disp = f"${sl_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(sl_val):,}"
 
-                if circuit_breaker_active or setup.get("isEstimation"):
+                if False:  # Estimation mode disabled: all setups execute as Regular trades
                     # Risk Guard or V24 Filter Active: Log as Estimation Mode (₹0 Capital Risked)
                     setup["outcome"] = "ACTIVE"
                     setup["skipped"] = True

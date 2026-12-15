@@ -430,9 +430,9 @@ class TestPipelineHardening(unittest.TestCase):
             candles, htf_trend=htf_bull, asset="BTC", htf_4h_trend=htf_bull
         )
         self.assertIsNotNone(res)
-        self.assertTrue(res.get("isEstimation"))
-        self.assertTrue(res.get("skipped"))
-        self.assertIn("00:00-05:30 IST post-midnight chop/reversal window", res.get("skippedReason", ""))
+        self.assertFalse(bool(res.get("isEstimation")))
+        self.assertFalse(bool(res.get("skipped")))
+        self.assertIn("00:00-05:30 IST post-midnight chop/reversal window", res.get("filterNotes", ""))
 
         # Conflicting HTF bias -> no valid 15m setup forms -> still returns None
         htf_bear = {"trend": "BEARISH", "ema21": 49000.0, "ema50": 49500.0, "price": 48700.0, "rsi": 42.0}
@@ -441,9 +441,8 @@ class TestPipelineHardening(unittest.TestCase):
         )
         self.assertIsNone(no_setup)
 
-        # Estimation helper ensures active Estimation trades are distinguished from Real trades
-        self.assertTrue(cloud_sentinel._is_estimation_trade(res))
-        self.assertTrue(cloud_sentinel._is_estimation_trade({"outcome": "SKIPPED_CIRCUIT_BREAKER"}))
+        # Regular-only policy: newly generated setups are never marked Estimation
+        self.assertFalse(cloud_sentinel._is_estimation_trade(res))
         self.assertFalse(cloud_sentinel._is_estimation_trade({"id": "real_1", "outcome": "ACTIVE"}))
         self.assertFalse(cloud_sentinel._is_estimation_trade(None))
 

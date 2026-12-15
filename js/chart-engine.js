@@ -3845,7 +3845,7 @@ Expected Profit: +50% Option Gross / +40% Net`;
       }
     }
 
-    // Update win rate element in table header (Strictly excludes Estimation / 2-SL trades from mathematical totals)
+    // Update win rate element in table header
     const histWrEl = document.getElementById('btHistoryWinRate');
     if (histWrEl) {
       const realDone = sorted.filter(t => !t.skipped && t.outcome !== "SKIPPED_CIRCUIT_BREAKER" && !t.isEstimation);
