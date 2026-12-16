@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T18:00:55.957840+00:00",
-  "generated_ts": 1797444054,
+  "generated_at": "2026-12-16T18:16:25.000122+00:00",
+  "generated_ts": 1797444983,
   "upcoming": [
     {
       "title": "Philly Fed Manufacturing Index",
@@ -51,8 +51,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": -120.46,
+      "xaut15m": -3.49
     },
     {
       "title": "Retail Sales m/m",
@@ -65,8 +65,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": -120.46,
+      "xaut15m": -3.49
     },
     {
       "title": "Core PPI m/m",
@@ -79,8 +79,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": 49.5,
+      "xaut15m": -17.21
     },
     {
       "title": "PPI m/m",
@@ -93,8 +93,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": 49.5,
+      "xaut15m": -17.21
     }
   ],
   "wire": {
@@ -158,6 +158,20 @@
     ],
     "macro": [
       {
+        "title": "RBC cardholder data shows an acceleration in Canadian consumer spending",
+        "url": "https://investinglive.com/news/rbc-cardholder-data-shows-an-acceleration-in-canadian-consumer-spending/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797443932
+      },
+      {
+        "title": "Atlanta Fed GDPNow Q4 tracker 1.7% vs 1.5% prior",
+        "url": "https://investinglive.com/news/atlanta-fed-gdpnow-q4-tracker-1-7-vs-1-5-prior/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797441534
+      },
+      {
         "title": "NAHB housing market index for December 24 versus 25 estimate. Last month 25.",
         "url": "https://investinglive.com/news/nahb-housing-market-index-for-december-24-versus-25-estimate-last-month-25/",
         "source": "ForexLive",
@@ -200,25 +214,11 @@
         "ts": 1797423387
       },
       {
-        "title": "UK December flash services PMI 50.5 vs 52.9 expected",
-        "url": "https://investinglive.com/news/uk-december-flash-services-pmi-50-5-vs-52-9-expected/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1797413408
-      },
-      {
         "title": "Eurozone PMI disappoints as economic momentum loses traction in December",
         "url": "https://investinglive.com/news/eurozone-pmi-disappoints-as-economic-momentum-loses-traction-in-december/",
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1797411668
-      },
-      {
-        "title": "Germany December flash manufacturing PMI 52.1 vs 54.6 expected",
-        "url": "https://investinglive.com/news/germany-december-flash-manufacturing-pmi-52-1-vs-54-6-expected/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1797409804
       },
       {
         "title": "French economy stumbles further in December as services activity deteriorates - PMI data",
