@@ -1,31 +1,7 @@
 {
-  "generated_at": "2026-12-16T13:32:36.515420+00:00",
-  "generated_ts": 1797427955,
+  "generated_at": "2026-12-16T14:18:53.582903+00:00",
+  "generated_ts": 1797430732,
   "upcoming": [
-    {
-      "title": "Core Retail Sales m/m",
-      "impact": "HIGH",
-      "ts": 1797427800,
-      "dateIst": "Wed 16 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "-0.1%",
-      "previous": "0.6%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Retail Sales m/m",
-      "impact": "HIGH",
-      "ts": 1797427800,
-      "dateIst": "Wed 16 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.0%",
-      "previous": "0.2%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "Philly Fed Manufacturing Index",
       "impact": "MEDIUM",
@@ -65,6 +41,34 @@
   ],
   "past": [
     {
+      "title": "Core Retail Sales m/m",
+      "impact": "HIGH",
+      "ts": 1797427800,
+      "dateIst": "Wed 16 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "-0.1%",
+      "previous": "0.6%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Retail Sales m/m",
+      "impact": "HIGH",
+      "ts": 1797427800,
+      "dateIst": "Wed 16 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.0%",
+      "previous": "0.2%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
       "title": "Core PPI m/m",
       "impact": "HIGH",
       "ts": 1797341400,
@@ -95,6 +99,13 @@
   ],
   "wire": {
     "crypto": [
+      {
+        "title": "Bitcoin's obituaries are back, and that's a good thing",
+        "url": "https://www.coindesk.com/opinion/2026/12/16/bitcoin-s-obituaries-are-back-and-that-s-a-good-thing",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1797429600
+      },
       {
         "title": "Turkey makes first known arrests over promotion of crypto prediction markets",
         "url": "https://www.coindesk.com/business/2026/12/16/turkey-makes-first-known-arrests-over-promotion-of-crypto-prediction-markets",
@@ -143,16 +154,16 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1797391201
-      },
-      {
-        "title": "U.S. CFTC weighs wider trading hours, hearing from crypto veterans in 24/7 action",
-        "url": "https://www.coindesk.com/policy/2026/12/15/u-s-cftc-weighs-wider-trading-hours-hearing-from-crypto-veterans-in-24-7-action",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1797369548
       }
     ],
     "macro": [
+      {
+        "title": "US November advance retail sales +0.0% vs +0.0% expected",
+        "url": "https://investinglive.com/news/us-november-advance-retail-sales-vs-0-0-expected/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797427806
+      },
       {
         "title": "investingLive European session wrap: Dollar keeps climbing as stocks stay on shaky ground",
         "url": "https://investinglive.com/news/investinglive-european-session-wrap-dollar-keeps-climbing-as-stocks-stay-on-shaky-ground/",
@@ -215,13 +226,6 @@
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1797395602
-      },
-      {
-        "title": "Australia jobs preview: employment seen rebounding, unemployment tipped at 4.9%",
-        "url": "https://investinglive.com/news/australia-jobs-preview-employment-seen-rebounding-unemployment-tipped-at-4-9/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1797390425
       }
     ]
   }
