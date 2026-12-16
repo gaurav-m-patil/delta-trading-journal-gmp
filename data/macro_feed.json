@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-16T18:16:25.000122+00:00",
-  "generated_ts": 1797444983,
+  "generated_at": "2026-12-16T18:30:43.319777+00:00",
+  "generated_ts": 1797445841,
   "upcoming": [
     {
       "title": "Philly Fed Manufacturing Index",
@@ -51,8 +51,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": -120.46,
-      "xaut15m": -3.49
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Retail Sales m/m",
@@ -65,8 +65,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": -120.46,
-      "xaut15m": -3.49
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Core PPI m/m",
@@ -79,8 +79,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": 49.5,
-      "xaut15m": -17.21
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "PPI m/m",
@@ -93,12 +93,19 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": 49.5,
-      "xaut15m": -17.21
+      "btc15m": null,
+      "xaut15m": null
     }
   ],
   "wire": {
     "crypto": [
+      {
+        "title": "For the first time in three years, bitcoin is falling harder than other coins",
+        "url": "https://www.coindesk.com/markets/2026/12/16/for-the-first-time-in-three-years-bitcoin-is-falling-harder-than-other-coins",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1797445345
+      },
       {
         "title": "Ukraine raises $7.7 million for war effort with first-ever sale of seized crypto",
         "url": "https://www.coindesk.com/business/2026/12/16/ukraine-raises-usd7-7-million-for-war-effort-with-first-ever-sale-of-seized-crypto",
@@ -147,13 +154,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1797423704
-      },
-      {
-        "title": "Live updates: Bitcoin slumps back to $43,000 as dollar's surge picks up steam",
-        "url": "https://www.coindesk.com/tech/2026/12/16/live-updates-bitcoin-re-testing-lows-as-stocks-and-u-s-dollar-surge",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1797422463
       }
     ],
     "macro": [
