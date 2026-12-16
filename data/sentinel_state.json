@@ -74,87 +74,9 @@
       },
       "outcome": "ACTIVE",
       "optionEntryLockedMark": 762.6,
-      "barsHeld": 5
+      "barsHeld": 6
     },
-    "ETH": {
-      "id": "cloud_eth_v22_fvg_short_1797407100",
-      "name": "ETH Bearish 4H+1H FVG Mitigation (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797407100,
-      "entry": 1394.85,
-      "tp": 1361.37,
-      "tp1": 1381.46,
-      "sl": 1379.02,
-      "initial_sl": 1411.59,
-      "slDist": 16.74,
-      "uncappedRunner": true,
-      "rr": "1:2.00 (Expiry 3.8h)",
-      "rsi": 36.9,
-      "rvol": 0.94,
-      "quantScore": 78,
-      "adx": 20.9,
-      "mc_win_odds": 0.0,
-      "vwapZ": -0.26,
-      "squeezeFired": false,
-      "fundingRate": 0.01,
-      "oiChange6h": 1421318.56,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1389.1,
-        "ema20": 1396.16,
-        "ema50": 1408.34
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1389.1,
-        "ema20": 1416.84,
-        "ema50": 1442.61
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H FVG Mitigation",
-        "levelTested": "15m Bearish FVG ($1,397.40-$1,403.15)",
-        "confirmation": "Mitigated institutional FVG imbalance in 4H+1H BEARISH trend (RSI 36.9)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 0.0% \u00b7 ADX 20.9 \u00b7 VWAP Z -0.26 \u00b7 0.94x RVOL"
-      },
-      "filterNotes": "RSI=36.9 < 44.0 (Oversold-bottom SHORT guard) | MC Target-First odds 0.0% < 25.0% (Seed 19)",
-      "max_hold_bars": 13,
-      "expiry_ts": 1797422400,
-      "option": {
-        "symbol": "P-ETH-1390-161226",
-        "strike": 1390.0,
-        "strike_tier": "Exact ATM (Delta ~0.51)",
-        "mark_price": 7.0,
-        "buy_zone": "$6.9 - $7.1",
-        "tp1_price": 10.2,
-        "tp1_pct": "+45.0%",
-        "target_price": 24.7,
-        "target_pct": "+252.9%",
-        "stop_price": 4.9,
-        "eff_delta": 0.55,
-        "mark_iv": 58.5,
-        "iv_rating": "FAIR (IV 58.5% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 3.82,
-        "expiry_ts": 1797422400
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 7.0,
-      "barsHeld": 15,
-      "reached_tp1": true,
-      "trailed_stop": 1379.02,
-      "locked_tier2": true
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": {
@@ -235,7 +157,7 @@
   "daily_counts": {
     "date": "2026-12-16",
     "trades_given": 4,
-    "wins": 2,
+    "wins": 3,
     "losses": 1
   },
   "adaptive_engine": {
@@ -258,11 +180,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 3,
-      "wins": 2,
+      "total_reviewed": 4,
+      "wins": 3,
       "losses": 1,
       "timeouts": 0,
-      "streak": 1
+      "streak": 2
     },
     "setup_stats": {
       "DISP_OB": {
@@ -271,7 +193,7 @@
         "timeouts": 0
       },
       "FVG_MIT": {
-        "wins": 0,
+        "wins": 1,
         "losses": 1,
         "timeouts": 0
       },
@@ -291,9 +213,28 @@
         "wins": 1,
         "losses": 1,
         "timeouts": 0
+      },
+      "London Session (13:30 - 19:00 IST)": {
+        "wins": 1,
+        "losses": 0,
+        "timeouts": 0
       }
     },
     "learning_log": [
+      {
+        "time_ist": "05:00 PM \u00b7 16 Dec 2026 IST",
+        "trade_id": "cloud_eth_v22_fvg_short_1797407100",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "FVG_MIT",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+        "param_change": "Hold current gates",
+        "adx": 20.9,
+        "rvol": 0.94
+      },
       {
         "time_ist": "12:54 PM \u00b7 16 Dec 2026 IST",
         "trade_id": "cloud_eth_v24_sr_short_1797395400",
@@ -337,11 +278,11 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-16T07:24:24.782656+00:00"
+    "updated_at": "2026-12-16T11:30:48.859699+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v22_fvg_short_1797407100",
-  "last_trade_time_ETH": 1797408637,
+  "last_trade_time_ETH": 1797420649,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "cloud_btc_v20a_pb_short_1797416100",
   "last_alerted_trade_id": "cloud_btc_v20a_pb_short_1797416100",
