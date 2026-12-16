@@ -18,13 +18,41 @@
     }
   },
   "stats": {
-    "total_reviewed": 0,
-    "wins": 0,
+    "total_reviewed": 1,
+    "wins": 1,
     "losses": 0,
     "timeouts": 0,
-    "streak": 0
+    "streak": 1
   },
-  "setup_stats": {},
-  "session_stats": {},
-  "learning_log": []
+  "setup_stats": {
+    "DISP_OB": {
+      "wins": 1,
+      "losses": 0,
+      "timeouts": 0
+    }
+  },
+  "session_stats": {
+    "Off-Hours Drift (02:30 - 05:30 IST)": {
+      "wins": 1,
+      "losses": 0,
+      "timeouts": 0
+    }
+  },
+  "learning_log": [
+    {
+      "time_ist": "06:52 AM \u00b7 16 Dec 2026 IST",
+      "trade_id": "cloud_eth_v22_dispob_short_1797370200",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "DISP_OB",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Off-Hours Drift (02:30 - 05:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 31.1,
+      "rvol": 0.19
+    }
+  ],
+  "updated_at": "2026-12-16T01:22:25.921241+00:00"
 }
