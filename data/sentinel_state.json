@@ -1,81 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v22_fvg_short_1797386400",
-      "name": "ETH Bearish 4H+1H FVG Mitigation (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797386400,
-      "entry": 1386.15,
-      "tp": 1286.37,
-      "tp1": 1369.52,
-      "sl": 1402.78,
-      "initial_sl": 1402.78,
-      "slDist": 16.63,
-      "uncappedRunner": true,
-      "rr": "1:6.00 (Expiry 9.7h)",
-      "rsi": 39.2,
-      "rvol": 1.73,
-      "quantScore": 86,
-      "adx": 18.8,
-      "mc_win_odds": 0.4,
-      "vwapZ": -0.28,
-      "squeezeFired": false,
-      "fundingRate": 0.008448,
-      "oiChange6h": -2444390.69,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
-        "cur_price": 1386.95,
-        "ema20": 1393.73,
-        "ema50": 1410.68
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
-        "cur_price": 1386.95,
-        "ema20": 1420.9,
-        "ema50": 1448.1
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H FVG Mitigation",
-        "levelTested": "15m Bearish FVG ($1,386.35-$1,394.65)",
-        "confirmation": "Mitigated institutional FVG imbalance in 4H+1H BEARISH trend (RSI 39.2)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 86/100 \u00b7 TM Odds 0.4% \u00b7 ADX 18.8 \u00b7 VWAP Z -0.28 \u00b7 1.73x RVOL"
-      },
-      "filterNotes": "RSI=39.2 < 44.0 (Oversold-bottom SHORT guard) | MC Target-First odds 0.4% < 25.0% (Seed 19)",
-      "max_hold_bars": 24,
-      "expiry_ts": 1797422400,
-      "option": {
-        "symbol": "P-ETH-1380-161226",
-        "strike": 1380.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.41)",
-        "mark_price": 10.0,
-        "buy_zone": "$9.9 - $10.2",
-        "tp1_price": 14.5,
-        "tp1_pct": "+45.0%",
-        "target_price": 62.9,
-        "target_pct": "+529.0%",
-        "stop_price": 7.0,
-        "eff_delta": 0.54,
-        "mark_iv": 72.6,
-        "iv_rating": "FAIR (IV 72.6% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 9.72,
-        "expiry_ts": 1797422400
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 10.0
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -83,7 +9,7 @@
     "date": "2026-12-16",
     "trades_given": 1,
     "wins": 1,
-    "losses": 0
+    "losses": 1
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -94,7 +20,7 @@
         "mc_min_odds": 25.0
       },
       "ETH": {
-        "adx_min": 18.0,
+        "adx_min": 18.75,
         "rvol_max": 3.2,
         "mc_min_odds": 25.0
       },
@@ -105,16 +31,21 @@
       }
     },
     "stats": {
-      "total_reviewed": 1,
+      "total_reviewed": 2,
       "wins": 1,
-      "losses": 0,
+      "losses": 1,
       "timeouts": 0,
-      "streak": 1
+      "streak": -1
     },
     "setup_stats": {
       "DISP_OB": {
         "wins": 1,
         "losses": 0,
+        "timeouts": 0
+      },
+      "FVG_MIT": {
+        "wins": 0,
+        "losses": 1,
         "timeouts": 0
       }
     },
@@ -123,9 +54,28 @@
         "wins": 1,
         "losses": 0,
         "timeouts": 0
+      },
+      "Asia Session (05:30 - 13:30 IST)": {
+        "wins": 0,
+        "losses": 1,
+        "timeouts": 0
       }
     },
     "learning_log": [
+      {
+        "time_ist": "09:06 AM \u00b7 16 Dec 2026 IST",
+        "trade_id": "cloud_eth_v22_fvg_short_1797386400",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "FVG_MIT",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 18.8); raised ETH ADX floor to 18.75.",
+        "param_change": "ADX 18.0->18.75",
+        "adx": 18.8,
+        "rvol": 1.73
+      },
       {
         "time_ist": "06:52 AM \u00b7 16 Dec 2026 IST",
         "trade_id": "cloud_eth_v22_dispob_short_1797370200",
@@ -141,10 +91,10 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-16T01:22:25.921241+00:00"
+    "updated_at": "2026-12-16T03:36:21.633203+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v22_fvg_short_1797386400",
-  "last_trade_time_ETH": 1797387402,
+  "last_trade_time_ETH": 1797392181,
   "last_trade_direction_ETH": "SHORT"
 }
