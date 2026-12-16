@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 2,
-    "wins": 1,
+    "total_reviewed": 3,
+    "wins": 2,
     "losses": 1,
     "timeouts": 0,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -34,6 +34,11 @@
       "wins": 0,
       "losses": 1,
       "timeouts": 0
+    },
+    "SR_BOUNCE": {
+      "wins": 1,
+      "losses": 0,
+      "timeouts": 0
     }
   },
   "session_stats": {
@@ -43,12 +48,26 @@
       "timeouts": 0
     },
     "Asia Session (05:30 - 13:30 IST)": {
-      "wins": 0,
+      "wins": 1,
       "losses": 1,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "12:54 PM \u00b7 16 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_short_1797395400",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
+      "param_change": "Hold current gates",
+      "adx": 20.5,
+      "rvol": 0.69
+    },
     {
       "time_ist": "09:06 AM \u00b7 16 Dec 2026 IST",
       "trade_id": "cloud_eth_v22_fvg_short_1797386400",
@@ -78,5 +97,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-16T03:36:21.633203+00:00"
+  "updated_at": "2026-12-16T07:24:24.782656+00:00"
 }
