@@ -1,13 +1,87 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v24_tl_short_1797448500",
+      "name": "ETH Bearish Dynamic Trendline Rejection (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1797448500,
+      "entry": 1344.75,
+      "tp": 1266.03,
+      "tp1": 1331.63,
+      "sl": 1357.87,
+      "initial_sl": 1357.87,
+      "slDist": 13.12,
+      "uncappedRunner": true,
+      "rr": "1:6.00 (Expiry 16.4h)",
+      "rsi": 75.9,
+      "rvol": 0.44,
+      "quantScore": 88,
+      "adx": 43.0,
+      "mc_win_odds": 30.2,
+      "vwapZ": -0.62,
+      "squeezeFired": false,
+      "fundingRate": 0.000987,
+      "oiChange6h": 1174024.49,
+      "htf_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
+        "cur_price": 1345.5,
+        "ema20": 1360.13,
+        "ema50": 1385.76
+      },
+      "htf_4h_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
+        "cur_price": 1345.5,
+        "ema20": 1400.13,
+        "ema50": 1431.79
+      },
+      "rationale": {
+        "pattern": "Bearish Dynamic Trendline Rejection",
+        "levelTested": "Descending Resistance Trendline ($1,348.21)",
+        "confirmation": "Lower-high trendline rejection in 4H+1H BEARISH trend (RSI 75.9)",
+        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
+        "absorption": "V20-A Quant 88/100 \u00b7 TM Odds 30.2% \u00b7 ADX 43.0 \u00b7 VWAP Z -0.62 \u00b7 0.44x RVOL"
+      },
+      "filterNotes": "RSI=75.9 > 60.0 (Upward-surge SHORT guard)",
+      "max_hold_bars": 24,
+      "expiry_ts": 1797508800,
+      "option": {
+        "symbol": "P-ETH-1340-171226",
+        "strike": 1340.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
+        "mark_price": 13.6,
+        "buy_zone": "$13.6 - $13.8",
+        "tp1_price": 19.7,
+        "tp1_pct": "+45.0%",
+        "target_price": 55.1,
+        "target_pct": "+305.1%",
+        "stop_price": 9.5,
+        "eff_delta": 0.53,
+        "mark_iv": 71.4,
+        "iv_rating": "FAIR (IV 71.4% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 16.42,
+        "expiry_ts": 1797508800
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 13.6
+    },
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-16",
-    "trades_given": 6,
+    "trades_given": 7,
     "wins": 5,
     "losses": 2
   },
@@ -179,8 +253,8 @@
     "updated_at": "2026-12-16T18:48:29.328499+00:00"
   },
   "telegram_handshake_sent": true,
-  "last_alerted_trade_id_ETH": "cloud_eth_v22_fvg_short_1797422400",
-  "last_trade_time_ETH": 1797446909,
+  "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_short_1797448500",
+  "last_trade_time_ETH": 1797449673,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "cloud_btc_v22_dispob_short_1797426000",
   "last_alerted_trade_id": "cloud_btc_v22_dispob_short_1797426000",
