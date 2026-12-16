@@ -1,13 +1,87 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v24_sr_short_1797395400",
+      "name": "ETH Bearish Major S/R (3x) Rejection (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1797395400,
+      "entry": 1405.15,
+      "tp": 1367.02,
+      "tp1": 1393.71,
+      "sl": 1417.86,
+      "initial_sl": 1417.86,
+      "slDist": 12.71,
+      "uncappedRunner": true,
+      "rr": "1:3.00 (Expiry 7.2h)",
+      "rsi": 72.3,
+      "rvol": 0.69,
+      "quantScore": 72,
+      "adx": 20.5,
+      "mc_win_odds": 0.1,
+      "vwapZ": 2.12,
+      "squeezeFired": false,
+      "fundingRate": 0.008979,
+      "oiChange6h": 1482880.07,
+      "htf_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H ETH Macro Downtrend)",
+        "cur_price": 1405.35,
+        "ema20": 1396.44,
+        "ema50": 1410.5
+      },
+      "htf_4h_trend": {
+        "trend": "BEARISH",
+        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H ETH Macro Downtrend)",
+        "cur_price": 1405.35,
+        "ema20": 1420.75,
+        "ema50": 1446.19
+      },
+      "rationale": {
+        "pattern": "Bearish Major S/R (3x) Rejection",
+        "levelTested": "Major Resistance $1,406.57 (3 touches)",
+        "confirmation": "Clean S/R resistance rejection in 4H+1H BEARISH trend (RSI 72.3)",
+        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
+        "absorption": "V20-A Quant 72/100 \u00b7 TM Odds 0.1% \u00b7 ADX 20.5 \u00b7 VWAP Z +2.12 \u00b7 0.69x RVOL"
+      },
+      "filterNotes": "RSI=72.3 > 60.0 (Upward-surge SHORT guard) | MC Target-First odds 0.1% < 25.0% (Seed 19)",
+      "max_hold_bars": 24,
+      "expiry_ts": 1797422400,
+      "option": {
+        "symbol": "P-ETH-1400-161226",
+        "strike": 1400.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.40)",
+        "mark_price": 6.8,
+        "buy_zone": "$6.7 - $7.0",
+        "tp1_price": 9.9,
+        "tp1_pct": "+45.0%",
+        "target_price": 23.3,
+        "target_pct": "+242.6%",
+        "stop_price": 4.8,
+        "eff_delta": 0.45,
+        "mark_iv": 59.2,
+        "iv_rating": "FAIR (IV 59.2% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 7.23,
+        "expiry_ts": 1797422400
+      },
+      "session": {
+        "name": "Asia Session (05:30 - 13:30 IST)",
+        "code": "ASIA",
+        "flag": "\ud83c\udf10",
+        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
+        "tp_bias": "Scalp Focus (TP1 priority)"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 6.8
+    },
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-16",
-    "trades_given": 1,
+    "trades_given": 2,
     "wins": 1,
     "losses": 1
   },
@@ -94,7 +168,7 @@
     "updated_at": "2026-12-16T03:36:21.633203+00:00"
   },
   "telegram_handshake_sent": true,
-  "last_alerted_trade_id_ETH": "cloud_eth_v22_fvg_short_1797386400",
-  "last_trade_time_ETH": 1797392181,
+  "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_short_1797395400",
+  "last_trade_time_ETH": 1797396387,
   "last_trade_direction_ETH": "SHORT"
 }
