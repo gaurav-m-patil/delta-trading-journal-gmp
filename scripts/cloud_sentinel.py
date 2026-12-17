@@ -14,6 +14,7 @@ Syncs active trades directly to Firebase Firestore (GP_DTJ_signal_trades) to pre
 import os
 import re
 import sys
+import math
 import html
 import time
 import json
@@ -246,6 +247,7 @@ def sync_trade_to_firestore(trade_data):
             "entry": {"doubleValue": entry_val},
             "tp": {"doubleValue": tp_val},
             "sl": {"doubleValue": sl_val},
+            **({"tp1": {"doubleValue": float(trade_data["tp1"])}} if trade_data.get("tp1") else {}),
             "targetDist": {"doubleValue": target_dist},
             "slDist": {"doubleValue": sl_dist},
             "rr": {"stringValue": f"1:{rr_val}"},
@@ -944,7 +946,64 @@ def _calibrate_dynamic_expiry_targets(asset: str, hours_to_expiry: float) -> tup
     return 0.8, (1.40 if asset == "XAUT" else 2.00), max_bars
 
 
-def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BTC"):
+def _norm_cdf(x):
+    return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+
+def _bs_option_price(S, K, T_years, sigma, is_call=True):
+    """Pure-Python Black-Scholes option price (r=0 for crypto options)."""
+    if S <= 0 or K <= 0:
+        return 0.0
+    intrinsic = max(0.0, S - K) if is_call else max(0.0, K - S)
+    if T_years <= 1e-6 or sigma <= 1e-6:
+        return intrinsic
+    sqrt_t = math.sqrt(T_years)
+    d1 = (math.log(S / K) + 0.5 * (sigma ** 2) * T_years) / (sigma * sqrt_t)
+    d2 = d1 - sigma * sqrt_t
+    if is_call:
+        return S * _norm_cdf(d1) - K * _norm_cdf(d2)
+    return K * _norm_cdf(-d2) - S * _norm_cdf(-d1)
+
+
+def _project_option_target_price(
+    mark, spot_price, strike, spot_dist, hold_hrs, hours_to_exp,
+    is_call, live_delta_val, live_theta, live_gamma, mark_iv_raw, min_gain_ratio=0.12
+):
+    """
+    Dynamically projects option price at a spot target after expected theta decay.
+    Uses Black-Scholes anchored to live mark when mark_iv is available, otherwise
+    Delta-Gamma + multi-hour Theta.
+    """
+    dS = abs(float(spot_dist))
+    target_spot = (spot_price + dS) if is_call else max(0.01, spot_price - dS)
+    iv = (mark_iv_raw / 100.0) if mark_iv_raw > 3.0 else mark_iv_raw
+
+    if iv > 0.03 and strike > 0 and spot_price > 0:
+        t_now = max(0.25, hours_to_exp) / 8760.0
+        t_fut = max(0.15, hours_to_exp - hold_hrs) / 8760.0
+        bs_now = _bs_option_price(spot_price, strike, t_now, iv, is_call)
+        bs_fut = _bs_option_price(target_spot, strike, t_fut, iv, is_call)
+        proj_pts = bs_fut - bs_now
+    else:
+        base_delta = max(0.35, min(0.75, live_delta_val if live_delta_val > 0.1 else 0.50))
+        if live_gamma > 0:
+            delta_gain = min(dS * 0.92, dS * base_delta + 0.5 * live_gamma * (dS ** 2))
+        else:
+            eff_d = min(0.90, base_delta + min(0.30, (dS / max(spot_price * 0.05, 1.0)) * 0.20))
+            delta_gain = dS * eff_d
+        if live_theta > 0:
+            theta_loss = (live_theta / 24.0) * hold_hrs
+        else:
+            hourly_theta_ratio = 0.045 if hours_to_exp <= 8.0 else (0.025 if hours_to_exp <= 24.0 else 0.012)
+            theta_loss = mark * hourly_theta_ratio * hold_hrs
+        proj_pts = delta_gain - theta_loss
+
+    min_pts = round(mark * min_gain_ratio, 1)
+    realistic_pts = max(min_pts, round(proj_pts, 1))
+    return round(mark + realistic_pts, 1), round((realistic_pts / max(mark, 0.1)) * 100.0, 1)
+
+
+def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BTC", tp1_spot_dist=None, max_hold_bars=None):
     """
     Finds the active ATM or OTM-1 Delta Exchange India option contract (Call or Put)
     strictly from the CURRENT DAY'S EXPIRATION (or next-day if near 5:30 PM IST).
@@ -991,6 +1050,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                             best_ask = float(quotes.get("best_ask") or t.get("best_ask") or mark)
                             live_delta = abs(float(greeks.get("delta") or 0.50))
                             live_theta = abs(float(greeks.get("theta") or 0.0))
+                            live_gamma = abs(float(greeks.get("gamma") or 0.0))
                             mark_iv = float(quotes.get("mark_iv") or t.get("mark_vol") or 0.0)
                             spread_ratio = ((best_ask - best_bid) / max(mark, 0.01)) if (best_ask > 0 and best_bid > 0) else 0.0
                             active_with_expiry.append({
@@ -1002,6 +1062,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                                 "best_ask": best_ask,
                                 "live_delta": live_delta,
                                 "live_theta": live_theta,
+                                "live_gamma": live_gamma,
                                 "mark_iv": mark_iv,
                                 "spread_ratio": spread_ratio,
                                 "expiry_dt": expiry_dt,
@@ -1061,37 +1122,31 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                 spread_valid = (best_ask > 0 and best_bid > 0 and (best_ask - best_bid) <= (mark * max_spread))
                 buy_zone = f"${min(best_bid, mark):.1f} - ${max(best_ask, mark):.1f}" if spread_valid else f"${mark * 0.98:.1f} - ${mark * 1.02:.1f}"
 
-                # Delta sensitivity calibrated from real option Greek when available
-                norm_denom = 4000.0 if asset == "BTC" else (200.0 if asset == "ETH" else 80.0)
-                base_delta = max(0.38, min(0.75, live_delta_val if live_delta_val > 0.1 else 0.50))
-                eff_delta = min(0.85, max(base_delta, base_delta + (spot_dist / norm_denom) * 0.25))
-                proj_pts = round(spot_dist * eff_delta, 1)
+                # Dynamic TP1 & TP2 option mapping from actual spot TP1/TP2 distances & holding-time theta
+                hours_to_exp = max(0.5, float(best.get("hours_to_expiry", 24.0)))
+                max_hold_hrs = (float(max_hold_bars) * 0.25) if max_hold_bars else (12.0 if asset == "BTC" else 6.0)
+                est_tp1_hrs = min(max(0.5, hours_to_exp * 0.20), max_hold_hrs * 0.30, max(0.5, hours_to_exp - 0.5))
+                est_tp2_hrs = max(est_tp1_hrs, min(max(1.0, hours_to_exp * 0.45), max_hold_hrs * 0.70, max(0.75, hours_to_exp - 0.5)))
 
-                # Real Theta Decay Calibration from Delta Exchange Greeks (45 min trade horizon)
+                tp1_d = float(tp1_spot_dist) if tp1_spot_dist is not None else round(float(spot_dist) * 0.45, 2)
+                tp2_d = float(spot_dist)
                 live_theta = best.get("live_theta", 0.0)
-                if live_theta > 0:
-                    expected_theta_loss = round((live_theta / 24.0) * 0.75, 1)
-                else:
-                    hours_to_exp = best.get("hours_to_expiry", 24.0)
-                    hourly_theta_ratio = 0.045 if hours_to_exp <= 8.0 else (0.025 if hours_to_exp <= 24.0 else 0.012)
-                    expected_theta_loss = round(mark * hourly_theta_ratio * 0.75, 1)
-                realistic_proj_pts = max(round(mark * 0.25, 1), proj_pts - expected_theta_loss)
+                live_gamma = best.get("live_gamma", 0.0)
+                mark_iv_raw = best.get("mark_iv", 0.0)
 
-                gain_pct_full = round((realistic_proj_pts / max(mark, 1.0)) * 100, 1)
-                if "Sweet-Spot" in strike_tier and gain_pct_full < 100.0:
-                    gain_pct_full = 100.0
-                    realistic_proj_pts = round(mark * 1.00, 1)
-                elif gain_pct_full < 50.0:
-                    gain_pct_full = 50.0
-                    realistic_proj_pts = round(mark * 0.50, 1)
-                target_full = round(mark + realistic_proj_pts, 1)
+                target_tp1, tp1_opt_pct_val = _project_option_target_price(
+                    mark, spot_price, strike, tp1_d, est_tp1_hrs, hours_to_exp,
+                    is_call, live_delta_val, live_theta, live_gamma, mark_iv_raw, min_gain_ratio=0.12
+                )
+                target_full, gain_pct_full = _project_option_target_price(
+                    mark, spot_price, strike, tp2_d, est_tp2_hrs, hours_to_exp,
+                    is_call, live_delta_val, live_theta, live_gamma, mark_iv_raw, min_gain_ratio=0.25
+                )
 
-                # Adapted trader-exit: Book 50% at TP1 (+45%) & lock +5% profit; let runner ride to 2x (+100%)
-                tp1_opt_pct_val = 45.0 if gain_pct_full >= 90.0 else max(28.0, min(42.0, round(gain_pct_full * 0.45, 1)))
-                target_tp1 = round(mark * (1.0 + (tp1_opt_pct_val / 100.0)), 1)
+                eff_delta = min(0.90, max(0.35, live_delta_val if live_delta_val > 0.1 else 0.50))
                 if target_full <= target_tp1:
-                    target_full = round(mark * (1.0 + ((tp1_opt_pct_val + 20.0) / 100.0)), 1)
-                    gain_pct_full = round(((target_full - mark) / max(mark, 1.0)) * 100, 1)
+                    target_full = round(target_tp1 + max(0.5, mark * 0.15), 1)
+                    gain_pct_full = round(((target_full - mark) / max(mark, 0.1)) * 100.0, 1)
                 stop_price = round(mark * 0.7, 1)
 
                 # Real Implied Volatility (mark_iv) calibration per asset
@@ -1128,6 +1183,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     "buy_zone": buy_zone,
                     "tp1_price": target_tp1,
                     "tp1_pct": f"+{tp1_opt_pct_val:.1f}%",
+                    "tp1_pct_val": tp1_opt_pct_val,
                     "target_price": target_full,
                     "target_pct": f"+{gain_pct_full}%",
                     "stop_price": stop_price,
@@ -1148,19 +1204,17 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
     expiry_str = (datetime.now(timezone.utc) + timedelta(days=2 if is_near_expiry else 1)).strftime("%d%m%y")
     fallback_sym = f"{prefix}{int(rounded_strike)}-{expiry_str}"
     mark = round(spot_price * est_ratio, 1) if spot_price > 0 else 220.0
-    norm_denom = 4000.0 if asset == "BTC" else (200.0 if asset == "ETH" else 80.0)
-    eff_delta = min(0.85, max(0.50, 0.50 + (spot_dist / norm_denom) * 0.35))
-    proj_pts = round(spot_dist * eff_delta, 1)
-    gain_pct_full = round((proj_pts / max(mark, 1.0)) * 100, 1)
-    if gain_pct_full < 65.0:
-        gain_pct_full = 65.0
-        proj_pts = round(mark * 0.65, 1)
-    target_full = round(mark + proj_pts, 1)
-    tp1_opt_pct_val = max(40.0, round(gain_pct_full * 0.55, 1))
-    target_tp1 = round(mark * (1.0 + (tp1_opt_pct_val / 100.0)), 1)
+    tp1_d = float(tp1_spot_dist) if tp1_spot_dist is not None else round(float(spot_dist) * 0.45, 2)
+    target_tp1, tp1_opt_pct_val = _project_option_target_price(
+        mark, spot_price, rounded_strike, tp1_d, 1.5, 12.0, is_call, 0.50, 0.0, 0.0, 0.0, min_gain_ratio=0.12
+    )
+    target_full, gain_pct_full = _project_option_target_price(
+        mark, spot_price, rounded_strike, float(spot_dist), 3.5, 12.0, is_call, 0.50, 0.0, 0.0, 0.0, min_gain_ratio=0.25
+    )
+    eff_delta = 0.50
     if target_full <= target_tp1:
-        target_full = round(mark * (1.0 + ((tp1_opt_pct_val + 20.0) / 100.0)), 1)
-        gain_pct_full = round(((target_full - mark) / max(mark, 1.0)) * 100, 1)
+        target_full = round(target_tp1 + max(0.5, mark * 0.15), 1)
+        gain_pct_full = round(((target_full - mark) / max(mark, 0.1)) * 100.0, 1)
     ratio = (mark / spot_price) if spot_price > 0 else est_ratio
     iv_badge = "🟡 FAIR" if ratio <= (est_ratio * 1.35) else "🔴 ELEVATED"
     iv_rating = "FAIR (Calibrated)" if ratio <= (est_ratio * 1.35) else "ELEVATED"
@@ -1172,6 +1226,7 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
         "buy_zone": f"${mark * 0.98:.1f} - ${mark * 1.02:.1f}",
         "tp1_price": target_tp1,
         "tp1_pct": f"+{tp1_opt_pct_val:.1f}%",
+        "tp1_pct_val": tp1_opt_pct_val,
         "target_price": target_full,
         "target_pct": f"+{gain_pct_full}%",
         "stop_price": round(mark * 0.7, 1),
@@ -3254,8 +3309,12 @@ def run_sentinel():
                 setup["rr"] = f"1:{dyn_tp2_r:.2f} (Expiry {hrs_left:.1f}h)"
                 setup["max_hold_bars"] = dyn_max_bars
                 setup["expiry_ts"] = int(opt.get("expiry_ts") or 0)
-                if hrs_left < 8.0:
-                    opt = fetch_delta_option_contract(setup["direction"], current_price, abs(setup["tp"] - setup["entry"]), asset=asset)
+                tp1_spot_d = abs(setup["tp1"] - setup["entry"])
+                tp2_spot_d = abs(setup["tp"] - setup["entry"])
+                opt = fetch_delta_option_contract(
+                    setup["direction"], current_price, tp2_spot_d, asset=asset,
+                    tp1_spot_dist=tp1_spot_d, max_hold_bars=dyn_max_bars
+                )
                 session = current_session
                 setup["option"] = opt
                 setup["session"] = session

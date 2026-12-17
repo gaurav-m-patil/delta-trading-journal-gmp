@@ -2298,17 +2298,12 @@ window.DeltaLiveChart = (function() {
           const lossHeight = Math.max(6, Math.abs(yEntry - ySl));
 
           const opt = trade.realOption || {};
-          const tp1OptLabel = opt.tp1Price ? ` (Opt: $${opt.tp1Price})` : ` (+50%)`;
-          const tp2OptLabel = opt.targetPrice ? ` (Opt: $${opt.targetPrice})` : (opt.targetGainPct || ` (+100%+)`);
+          const tp1OptLabel = opt.tp1Price ? ` (Opt: $${opt.tp1Price}${opt.tp1Pct ? ' ' + opt.tp1Pct : ''})` : ` (+50%)`;
+          const tp2OptLabel = opt.targetPrice ? ` (Opt: $${opt.targetPrice}${opt.targetGainPct ? ' ' + opt.targetGainPct : ''})` : (opt.targetGainPct || ` (+100%+)`);
           const stopOptLabel = opt.stopPrice ? ` (Opt: $${opt.stopPrice})` : ` (-30%)`;
 
           const containerWidth = svg.clientWidth || 800;
           const containerHeight = svg.clientHeight || 400;
-          const badgeW = 148;
-          let badgeX = x1 + boxWidth + 4;
-          if (badgeX + badgeW > containerWidth) {
-            badgeX = Math.max(8, Math.min(containerWidth - badgeW - 6, x1 + boxWidth - badgeW - 4));
-          }
 
           const estY = Math.max(6, Math.min(containerHeight - 20, Math.min(tp2Y, lossY) - 18));
           const estBanner = isEstimation ? `
@@ -2329,6 +2324,13 @@ window.DeltaLiveChart = (function() {
             { key: 'entry', rawY: yEntry, fill: '#38bdf8', stroke: 'rgba(56, 189, 248, 0.6)', label: `Entry: $${entryFmt}` },
             { key: 'sl', rawY: ySl, fill: '#f43f5e', stroke: 'rgba(244, 63, 94, 0.6)', label: `SL: $${slFmt}${stopOptLabel}` }
           ].sort((a, b) => a.rawY - b.rawY);
+
+          const maxLabelLen = badgeItems.reduce((m, it) => Math.max(m, it.label.length), 0);
+          const badgeW = Math.max(152, Math.min(240, Math.round(maxLabelLen * 5.6 + 14)));
+          let badgeX = x1 + boxWidth + 4;
+          if (badgeX + badgeW > containerWidth) {
+            badgeX = Math.max(8, Math.min(containerWidth - badgeW - 6, x1 + boxWidth - badgeW - 4));
+          }
 
           const minGap = 18;
           for (let idx = 0; idx < badgeItems.length; idx++) {

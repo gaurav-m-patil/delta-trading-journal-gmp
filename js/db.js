@@ -933,6 +933,7 @@ window.DeltaDB = (function() {
     data.entry = entrySpot;
     data.tp = tpSpot;
     data.sl = slSpot;
+    if (data.tp1) data.tp1 = Number(data.tp1);
     data.targetDist = data.targetDist || Math.abs(tpSpot - entrySpot) || 500;
     data.slDist = data.slDist || Math.abs(entrySpot - slSpot) || 250;
     data.rrRatio = data.rrRatio || Number((data.targetDist / Math.max(1, data.slDist)).toFixed(2));
@@ -959,6 +960,7 @@ window.DeltaDB = (function() {
       sellPrice: exitOpt || (data.outcome === "WIN" ? targetPrice : (data.outcome === "LOSS" ? stopPrice : null)),
       targetPrice: targetPrice,
       tp1Price: tp1Price,
+      tp1Pct: data.optionTp1Pct || optObj.tp1_pct || (entryOpt > 0 ? `+${(((tp1Price - entryOpt) / entryOpt) * 100).toFixed(1)}%` : "+45.0%"),
       stopPrice: stopPrice,
       targetGainPct: data.optionPnlPct || (data.outcome === "LOSS" ? "-30.0%" : "+50.0%"),
       stopLossPct: "-30.0%",
