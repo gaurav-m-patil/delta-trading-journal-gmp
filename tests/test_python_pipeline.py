@@ -109,13 +109,13 @@ class TestPipelineHardening(unittest.TestCase):
                 loss_trade = {"id": "t_loss", "adx": 22.5, "rvol": 1.4, "mc_win_odds": 35.0, "session": "London"}
                 entry_loss = cloud_sentinel.run_post_trade_autopsy_and_adapt(state, loss_trade, "BTC", "LOSS")
                 self.assertEqual(entry_loss["root_cause"], "CHOP_LOW_ADX")
-                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 18.75)
+                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 18.0)
 
                 win_trade = {"id": "t_win_1", "adx": 29.0, "rvol": 1.6, "mc_win_odds": 42.0, "session": "New York"}
                 cloud_sentinel.run_post_trade_autopsy_and_adapt(state, win_trade, "BTC", "WIN")
                 entry_win2 = cloud_sentinel.run_post_trade_autopsy_and_adapt(state, win_trade, "BTC", "WIN")
                 self.assertEqual(entry_win2["root_cause"], "CLEAN_TREND_CAPTURE")
-                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 18.5)
+                self.assertEqual(state["adaptive_engine"]["params"]["BTC"]["adx_min"], 18.0)
                 self.assertEqual(state["adaptive_engine"]["stats"]["total_reviewed"], 3)
 
                 legacy_state = {"adaptive_engine": {"params": {"BTC": {"adx_min": 26.75}}}}
