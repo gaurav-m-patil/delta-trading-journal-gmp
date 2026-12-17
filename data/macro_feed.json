@@ -1,19 +1,7 @@
 {
-  "generated_at": "2026-12-17T13:30:43.527933+00:00",
-  "generated_ts": 1797514242,
+  "generated_at": "2026-12-17T13:46:27.865256+00:00",
+  "generated_ts": 1797515186,
   "upcoming": [
-    {
-      "title": "Philly Fed Manufacturing Index",
-      "impact": "MEDIUM",
-      "ts": 1797514200,
-      "dateIst": "Thu 17 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "12.3",
-      "previous": "6.3",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
     {
       "title": "Revised UoM Consumer Sentiment",
       "impact": "MEDIUM",
@@ -40,6 +28,20 @@
     }
   ],
   "past": [
+    {
+      "title": "Philly Fed Manufacturing Index",
+      "impact": "MEDIUM",
+      "ts": 1797514200,
+      "dateIst": "Thu 17 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "12.3",
+      "previous": "6.3",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "Core Retail Sales m/m",
       "impact": "HIGH",

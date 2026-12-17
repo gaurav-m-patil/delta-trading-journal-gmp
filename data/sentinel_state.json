@@ -11,7 +11,7 @@
       "entry": 3678.46,
       "tp": 3658.6,
       "tp1": 3666.05,
-      "sl": 3690.87,
+      "sl": 3676.6,
       "initial_sl": 3690.87,
       "slDist": 12.41,
       "uncappedRunner": true,
@@ -79,7 +79,10 @@
       "skipped": true,
       "isEstimation": true,
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 24.7
+      "optionEntryLockedMark": 24.7,
+      "barsHeld": 3,
+      "reached_tp1": true,
+      "trailed_stop": 3676.6
     }
   },
   "active_trade": null,
