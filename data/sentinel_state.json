@@ -2,7 +2,85 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": null
+    "XAUT": {
+      "id": "cloud_xaut_v25_gold_bb_short_1797531300",
+      "name": "XAUT Gold Bollinger Mean-Reversion Rejection (V24 S/R+TL)",
+      "asset": "XAUT",
+      "direction": "SHORT",
+      "time": 1797531300,
+      "entry": 3700.73,
+      "tp": 3675.34,
+      "tp1": 3684.86,
+      "sl": 3716.6,
+      "initial_sl": 3716.6,
+      "slDist": 15.87,
+      "uncappedRunner": true,
+      "rr": "1:1.60 (Expiry 21.5h)",
+      "rsi": 90.5,
+      "rvol": 0.78,
+      "quantScore": 78,
+      "adx": 27.2,
+      "mc_win_odds": 11.2,
+      "vwapZ": 2.66,
+      "squeezeFired": false,
+      "fundingRate": 0.005,
+      "oiChange6h": -4073287.15,
+      "htf_trend": {
+        "trend": "BULLISH",
+        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H XAUT Macro Uptrend)",
+        "cur_price": 3697.14,
+        "ema20": 3668.78,
+        "ema50": 3667.4
+      },
+      "htf_4h_trend": {
+        "trend": "NEUTRAL",
+        "label": "\ud83d\udfe1 NEUTRAL / RANGEBOUND (4H XAUT S/R Transition)",
+        "cur_price": 3697.14,
+        "ema20": 3672.49,
+        "ema50": 3692.88
+      },
+      "rationale": {
+        "pattern": "Gold Bollinger Mean-Reversion Rejection",
+        "levelTested": "Upper BB(20, 1.6\u03c3) ($3,695.30) + RSI 90.5",
+        "confirmation": "Overbought Gold mean-reversion rejection (4H NEUTRAL, ADX 27.2)",
+        "htfAlignment": "4H: NEUTRAL \u00b7 1H: BULLISH",
+        "absorption": "V20-A Quant 78/100 \u00b7 TM Odds 11.2% \u00b7 ADX 27.2 \u00b7 VWAP Z +2.66 \u00b7 0.78x RVOL"
+      },
+      "filterNotes": "|VWAP_Z|=2.66 > 2.2 (Over-extended) | MC Target-First odds 11.2% < 25.0% (Seed 19)",
+      "max_hold_bars": 24,
+      "expiry_ts": 1797609600,
+      "option": {
+        "symbol": "P-XAUT-3690-181226",
+        "strike": 3690.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.46)",
+        "mark_price": 18.5,
+        "buy_zone": "$18.0 - $18.6",
+        "tp1_price": 25.6,
+        "tp1_pct": "+38.4%",
+        "tp1_pct_val": 38.4,
+        "target_price": 30.2,
+        "target_pct": "+63.2%",
+        "stop_price": 12.9,
+        "eff_delta": 0.46,
+        "mark_iv": 28.5,
+        "iv_rating": "FAIR (IV 28.5% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 21.49,
+        "expiry_ts": 1797609600
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "skipped": true,
+      "isEstimation": true,
+      "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
+      "optionEntryLockedMark": 18.5
+    }
   },
   "active_trade": null,
   "daily_counts": {
@@ -245,7 +323,7 @@
   "last_trade_direction": "SHORT",
   "last_trade_time_BTC": 1797467785,
   "last_trade_direction_BTC": "SHORT",
-  "last_alerted_trade_id_XAUT": "cloud_xaut_v25_gold_bb_short_1797513300",
+  "last_alerted_trade_id_XAUT": "cloud_xaut_v25_gold_bb_short_1797531300",
   "last_trade_time_XAUT": 1797520705,
   "last_trade_direction_XAUT": "SHORT"
 }
