@@ -1279,8 +1279,9 @@ def ensure_adaptive_engine_state(state):
 
 
 def get_adaptive_asset_params(state, asset):
-    ae = ensure_adaptive_engine_state(state)
-    return ae["params"].get(asset, _default_adaptive_params())
+    # Keep live entry gates locked to backtested defaults (18.0 / 3.2 / 25.0)
+    ensure_adaptive_engine_state(state)
+    return _default_adaptive_params()
 
 
 def sync_adaptive_engine_to_firestore(adaptive_engine):
@@ -1366,53 +1367,35 @@ def run_post_trade_autopsy_and_adapt(state, trade, asset, outcome, engine_label=
         else:
             b["losses"] = int(b.get("losses", 0)) + 1
 
-    old_adx, old_rvol, old_mc = p["adx_min"], p["rvol_max"], p["mc_min_odds"]
+    # Keep live thresholds frozen at backtested defaults; log forensic autopsy only
+    p.update(_default_adaptive_params())
     root_cause = ""
     lesson = ""
 
     if outcome == "TIMEOUT":
         root_cause = "THETA_CONSOLIDATION"
-        p["adx_min"] = round(min(26.0, p["adx_min"] + 0.5), 2)
-        p["mc_min_odds"] = round(min(38.0, p["mc_min_odds"] + 0.5), 1)
-        lesson = f"Stalled in {session}; raised {asset} ADX floor & MC odds to require stronger impulse."
+        lesson = f"Stalled in {session} (ADX {adx:.1f}, MC {mc_odds:.1f}%); gates held at backtested defaults."
     elif not is_win:
         if 0 < adx < 25.0:
             root_cause = "CHOP_LOW_ADX"
-            p["adx_min"] = round(min(26.0, p["adx_min"] + 0.75), 2)
-            lesson = f"Choppy entry (ADX {adx:.1f}); raised {asset} ADX floor to {p['adx_min']}."
+            lesson = f"Choppy entry (ADX {adx:.1f}) in {session}; logged for review (gates frozen)."
         elif rvol >= 2.2:
             root_cause = "CLIMAX_SPIKE_REVERSAL"
-            p["rvol_max"] = round(max(2.0, p["rvol_max"] - 0.15), 2)
-            lesson = f"Exhaustion spike ({rvol:.2f}x RVOL); tightened {asset} RVOL cap to {p['rvol_max']}x."
+            lesson = f"Exhaustion spike ({rvol:.2f}x RVOL) in {session}; logged for review (gates frozen)."
         elif 0 < mc_odds < 32.0:
             root_cause = "WEAK_MC_ODDS"
-            p["mc_min_odds"] = round(min(38.0, p["mc_min_odds"] + 1.0), 1)
-            lesson = f"Marginal MC odds ({mc_odds:.1f}%); raised {asset} MC floor to {p['mc_min_odds']}%."
+            lesson = f"Low MC touch odds ({mc_odds:.1f}%) in {session}; logged for review (gates frozen)."
         else:
             root_cause = "STOP_SWEPT_OR_REVERSAL"
-            p["adx_min"] = round(min(26.0, p["adx_min"] + 0.25), 2)
-            lesson = f"{setup_key} stopped in {session}; nudged {asset} ADX floor to {p['adx_min']}."
+            lesson = f"{setup_key} stopped in {session}; logged for review (gates frozen)."
     elif outcome == "BE_WIN":
         root_cause = "TP1_DERISK_SAVED_BE"
         lesson = f"TP1 derisk protected capital when {session} reversed; BE lock validated."
     else:
         root_cause = "CLEAN_TREND_CAPTURE"
-        if stats["streak"] >= 2:
-            p["adx_min"] = round(max(16.0, p["adx_min"] - 0.25), 2)
-            p["rvol_max"] = round(min(3.5, p["rvol_max"] + 0.05), 2)
-            p["mc_min_odds"] = round(max(22.0, p["mc_min_odds"] - 0.5), 1)
-            lesson = f"Clean {setup_key} win ({stats['streak']}W streak); gently relaxed {asset} gates."
-        else:
-            lesson = f"Clean {setup_key} win in {session} (ADX {adx:.1f}, RVOL {rvol:.2f}x); edge reinforced."
+        lesson = f"Clean {setup_key} win in {session} (ADX {adx:.1f}, RVOL {rvol:.2f}x); edge reinforced."
 
-    deltas = []
-    if p["adx_min"] != old_adx:
-        deltas.append(f"ADX {old_adx}->{p['adx_min']}")
-    if p["rvol_max"] != old_rvol:
-        deltas.append(f"RVOL {old_rvol}->{p['rvol_max']}")
-    if p["mc_min_odds"] != old_mc:
-        deltas.append(f"MC {old_mc}%->{p['mc_min_odds']}%")
-    param_change = ", ".join(deltas) if deltas else "Hold current gates"
+    param_change = "Locked at defaults (18.0 / 3.2 / 25.0)"
 
     log_entry = {
         "time_ist": get_now_ist_str(),
