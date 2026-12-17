@@ -3767,16 +3767,42 @@ Expected Profit: +50% Option Gross / +40% Net`;
     }
   }
 
+  let tradeHistoryFilterMode = 'REGULAR';
+  let lastRenderedAssetTrades = [];
+
+  function setTradeHistoryFilter(mode) {
+    tradeHistoryFilterMode = mode === 'ESTIMATION' ? 'ESTIMATION' : 'REGULAR';
+    const map = { REGULAR: 'btTabRegular', ESTIMATION: 'btTabEstimation' };
+    Object.entries(map).forEach(([k, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (k === tradeHistoryFilterMode) {
+        btn.className = "px-2.5 py-1 rounded-md font-bold bg-indigo-600 text-white transition-colors";
+      } else {
+        btn.className = "px-2.5 py-1 rounded-md font-bold text-slate-400 hover:text-white transition-colors";
+      }
+    });
+    renderTradesTable(lastRenderedAssetTrades);
+  }
+
   /**
    * Renders the interactive trade list under the chart
-   * Displays ONLY real verified trades recorded in Firestore (GP_DTJ_signal_trades)
-   * Displays immutable entry mark price vs exit sell price and ₹100,000 Paper Fund returns
+   * Displays Regular Trades vs Estimation Trades (₹0 Risk after 2-SL limit)
    */
   function renderTradesTable(trades) {
+    lastRenderedAssetTrades = Array.isArray(trades) ? trades : [];
     const tbody = document.getElementById('btTradesTableBody');
     const mobileContainer = document.getElementById('btTradesMobileCards');
     const paginationContainer = document.getElementById('btTradesPaginationContainer');
     if (!tbody && !mobileContainer) return;
+
+    const isEstimationFn = (t) => Boolean(t && (t.skipped || t.isEstimation || t.outcome === "SKIPPED_CIRCUIT_BREAKER"));
+    const estCount = lastRenderedAssetTrades.filter(isEstimationFn).length;
+    const regCount = lastRenderedAssetTrades.length - estCount;
+    const tabRegEl = document.getElementById('btTabRegular');
+    const tabEstEl = document.getElementById('btTabEstimation');
+    if (tabRegEl) tabRegEl.innerText = `Regular Trades (${regCount})`;
+    if (tabEstEl) tabEstEl.innerText = `Estimation Trades (${estCount})`;
 
     if (!trades || trades.length === 0) {
       if (tbody) {
@@ -3845,18 +3871,23 @@ Expected Profit: +50% Option Gross / +40% Net`;
       }
     }
 
-    // Update win rate element in table header
+    // Filter visible rows by active tab (Regular Trades vs Estimation Trades)
+    const displayTrades = sorted.filter(t => (
+      tradeHistoryFilterMode === 'ESTIMATION' ? isEstimationFn(t) : !isEstimationFn(t)
+    ));
+
+    // Update win rate element in table header for the active tab
     const histWrEl = document.getElementById('btHistoryWinRate');
     if (histWrEl) {
-      const realDone = sorted.filter(t => !t.skipped && t.outcome !== "SKIPPED_CIRCUIT_BREAKER" && !t.isEstimation);
-      const wins = realDone.filter(t => t.outcome === "WIN" || t.outcome === "BE_WIN").length;
-      const total = realDone.filter(t => t.outcome === "WIN" || t.outcome === "BE_WIN" || t.outcome === "LOSS").length;
+      const wins = displayTrades.filter(t => t.outcome === "WIN" || t.outcome === "BE_WIN").length;
+      const total = displayTrades.filter(t => t.outcome === "WIN" || t.outcome === "BE_WIN" || t.outcome === "LOSS").length;
       const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
-      histWrEl.innerText = `${winRate}% Win Rate (${wins}W - ${total - wins}L)`;
+      const prefix = tradeHistoryFilterMode === 'ESTIMATION' ? 'Est. ' : '';
+      histWrEl.innerText = `${prefix}${winRate}% Win Rate (${wins}W - ${total - wins}L)`;
     }
 
     // Slice to top 5 recent trades if pagination collapsed
-    const visibleTrades = showAllRadarTrades ? sorted : sorted.slice(0, 5);
+    const visibleTrades = showAllRadarTrades ? displayTrades : displayTrades.slice(0, 5);
 
     // Render Desktop Table Rows
     if (tbody) {
@@ -4206,12 +4237,12 @@ Expected Profit: +50% Option Gross / +40% Net`;
 
     // Show More / Show Less Toggle Pagination Button
     if (paginationContainer) {
-      if (sorted.length > 5) {
+      if (displayTrades.length > 5) {
         paginationContainer.className = "pt-2 flex justify-center border-t border-borderDark/40";
         paginationContainer.innerHTML = `
           <button onclick="DeltaLiveChart.toggleShowAllRadarTrades()" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2">
             <i class="fa-solid ${showAllRadarTrades ? 'fa-chevron-up' : 'fa-plus'} text-[11px]"></i>
-            <span>${showAllRadarTrades ? 'Show Less (Top 5 Recent Setups)' : `Show More (+${sorted.length - 5} Earlier Setups till date)`}</span>
+            <span>${showAllRadarTrades ? 'Show Less (Top 5 Recent Setups)' : `Show More (+${displayTrades.length - 5} Earlier Setups till date)`}</span>
           </button>
         `;
       } else {
@@ -4501,6 +4532,7 @@ Expected Profit: +50% Option Gross / +40% Net`;
     switchModalTab,
     copyDeltaOrderDetails,
     toggleShowAllRadarTrades,
+    setTradeHistoryFilter,
     getCurrentAnalysis: () => currentAnalysis,
     getTradeRegistry,
     refreshPaperUI,

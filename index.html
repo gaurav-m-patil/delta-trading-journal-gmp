@@ -1246,7 +1246,13 @@
                 Institutional Trade History (Till Date • Click to project)
               </span>
             </div>
-            <span id="btHistoryWinRate" class="text-[10px] text-emerald-400 font-mono font-bold">--% Win Rate</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex items-center rounded-lg bg-panelDark/90 border border-borderDark/80 p-0.5 text-[10px] font-mono">
+                <button id="btTabRegular" onclick="DeltaLiveChart.setTradeHistoryFilter('REGULAR')" class="px-2.5 py-1 rounded-md font-bold bg-indigo-600 text-white transition-colors">Regular Trades (0)</button>
+                <button id="btTabEstimation" onclick="DeltaLiveChart.setTradeHistoryFilter('ESTIMATION')" class="px-2.5 py-1 rounded-md font-bold text-slate-400 hover:text-white transition-colors">Estimation Trades (0)</button>
+              </div>
+              <span id="btHistoryWinRate" class="text-[10px] text-emerald-400 font-mono font-bold">--% Win Rate</span>
+            </div>
           </div>
 
           <!-- Mobile Trades Card Stream (Shown on < md) -->

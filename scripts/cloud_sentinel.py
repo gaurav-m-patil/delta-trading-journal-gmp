@@ -3292,8 +3292,8 @@ def run_sentinel():
                 tp_disp = f"${tp_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(tp_val):,}"
                 sl_disp = f"${sl_val:,.2f}" if asset in ["ETH", "XAUT"] else f"${int(sl_val):,}"
 
-                if False:  # Estimation mode disabled: all setups execute as Regular trades
-                    # Risk Guard or V24 Filter Active: Log as Estimation Mode (₹0 Capital Risked)
+                if circuit_breaker_active:  # After 2 daily losses: track as Estimation (₹0 capital risked) instead of missing trades
+                    # Risk Guard Active: Log as Estimation Mode (₹0 Capital Risked)
                     setup["outcome"] = "ACTIVE"
                     setup["skipped"] = True
                     setup["isEstimation"] = True
