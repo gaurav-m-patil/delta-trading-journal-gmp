@@ -1,81 +1,6 @@
 {
   "active_trades": {
-    "BTC": {
-      "id": "cloud_btc_v23_liqsweep_short_1797605100",
-      "name": "BTC Bearish 4H+1H Liquidity Sweep Reversal (V24 S/R+TL)",
-      "asset": "BTC",
-      "direction": "SHORT",
-      "time": 1797605100,
-      "entry": 44747.0,
-      "tp": 41525.0,
-      "tp1": 44210.0,
-      "sl": 45284.0,
-      "initial_sl": 45284.0,
-      "slDist": 537.0,
-      "uncappedRunner": true,
-      "rr": "1:6.00 (Expiry 21.0h)",
-      "rsi": 56.3,
-      "rvol": 4.5,
-      "quantScore": 86,
-      "adx": 23.3,
-      "mc_win_odds": 0.0,
-      "vwapZ": 0.67,
-      "squeezeFired": false,
-      "fundingRate": 0.00454,
-      "oiChange6h": 1502583.03,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-        "cur_price": 44730.5,
-        "ema20": 44778.61,
-        "ema50": 44941.88
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-        "cur_price": 44730.5,
-        "ema20": 45073.18,
-        "ema50": 45713.69
-      },
-      "rationale": {
-        "pattern": "Bearish 4H+1H Liquidity Sweep Reversal",
-        "levelTested": "12-Bar Swing High Sweep ($45,006)",
-        "confirmation": "Stop-hunt wick above $45,006 & bearish reclaim in 4H+1H BEARISH trend (RSI 56.3)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 86/100 \u00b7 TM Odds 0.0% \u00b7 ADX 23.3 \u00b7 VWAP Z +0.67 \u00b7 4.5x RVOL"
-      },
-      "filterNotes": "RVOL=4.50x > 3.20x (Adaptive Climax filter) | Entry within 0.45x ATR of major opposing S/R | MC Target-First odds 0.0% < 25.0% (Seed 19)",
-      "max_hold_bars": 48,
-      "expiry_ts": 1797681600,
-      "option": {
-        "symbol": "P-BTC-44600-191226",
-        "strike": 44600.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-        "mark_price": 465.5,
-        "buy_zone": "$454.0 - $481.0",
-        "tp1_price": 706.1,
-        "tp1_pct": "+51.7%",
-        "tp1_pct_val": 51.7,
-        "target_price": 3076.2,
-        "target_pct": "+560.8%",
-        "stop_price": 325.8,
-        "eff_delta": 0.45,
-        "mark_iv": 62.4,
-        "iv_rating": "ELEVATED (IV 62.4% \u00b7 Scalp Focus)",
-        "iv_badge": "\ud83d\udd34 ELEVATED",
-        "hours_to_expiry": 20.98,
-        "expiry_ts": 1797681600
-      },
-      "session": {
-        "name": "New York Session (19:00 - 02:30 IST)",
-        "code": "NEW_YORK",
-        "flag": "\ud83d\udd25",
-        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-        "tp_bias": "Maximum DOEV Runner Potential"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 465.5
-    },
+    "BTC": null,
     "ETH": {
       "id": "cloud_eth_v24_sr_long_1797603300",
       "name": "ETH Bullish Major S/R (3x) Bounce (V24 S/R+TL)",
@@ -157,87 +82,12 @@
     },
     "XAUT": null
   },
-  "active_trade": {
-    "id": "cloud_btc_v23_liqsweep_short_1797605100",
-    "name": "BTC Bearish 4H+1H Liquidity Sweep Reversal (V24 S/R+TL)",
-    "asset": "BTC",
-    "direction": "SHORT",
-    "time": 1797605100,
-    "entry": 44747.0,
-    "tp": 41525.0,
-    "tp1": 44210.0,
-    "sl": 45284.0,
-    "initial_sl": 45284.0,
-    "slDist": 537.0,
-    "uncappedRunner": true,
-    "rr": "1:6.00 (Expiry 21.0h)",
-    "rsi": 56.3,
-    "rvol": 4.5,
-    "quantScore": 86,
-    "adx": 23.3,
-    "mc_win_odds": 0.0,
-    "vwapZ": 0.67,
-    "squeezeFired": false,
-    "fundingRate": 0.00454,
-    "oiChange6h": 1502583.03,
-    "htf_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H BTC Macro Downtrend)",
-      "cur_price": 44730.5,
-      "ema20": 44778.61,
-      "ema50": 44941.88
-    },
-    "htf_4h_trend": {
-      "trend": "BEARISH",
-      "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H BTC Macro Downtrend)",
-      "cur_price": 44730.5,
-      "ema20": 45073.18,
-      "ema50": 45713.69
-    },
-    "rationale": {
-      "pattern": "Bearish 4H+1H Liquidity Sweep Reversal",
-      "levelTested": "12-Bar Swing High Sweep ($45,006)",
-      "confirmation": "Stop-hunt wick above $45,006 & bearish reclaim in 4H+1H BEARISH trend (RSI 56.3)",
-      "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-      "absorption": "V20-A Quant 86/100 \u00b7 TM Odds 0.0% \u00b7 ADX 23.3 \u00b7 VWAP Z +0.67 \u00b7 4.5x RVOL"
-    },
-    "filterNotes": "RVOL=4.50x > 3.20x (Adaptive Climax filter) | Entry within 0.45x ATR of major opposing S/R | MC Target-First odds 0.0% < 25.0% (Seed 19)",
-    "max_hold_bars": 48,
-    "expiry_ts": 1797681600,
-    "option": {
-      "symbol": "P-BTC-44600-191226",
-      "strike": 44600.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-      "mark_price": 465.5,
-      "buy_zone": "$454.0 - $481.0",
-      "tp1_price": 706.1,
-      "tp1_pct": "+51.7%",
-      "tp1_pct_val": 51.7,
-      "target_price": 3076.2,
-      "target_pct": "+560.8%",
-      "stop_price": 325.8,
-      "eff_delta": 0.45,
-      "mark_iv": 62.4,
-      "iv_rating": "ELEVATED (IV 62.4% \u00b7 Scalp Focus)",
-      "iv_badge": "\ud83d\udd34 ELEVATED",
-      "hours_to_expiry": 20.98,
-      "expiry_ts": 1797681600
-    },
-    "session": {
-      "name": "New York Session (19:00 - 02:30 IST)",
-      "code": "NEW_YORK",
-      "flag": "\ud83d\udd25",
-      "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
-      "tp_bias": "Maximum DOEV Runner Potential"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 465.5
-  },
+  "active_trade": null,
   "daily_counts": {
     "date": "2026-12-18",
     "trades_given": 5,
     "wins": 1,
-    "losses": 1
+    "losses": 2
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -259,11 +109,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 13,
+      "total_reviewed": 14,
       "wins": 6,
-      "losses": 6,
+      "losses": 7,
       "timeouts": 1,
-      "streak": 1
+      "streak": -1
     },
     "setup_stats": {
       "DISP_OB": {
@@ -293,7 +143,7 @@
       },
       "LIQ_SWEEP": {
         "wins": 0,
-        "losses": 1,
+        "losses": 2,
         "timeouts": 0
       },
       "SMC_SweepDisp": {
@@ -320,11 +170,25 @@
       },
       "New York Session (19:00 - 02:30 IST)": {
         "wins": 0,
-        "losses": 1,
+        "losses": 2,
         "timeouts": 0
       }
     },
     "learning_log": [
+      {
+        "time_ist": "08:56 PM \u00b7 18 Dec 2026 IST",
+        "trade_id": "cloud_btc_v23_liqsweep_short_1797605100",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "LIQ_SWEEP",
+        "session": "New York Session (19:00 - 02:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CHOP_LOW_ADX",
+        "lesson": "Choppy entry (ADX 23.3) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 23.3,
+        "rvol": 4.5
+      },
       {
         "time_ist": "04:16 PM \u00b7 18 Dec 2026 IST",
         "trade_id": "cloud_btc_v24_tl_short_1797576300",
@@ -508,7 +372,7 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-18T10:46:59.518180+00:00"
+    "updated_at": "2026-12-18T15:26:40.400653+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_long_1797603300",
@@ -518,7 +382,7 @@
   "last_alerted_trade_id": "cloud_btc_v23_liqsweep_short_1797605100",
   "last_trade_time": 1797606090,
   "last_trade_direction": "SHORT",
-  "last_trade_time_BTC": 1797606090,
+  "last_trade_time_BTC": 1797607600,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v25_gold_bb_short_1797532200",
   "last_trade_time_XAUT": 1797553018,
