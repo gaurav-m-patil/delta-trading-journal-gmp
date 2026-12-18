@@ -386,20 +386,35 @@ if __name__ == "__main__":
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import cloud_sentinel as cs
 
+    existing_assets = existing.get("assets", {})
     history_map = existing.get("history", {})
     accuracy_map = existing.get("accuracy", {})
     results = {}
+    any_changed = False
 
     preset = os.environ.get("KRONOS_PRESET", "base").strip().lower() or "base"
     for asset in ("BTC", "ETH", "XAUT"):
         t0 = time.time()
         candles = cs.fetch_asset_candles(asset, resolution="15m", lookback_sec=320 * 900)
         closed_candles = _get_closed_candles(candles)
+        latest_closed_t = int(closed_candles[-1]["time"]) if closed_candles else 0
         asset_hist = history_map.get(asset, [])
+        prev_eval_count = sum(1 for r in asset_hist if r.get("status") == "EVALUATED")
         hist, acc = evaluate_pending_forecasts(asset_hist, closed_candles, asset=asset)
         if int(acc.get("total_evaluated", 0)) == 0:
             seeded = seed_recent_track_record(closed_candles, asset=asset, preset=preset, windows=4, pred_len=16)
             hist, acc = evaluate_pending_forecasts(seeded + hist, closed_candles, asset=asset)
+        new_eval_count = sum(1 for r in hist if r.get("status") == "EVALUATED")
+
+        prev_res = existing_assets.get(asset)
+        if prev_res and prev_res.get("ok") and int(prev_res.get("origin_time") or 0) == latest_closed_t and new_eval_count == prev_eval_count:
+            results[asset] = prev_res
+            history_map[asset] = hist
+            accuracy_map[asset] = acc
+            print(f"[Kronos] {asset}: Same closed 15m bar ({latest_closed_t}); keeping cached forecast.")
+            continue
+
+        any_changed = True
         res = forecast_candles(closed_candles, asset=asset, pred_len=16, lookback=240, preset=preset)
         hist = record_forecast_snapshot(hist, res)
         dt = round(time.time() - t0, 2)
@@ -410,5 +425,8 @@ if __name__ == "__main__":
             print(f"[Kronos {dt}s] {asset}: {res['bias']} ({res['projected_move_pct']:+.2f}%) | Close {res['last_close']} -> {res['projected_close']} | Track Record: {acc['direction_hits']}/{acc['total_evaluated']} ({acc['direction_accuracy_pct']}%)")
         else:
             print(f"[Kronos] {asset} failed: {res.get('error')}")
-    save_forecast_json(results, history_map, accuracy_map)
-    print(f"[Kronos] Saved forecasts & accountability ledger to {FORECAST_PATH}")
+    if any_changed or not os.path.exists(FORECAST_PATH):
+        save_forecast_json(results, history_map, accuracy_map)
+        print(f"[Kronos] Saved forecasts & accountability ledger to {FORECAST_PATH}")
+    else:
+        print("[Kronos] All 3 assets unchanged on current 15m bar; skipped rewriting kronos_forecast.json.")
