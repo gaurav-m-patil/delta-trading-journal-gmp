@@ -83,6 +83,14 @@ class TestKronosEngine(unittest.TestCase):
             self.assertEqual(loaded["assets"]["BTC"]["bias"], "BULLISH")
             self.assertEqual(len(loaded["history"]["BTC"]), 1)
 
+    def test_is_forecast_fresh(self):
+        from datetime import datetime, timezone, timedelta
+        fresh_ts = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+        stale_ts = (datetime.now(timezone.utc) - timedelta(minutes=20)).isoformat()
+        self.assertTrue(kronos_engine.is_forecast_fresh({"updated_at": fresh_ts}, min_interval_min=15))
+        self.assertFalse(kronos_engine.is_forecast_fresh({"updated_at": stale_ts}, min_interval_min=15))
+        self.assertFalse(kronos_engine.is_forecast_fresh({}, min_interval_min=15))
+
 
 if __name__ == "__main__":
     unittest.main()
