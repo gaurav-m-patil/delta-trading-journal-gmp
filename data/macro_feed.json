@@ -1,8 +1,107 @@
 {
-  "generated_at": "2026-12-18T23:01:35.861419+00:00",
-  "generated_ts": 1797634895,
+  "generated_at": "2026-12-18T23:17:03.331303+00:00",
+  "generated_ts": 1797635822,
   "upcoming": [],
-  "past": [],
+  "past": [
+    {
+      "title": "Revised UoM Consumer Sentiment",
+      "impact": "MEDIUM",
+      "ts": 1797606000,
+      "dateIst": "Fri 18 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "55.8",
+      "previous": "55.7",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Revised UoM Inflation Expectations",
+      "impact": "MEDIUM",
+      "ts": 1797606000,
+      "dateIst": "Fri 18 Dec",
+      "timeIst": "8:30 PM IST",
+      "forecast": "",
+      "previous": "3.5%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Philly Fed Manufacturing Index",
+      "impact": "MEDIUM",
+      "ts": 1797514200,
+      "dateIst": "Thu 17 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "12.3",
+      "previous": "6.3",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Core Retail Sales m/m",
+      "impact": "HIGH",
+      "ts": 1797427800,
+      "dateIst": "Wed 16 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "-0.1%",
+      "previous": "0.6%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Retail Sales m/m",
+      "impact": "HIGH",
+      "ts": 1797427800,
+      "dateIst": "Wed 16 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.0%",
+      "previous": "0.2%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "Core PPI m/m",
+      "impact": "HIGH",
+      "ts": 1797341400,
+      "dateIst": "Tue 15 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
+    {
+      "title": "PPI m/m",
+      "impact": "HIGH",
+      "ts": 1797341400,
+      "dateIst": "Tue 15 Dec",
+      "timeIst": "7:00 PM IST",
+      "forecast": "-0.1%",
+      "previous": "0.3%",
+      "actual": "",
+      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    }
+  ],
   "wire": {
     "crypto": [
       {
@@ -63,6 +162,13 @@
       }
     ],
     "macro": [
+      {
+        "title": "investingLive Americas market news wrap: Stocks continue the comeback, USD climbs",
+        "url": "https://investinglive.com/news/investinglive-americas-market-news-wrap-stocks-continue-the-comeback-usd-climbs/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797631433
+      },
       {
         "title": "US UMich final December consumer sentiment 56.4 vs 55.7 expected",
         "url": "https://investinglive.com/news/us-umich-final-december-consumer-sentiment-vs-55-7-expected/",
@@ -125,13 +231,6 @@
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1797562325
-      },
-      {
-        "title": "Japan November core CPI rises 2.6% y/y, as expected, the fastest pace in a year",
-        "url": "https://investinglive.com/news/japan-november-core-cpi-rises-2-6-y-y-as-expected-the-fastest-pace-in-a-year/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1797550355
       }
     ]
   }
