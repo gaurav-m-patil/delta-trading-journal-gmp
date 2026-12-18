@@ -1925,23 +1925,25 @@ window.DeltaLiveChart = (function() {
           const json = await res.json();
           if (json && json.result && json.result.mark_price && activeAsset === pollerAsset) {
             const markPrice = parseFloat(json.result.mark_price);
-            updateLivePriceUI(markPrice);
-            // For XAUT (where Binance only has PAXGUSDT with a basis spread), drive the live candle directly from Delta XAUTUSD mark_price
-            if (pollerAsset === 'XAUT' && candleSeries && candleData.length > 0 && !isNaN(markPrice)) {
-              const barSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 }[activeTimeframe] || 900;
-              const nowBarTime = Math.floor(Date.now() / 1000 / barSec) * barSec;
-              const lastBar = candleData[candleData.length - 1];
-              if (lastBar && lastBar.time === nowBarTime) {
-                lastBar.close = markPrice;
-                if (markPrice > lastBar.high) lastBar.high = markPrice;
-                if (markPrice < lastBar.low) lastBar.low = markPrice;
-                candleSeries.update(lastBar);
-                if (selectedTrade) schedulePositionBoxRender(selectedTrade);
-              } else if (lastBar && nowBarTime > lastBar.time) {
-                const newBar = { time: nowBarTime, open: lastBar.close, high: Math.max(lastBar.close, markPrice), low: Math.min(lastBar.close, markPrice), close: markPrice, volume: 0 };
-                candleData.push(newBar);
-                candleSeries.update(newBar);
-                runSMCAnalysisAndBacktest();
+            // Only fall back to REST mark_price if real-time WebSocket hasn't ticked in > 5s
+            if ((Date.now() - wsLastTickTime) > 5000) {
+              updateLivePriceUI(markPrice);
+              if (candleSeries && candleData.length > 0 && !isNaN(markPrice)) {
+                const barSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 }[activeTimeframe] || 900;
+                const nowBarTime = Math.floor(Date.now() / 1000 / barSec) * barSec;
+                const lastBar = candleData[candleData.length - 1];
+                if (lastBar && lastBar.time === nowBarTime) {
+                  lastBar.close = markPrice;
+                  if (markPrice > lastBar.high) lastBar.high = markPrice;
+                  if (markPrice < lastBar.low) lastBar.low = markPrice;
+                  candleSeries.update(lastBar);
+                  if (selectedTrade) schedulePositionBoxRender(selectedTrade);
+                } else if (lastBar && nowBarTime > lastBar.time) {
+                  const newBar = { time: nowBarTime, open: lastBar.close, high: Math.max(lastBar.close, markPrice), low: Math.min(lastBar.close, markPrice), close: markPrice, volume: 0 };
+                  candleData.push(newBar);
+                  candleSeries.update(newBar);
+                  runSMCAnalysisAndBacktest();
+                }
               }
             }
           }
@@ -1955,10 +1957,10 @@ window.DeltaLiveChart = (function() {
   }
 
   /**
-   * Connects to public real-time Binance WebSocket for live tick-by-tick candle updates
+   * Connects directly to Delta Exchange India real-time WebSocket (`all_trades` + `v2/ticker`)
+   * for zero-delay trade-by-tick updates across BTCUSD, ETHUSD, and XAUTUSD (60fps rAF coalesced).
    */
   function connectLiveWebSocket(interval) {
-    // 1. Fully disconnect and detach any existing WebSocket and heartbeat before connecting
     if (wsHeartbeatInterval) {
       clearInterval(wsHeartbeatInterval);
       wsHeartbeatInterval = null;
@@ -1974,25 +1976,18 @@ window.DeltaLiveChart = (function() {
       wsConnection = null;
     }
 
-    const boundSymbol = activeSymbol;
+    const boundDeltaSymbol = activeDeltaSymbol;
     const boundAsset = activeAsset;
-    // Skip Binance WS for XAUT because Binance PAXGUSDT diverges from Delta XAUTUSD by ~$9-$15; Delta ticker poller drives XAUT live.
-    if (boundAsset === 'XAUT') {
-      const badge = document.getElementById('wsLiveBadge');
-      if (badge) {
-        badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5";
-        badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span> Delta Live Feed`;
-      }
-      return;
-    }
-    const wsUrl = `wss://stream.binance.com:9443/ws/${boundSymbol.toLowerCase()}@kline_${interval}`;
-    
+    const barSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 }[activeTimeframe] || 900;
+    const wsUrl = 'wss://socket.india.delta.exchange';
+    let paintRafPending = false;
+    let rolledNewBar = false;
+
     try {
       const ws = new WebSocket(wsUrl);
       wsConnection = ws;
       wsLastTickTime = Date.now();
 
-      // Institutional 6.5s Heartbeat Monitor to detect silent network stalls
       wsHeartbeatInterval = setInterval(() => {
         if (ws !== wsConnection) {
           clearInterval(wsHeartbeatInterval);
@@ -2010,89 +2005,95 @@ window.DeltaLiveChart = (function() {
         if (ws !== wsConnection) return;
         wsReconnectAttempt = 0;
         wsLastTickTime = Date.now();
-        const badge = document.getElementById('wsLiveBadge');
-        if (badge) {
-          badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5";
-          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span> Live Tick Stream`;
-        }
+        ws.send(JSON.stringify({
+          type: 'subscribe',
+          payload: {
+            channels: [
+              { name: 'all_trades', symbols: [boundDeltaSymbol] },
+              { name: 'v2/ticker', symbols: [boundDeltaSymbol] }
+            ]
+          }
+        }));
       };
 
       ws.onmessage = (event) => {
-        if (ws !== wsConnection) return; // Discard events from old discarded connection
+        if (ws !== wsConnection || activeAsset !== boundAsset) return;
         try {
           const msg = JSON.parse(event.data);
-          // Discard if incoming event symbol doesn't strictly match the current activeSymbol
-          if (msg.s && msg.s.toUpperCase() !== activeSymbol.toUpperCase()) return;
-          if (activeAsset !== boundAsset) return;
+          if (msg.type !== 'all_trades' && msg.type !== 'v2/ticker') return;
+          if (msg.symbol && msg.symbol !== boundDeltaSymbol) return;
+
+          const tickPrice = parseFloat(msg.type === 'all_trades' ? msg.price : (msg.mark_price || msg.close || msg.spot_price));
+          if (isNaN(tickPrice) || tickPrice <= 0) return;
 
           wsLastTickTime = Date.now();
-          const badge = document.getElementById('wsLiveBadge');
-          if (badge && !badge.innerHTML.includes('Live Tick Stream')) {
-            badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5";
-            badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span> Live Tick Stream`;
+          const tsSec = msg.timestamp ? Math.floor(Number(msg.timestamp) / 1e6) : Math.floor(Date.now() / 1000);
+          const nowBarTime = Math.floor(tsSec / barSec) * barSec;
+          const tradeSize = msg.type === 'all_trades' ? (parseFloat(msg.size) || 0) : 0;
+
+          if (!candleData || candleData.length === 0 || !candleSeries) return;
+          let lastBar = candleData[candleData.length - 1];
+
+          if (nowBarTime > lastBar.time) {
+            lastBar = {
+              time: nowBarTime,
+              open: lastBar.close,
+              high: Math.max(lastBar.close, tickPrice),
+              low: Math.min(lastBar.close, tickPrice),
+              close: tickPrice,
+              volume: tradeSize
+            };
+            candleData.push(lastBar);
+            rolledNewBar = true;
+          } else if (nowBarTime === lastBar.time) {
+            lastBar.close = tickPrice;
+            if (tickPrice > lastBar.high) lastBar.high = tickPrice;
+            if (tickPrice < lastBar.low) lastBar.low = tickPrice;
+            if (tradeSize > 0) lastBar.volume = (Number(lastBar.volume) || 0) + tradeSize;
+          } else {
+            return;
           }
 
-          const k = msg.k;
-          if (!k) return;
+          candleVolumeMap.set(lastBar.time, Number(lastBar.volume) || 0);
 
-          const updatedCandle = {
-            time: Math.floor(k.t / 1000),
-            open: parseFloat(k.o),
-            high: parseFloat(k.h),
-            low: parseFloat(k.l),
-            close: parseFloat(k.c),
-            volume: parseFloat(k.v)
-          };
-
-          // Update raw volume map for exact crosshair hover legend
-          candleVolumeMap.set(updatedCandle.time, updatedCandle.volume);
-
-          // Update TradingView Live Series instantly (0ms latency)
-          candleSeries.update(updatedCandle);
-          if (volumeSeries) {
-            volumeSeries.update({
-              time: updatedCandle.time,
-              value: getSoftCappedVolume(updatedCandle.volume),
-              color: updatedCandle.close >= updatedCandle.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)'
+          if (!paintRafPending) {
+            paintRafPending = true;
+            requestAnimationFrame(() => {
+              paintRafPending = false;
+              if (ws !== wsConnection || activeAsset !== boundAsset || !candleSeries || candleData.length === 0) return;
+              const curBar = candleData[candleData.length - 1];
+              candleSeries.update(curBar);
+              if (volumeSeries) {
+                volumeSeries.update({
+                  time: curBar.time,
+                  value: getSoftCappedVolume(curBar.volume),
+                  color: curBar.close >= curBar.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)'
+                });
+              }
+              updateLivePriceUI(curBar.close, curBar.close >= curBar.open);
+              if (rolledNewBar) {
+                rolledNewBar = false;
+                runSMCAnalysisAndBacktest();
+              } else if (selectedTrade) {
+                schedulePositionBoxRender(selectedTrade);
+              }
             });
           }
-
-          // Update current price in header & browser tab title without triggering layout reflow
-          updateLivePriceUI(updatedCandle.close, updatedCandle.close >= updatedCandle.open);
-
-          // If candle closed, refresh analysis without duplicating last timestamp
-          if (k.x) {
-            const lastBar = candleData[candleData.length - 1];
-            if (lastBar && lastBar.time === updatedCandle.time) {
-              candleData[candleData.length - 1] = updatedCandle;
-            } else {
-              candleData.push(updatedCandle);
-            }
-            runSMCAnalysisAndBacktest();
-          } else {
-            // Keep position box aligned with live ticks (rAF throttled)
-            if (selectedTrade) schedulePositionBoxRender(selectedTrade);
-          }
         } catch (e) {
-          console.error("WS parse error:", e);
+          console.error("Delta WS parse error:", e);
         }
       };
 
       ws.onclose = () => {
         if (ws !== wsConnection) return;
         wsReconnectAttempt = Math.min(wsReconnectAttempt + 1, 5);
-        const delayMs = Math.min(30000, 3000 * Math.pow(1.5, wsReconnectAttempt - 1));
-        const badge = document.getElementById('wsLiveBadge');
-        if (badge) {
-          badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30";
-          badge.innerHTML = `Reconnecting stream...`;
-        }
+        const delayMs = Math.min(30000, 2000 * Math.pow(1.5, wsReconnectAttempt - 1));
         setTimeout(() => {
           if (ws === wsConnection && activeTimeframe) connectLiveWebSocket(TIMEFRAME_MAP[activeTimeframe] || '15m');
         }, delayMs);
       };
     } catch (err) {
-      console.warn("WebSocket init notice:", err);
+      console.warn("Delta WebSocket init notice:", err);
     }
   }
 
@@ -4717,7 +4718,7 @@ Expected Profit: +50% Option Gross / +40% Net`;
     candleData = [];
     candleVolumeMap.clear();
     const legTitle = document.querySelector('#tvChartLegend span.text-white');
-    if (legTitle) legTitle.innerText = cfg.binanceSymbol || activeSymbol;
+    if (legTitle) legTitle.innerText = cfg.deltaSymbol || activeDeltaSymbol;
     ['legendO', 'legendH', 'legendL', 'legendC', 'legendChange', 'legendVol'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.innerText = '--';
