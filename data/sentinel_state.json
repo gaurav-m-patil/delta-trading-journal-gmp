@@ -1,13 +1,88 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v24_sr_long_1797603300",
+      "name": "ETH Bullish Major S/R (3x) Bounce (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "LONG",
+      "time": 1797603300,
+      "entry": 1438.5,
+      "tp": 1542.06,
+      "tp1": 1455.76,
+      "sl": 1421.24,
+      "initial_sl": 1421.24,
+      "slDist": 17.26,
+      "uncappedRunner": true,
+      "rr": "1:6.00 (Expiry 21.5h)",
+      "rsi": 47.5,
+      "rvol": 2.04,
+      "quantScore": 86,
+      "adx": 18.7,
+      "mc_win_odds": 0.0,
+      "vwapZ": 1.2,
+      "squeezeFired": false,
+      "fundingRate": 0.00602,
+      "oiChange6h": -859337.08,
+      "htf_trend": {
+        "trend": "BULLISH",
+        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H ETH Macro Uptrend)",
+        "cur_price": 1444.0,
+        "ema20": 1437.43,
+        "ema50": 1428.18
+      },
+      "htf_4h_trend": {
+        "trend": "NEUTRAL",
+        "label": "\ud83d\udfe1 NEUTRAL / RANGEBOUND (4H ETH S/R Transition)",
+        "cur_price": 1444.0,
+        "ema20": 1423.49,
+        "ema50": 1426.07
+      },
+      "rationale": {
+        "pattern": "Bullish Major S/R (3x) Bounce",
+        "levelTested": "Major Support $1,435.97 (3 touches)",
+        "confirmation": "Clean S/R support bounce in 4H+1H BULLISH trend (RSI 47.5)",
+        "htfAlignment": "4H: NEUTRAL \u00b7 1H: BULLISH",
+        "absorption": "V20-A Quant 86/100 \u00b7 TM Odds 0.0% \u00b7 ADX 18.7 \u00b7 VWAP Z +1.20 \u00b7 2.04x RVOL"
+      },
+      "filterNotes": "MC Target-First odds 0.0% < 25.0% (Seed 19)",
+      "max_hold_bars": 24,
+      "expiry_ts": 1797681600,
+      "option": {
+        "symbol": "C-ETH-1450-191226",
+        "strike": 1450.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
+        "mark_price": 16.4,
+        "buy_zone": "$15.9 - $16.4",
+        "tp1_price": 24.7,
+        "tp1_pct": "+50.6%",
+        "tp1_pct_val": 50.6,
+        "target_price": 97.9,
+        "target_pct": "+497.0%",
+        "stop_price": 11.5,
+        "eff_delta": 0.45,
+        "mark_iv": 66.9,
+        "iv_rating": "FAIR (IV 66.9% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 21.48,
+        "expiry_ts": 1797681600
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 16.4
+    },
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-18",
-    "trades_given": 3,
+    "trades_given": 4,
     "wins": 1,
     "losses": 1
   },
@@ -283,8 +358,8 @@
     "updated_at": "2026-12-18T10:46:59.518180+00:00"
   },
   "telegram_handshake_sent": true,
-  "last_alerted_trade_id_ETH": "cloud_eth_v20a_smc_long_1797563700",
-  "last_trade_time_ETH": 1797584472,
+  "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_long_1797603300",
+  "last_trade_time_ETH": 1797604280,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "cloud_btc_v24_tl_short_1797576300",
   "last_alerted_trade_id": "cloud_btc_v24_tl_short_1797576300",
