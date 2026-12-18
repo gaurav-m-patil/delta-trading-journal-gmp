@@ -1,82 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v24_tl_long_1797552000",
-      "name": "ETH Bullish Dynamic Trendline Bounce (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "LONG",
-      "time": 1797552000,
-      "entry": 1453.0,
-      "tp": 1557.64,
-      "tp1": 1470.44,
-      "sl": 1435.56,
-      "initial_sl": 1435.56,
-      "slDist": 17.44,
-      "uncappedRunner": true,
-      "rr": "1:6.00 (Expiry 11.7h)",
-      "rsi": 26.9,
-      "rvol": 1.94,
-      "quantScore": 96,
-      "adx": 37.7,
-      "mc_win_odds": 11.5,
-      "vwapZ": 0.0,
-      "squeezeFired": false,
-      "fundingRate": 0.01,
-      "oiChange6h": -5862996.44,
-      "htf_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H ETH Macro Uptrend)",
-        "cur_price": 1456.9,
-        "ema20": 1449.92,
-        "ema50": 1424.01
-      },
-      "htf_4h_trend": {
-        "trend": "NEUTRAL",
-        "label": "\ud83d\udfe1 NEUTRAL / RANGEBOUND (4H ETH S/R Transition)",
-        "cur_price": 1456.9,
-        "ema20": 1420.98,
-        "ema50": 1427.79
-      },
-      "rationale": {
-        "pattern": "Bullish Dynamic Trendline Bounce",
-        "levelTested": "Ascending Support Trendline ($1,439.21)",
-        "confirmation": "Higher-low trendline bounce in 4H+1H BULLISH trend (RSI 26.9)",
-        "htfAlignment": "4H: NEUTRAL \u00b7 1H: BULLISH",
-        "absorption": "V20-A Quant 96/100 \u00b7 TM Odds 11.5% \u00b7 ADX 37.7 \u00b7 VWAP Z +0.00 \u00b7 1.94x RVOL"
-      },
-      "filterNotes": "RSI=26.9 < 40.0 (Falling-knife LONG guard) | MC Target-First odds 11.5% < 25.0% (Seed 19)",
-      "max_hold_bars": 24,
-      "expiry_ts": 1797595200,
-      "option": {
-        "symbol": "C-ETH-1460-181226",
-        "strike": 1460.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.48)",
-        "mark_price": 12.8,
-        "buy_zone": "$12.5 - $13.0",
-        "tp1_price": 21.7,
-        "tp1_pct": "+69.5%",
-        "tp1_pct_val": 69.5,
-        "target_price": 101.9,
-        "target_pct": "+696.1%",
-        "stop_price": 9.0,
-        "eff_delta": 0.48,
-        "mark_iv": 65.4,
-        "iv_rating": "FAIR (IV 65.4% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 11.72,
-        "expiry_ts": 1797595200
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 12.8
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -84,7 +9,7 @@
     "date": "2026-12-18",
     "trades_given": 1,
     "wins": 0,
-    "losses": 0
+    "losses": 1
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -95,9 +20,9 @@
         "mc_min_odds": 26.0
       },
       "ETH": {
-        "adx_min": 18.5,
-        "rvol_max": 3.25,
-        "mc_min_odds": 26.5
+        "adx_min": 18.0,
+        "rvol_max": 3.2,
+        "mc_min_odds": 25.0
       },
       "XAUT": {
         "adx_min": 18.0,
@@ -106,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 10,
+      "total_reviewed": 11,
       "wins": 5,
-      "losses": 5,
+      "losses": 6,
       "timeouts": 0,
-      "streak": -3
+      "streak": -4
     },
     "setup_stats": {
       "DISP_OB": {
@@ -135,7 +60,7 @@
       },
       "TL_BOUNCE": {
         "wins": 0,
-        "losses": 1,
+        "losses": 2,
         "timeouts": 0
       },
       "LIQ_SWEEP": {
@@ -152,7 +77,7 @@
       },
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 1,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 0
       },
       "London Session (13:30 - 19:00 IST)": {
@@ -167,6 +92,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "07:48 AM \u00b7 18 Dec 2026 IST",
+        "trade_id": "cloud_eth_v24_tl_long_1797552000",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "TL_BOUNCE",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "WEAK_MC_ODDS",
+        "lesson": "Low MC touch odds (11.5%) in Asia Session (05:30 - 13:30 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 37.7,
+        "rvol": 1.94
+      },
       {
         "time_ist": "06:06 AM \u00b7 17 Dec 2026 IST",
         "trade_id": "cloud_eth_v23_liqsweep_short_1797465600",
@@ -308,11 +247,11 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-17T00:36:27.110058+00:00"
+    "updated_at": "2026-12-18T02:18:26.553131+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_long_1797552000",
-  "last_trade_time_ETH": 1797553016,
+  "last_trade_time_ETH": 1797560306,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "cloud_btc_v24_sr_short_1797465600",
   "last_alerted_trade_id": "cloud_btc_v24_sr_short_1797465600",
