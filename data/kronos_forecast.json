@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T10:01:05.219955+00:00",
+  "updated_at": "2026-12-18T10:02:52.673355+00:00",
   "assets": {
     "BTC": {
       "ok": true,
@@ -16,7 +16,7 @@
       "bias": "NEUTRAL",
       "pred_len": 16,
       "horizon_hours": 4.0,
-      "generated_at": "2026-12-18T10:00:54.648181+00:00",
+      "generated_at": "2026-12-18T10:02:41.844650+00:00",
       "candles": [
         {
           "time": 1797588000,
@@ -163,7 +163,7 @@
       "bias": "NEUTRAL",
       "pred_len": 16,
       "horizon_hours": 4.0,
-      "generated_at": "2026-12-18T10:00:59.930559+00:00",
+      "generated_at": "2026-12-18T10:02:47.259744+00:00",
       "candles": [
         {
           "time": 1797588000,
@@ -310,7 +310,7 @@
       "bias": "BEARISH",
       "pred_len": 16,
       "horizon_hours": 4.0,
-      "generated_at": "2026-12-18T10:01:05.219791+00:00",
+      "generated_at": "2026-12-18T10:02:52.673181+00:00",
       "candles": [
         {
           "time": 1797588000,
@@ -916,7 +916,7 @@
   "accuracy": {
     "BTC": {
       "total_evaluated": 5,
-      "pending_count": 2,
+      "pending_count": 3,
       "direction_hits": 3,
       "direction_accuracy_pct": 60.0,
       "range_hits": 3,
@@ -948,7 +948,7 @@
     },
     "ETH": {
       "total_evaluated": 5,
-      "pending_count": 2,
+      "pending_count": 3,
       "direction_hits": 2,
       "direction_accuracy_pct": 40.0,
       "range_hits": 2,
@@ -980,7 +980,7 @@
     },
     "XAUT": {
       "total_evaluated": 5,
-      "pending_count": 2,
+      "pending_count": 3,
       "direction_hits": 3,
       "direction_accuracy_pct": 60.0,
       "range_hits": 1,
