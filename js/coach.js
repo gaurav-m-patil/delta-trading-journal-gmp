@@ -663,12 +663,69 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
     }
   }
 
+  async function renderKronosRadarOutlook() {
+    const el = document.getElementById('kronosRadarOutlookCard');
+    if (!el) return;
+    try {
+      const res = await fetch(`./data/kronos_forecast.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const assets = data.assets || {};
+      const accuracy = data.accuracy || {};
+      const cards = ['BTC', 'ETH', 'XAUT'].map(sym => {
+        const a = assets[sym];
+        const acc = accuracy[sym] || {};
+        if (!a || !a.ok) return '';
+        const isBull = a.bias === 'BULLISH';
+        const isBear = a.bias === 'BEARISH';
+        const biasCls = isBull ? 'text-emerald-400' : (isBear ? 'text-rose-400' : 'text-purple-300');
+        const badgeCls = isBull ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : (isBear ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' : 'bg-purple-500/15 border-purple-500/40 text-purple-300');
+        const sign = a.projected_move_pct >= 0 ? '+' : '';
+        const prec = (sym === 'ETH' || sym === 'XAUT') ? 2 : 0;
+        const projClose = Number(a.projected_close).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec });
+        const accTxt = acc.total_evaluated > 0
+          ? `${acc.direction_accuracy_pct}% Dir (${acc.direction_hits}/${acc.total_evaluated}) · Range ${acc.range_accuracy_pct}%`
+          : `Collecting 4h samples (${acc.pending_count || 1} pending)`;
+        return `
+          <div class="bg-panelDark/60 p-2.5 rounded-lg border border-purple-500/25 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white font-mono">${sym}</span>
+              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${badgeCls}">${a.bias} ${sign}${a.projected_move_pct}%</span>
+            </div>
+            <div class="text-[11px] font-mono ${biasCls} font-semibold">4H Target: $${projClose}</div>
+            <div class="text-[9.5px] font-mono text-slate-400 truncate">${accTxt}</div>
+          </div>
+        `;
+      }).join('');
+      if (!cards.trim()) return;
+      el.innerHTML = `
+        <div class="bg-brandDark/80 border border-purple-500/30 rounded-xl p-3 sm:p-3.5 space-y-2">
+          <div class="flex flex-wrap justify-between items-center pb-1.5 border-b border-borderDark/60 gap-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs">🔮</span>
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-purple-300">Kronos-base 4H AI Outlook &amp; Track Record</span>
+            </div>
+            <span class="text-[10px] text-slate-400 font-mono">102.3M Foundation Model · Read-Only Confluence</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${cards}</div>
+        </div>
+      `;
+    } catch (e) {}
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(renderKronosRadarOutlook, 400);
+    });
+  }
+
   return {
     generateAnalysis,
     generateOfflineDiagnostic,
     buildSystemAndUserPrompt,
     runSelfImprovingQuantAgent,
     loadAndRenderAdaptiveEngine,
+    renderKronosRadarOutlook,
     generateOfflineSelfImprovingReport,
     resetModelCache
   };
