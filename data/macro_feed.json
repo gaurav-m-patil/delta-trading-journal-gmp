@@ -1,106 +1,17 @@
 {
-  "generated_at": "2026-12-18T05:28:35.123401+00:00",
-  "generated_ts": 1797571712,
-  "upcoming": [
-    {
-      "title": "Revised UoM Consumer Sentiment",
-      "impact": "MEDIUM",
-      "ts": 1797606000,
-      "dateIst": "Fri 18 Dec",
-      "timeIst": "8:30 PM IST",
-      "forecast": "55.8",
-      "previous": "55.7",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Revised UoM Inflation Expectations",
-      "impact": "MEDIUM",
-      "ts": 1797606000,
-      "dateIst": "Fri 18 Dec",
-      "timeIst": "8:30 PM IST",
-      "forecast": "",
-      "previous": "3.5%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
-    {
-      "title": "Philly Fed Manufacturing Index",
-      "impact": "MEDIUM",
-      "ts": 1797514200,
-      "dateIst": "Thu 17 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "12.3",
-      "previous": "6.3",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
-    },
-    {
-      "title": "Core Retail Sales m/m",
-      "impact": "HIGH",
-      "ts": 1797427800,
-      "dateIst": "Wed 16 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "-0.1%",
-      "previous": "0.6%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
-    },
-    {
-      "title": "Retail Sales m/m",
-      "impact": "HIGH",
-      "ts": 1797427800,
-      "dateIst": "Wed 16 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.0%",
-      "previous": "0.2%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
-    },
-    {
-      "title": "Core PPI m/m",
-      "impact": "HIGH",
-      "ts": 1797341400,
-      "dateIst": "Tue 15 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
-    },
-    {
-      "title": "PPI m/m",
-      "impact": "HIGH",
-      "ts": 1797341400,
-      "dateIst": "Tue 15 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "-0.1%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
-    }
-  ],
+  "generated_at": "2026-12-18T05:31:59.001537+00:00",
+  "generated_ts": 1797571918,
+  "upcoming": [],
+  "past": [],
   "wire": {
     "crypto": [
+      {
+        "title": "Bitcoin developers pitch 'Waystone' to guard against quantum computers",
+        "url": "https://www.coindesk.com/tech/2026/12/18/bitcoin-developers-pitch-waystone-to-guard-against-quantum-computers",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1797571856
+      },
       {
         "title": "Cash App builder Block to pay $1 billion to settle Bank Secrecy Act violations",
         "url": "https://www.coindesk.com/policy/2026/12/17/cash-app-builder-block-to-pay-usd1-billion-to-settle-bank-secrecy-act-violations",
@@ -149,13 +60,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1797510137
-      },
-      {
-        "title": "Live updates: Bitcoin reclaims $46,000 as Nasdaq rockets 4% higher",
-        "url": "https://www.coindesk.com/tech/2026/12/17/live-updates-bitcoin-reclaims-usd45-000-as-dollar-eases-and-tech-stocks-rally",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1797505575
       }
     ],
     "macro": [
