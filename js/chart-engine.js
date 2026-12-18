@@ -1924,6 +1924,24 @@ window.DeltaLiveChart = (function() {
               const prec = (activeAsset === 'BTC') ? 1 : 2;
               priceHeader.innerText = `$${markPrice.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
             }
+            // For XAUT (where Binance only has PAXGUSDT with a basis spread), drive the live candle directly from Delta XAUTUSD mark_price
+            if (pollerAsset === 'XAUT' && candleSeries && candleData.length > 0 && !isNaN(markPrice)) {
+              const barSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 }[activeTimeframe] || 900;
+              const nowBarTime = Math.floor(Date.now() / 1000 / barSec) * barSec;
+              const lastBar = candleData[candleData.length - 1];
+              if (lastBar && lastBar.time === nowBarTime) {
+                lastBar.close = markPrice;
+                if (markPrice > lastBar.high) lastBar.high = markPrice;
+                if (markPrice < lastBar.low) lastBar.low = markPrice;
+                candleSeries.update(lastBar);
+                if (selectedTrade) schedulePositionBoxRender(selectedTrade);
+              } else if (lastBar && nowBarTime > lastBar.time) {
+                const newBar = { time: nowBarTime, open: lastBar.close, high: Math.max(lastBar.close, markPrice), low: Math.min(lastBar.close, markPrice), close: markPrice, volume: 0 };
+                candleData.push(newBar);
+                candleSeries.update(newBar);
+                runSMCAnalysisAndBacktest();
+              }
+            }
           }
         }
       } catch (e) {
@@ -1956,6 +1974,15 @@ window.DeltaLiveChart = (function() {
 
     const boundSymbol = activeSymbol;
     const boundAsset = activeAsset;
+    // Skip Binance WS for XAUT because Binance PAXGUSDT diverges from Delta XAUTUSD by ~$9-$15; Delta ticker poller drives XAUT live.
+    if (boundAsset === 'XAUT') {
+      const badge = document.getElementById('wsLiveBadge');
+      if (badge) {
+        badge.className = "px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5";
+        badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span> Delta Live Feed`;
+      }
+      return;
+    }
     const wsUrl = `wss://stream.binance.com:9443/ws/${boundSymbol.toLowerCase()}@kline_${interval}`;
     
     try {
