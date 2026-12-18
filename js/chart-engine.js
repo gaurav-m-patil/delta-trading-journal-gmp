@@ -536,8 +536,31 @@ window.DeltaLiveChart = (function() {
     levels: localStorage.getItem('dtj_overlay_levels_v3') === 'true',
     sr: localStorage.getItem('dtj_overlay_sr_v3') !== 'false',
     trend: localStorage.getItem('dtj_overlay_trend_v3') !== 'false',
-    channel: localStorage.getItem('dtj_overlay_channel_v3') !== 'false'
+    channel: localStorage.getItem('dtj_overlay_channel_v3') !== 'false',
+    kronos: localStorage.getItem('dtj_overlay_kronos_v3') !== 'false'
   };
+
+  let kronosForecastData = null;
+  let lastKronosFetchMs = 0;
+  let kronosFetchInFlight = false;
+
+  async function ensureKronosForecastLoaded() {
+    const now = Date.now();
+    if (kronosFetchInFlight || (now - lastKronosFetchMs < 60000 && kronosForecastData)) return;
+    kronosFetchInFlight = true;
+    try {
+      const res = await fetch(`./data/kronos_forecast.json?t=${Math.floor(now / 60000)}`, { cache: 'no-store' });
+      if (res.ok) {
+        kronosForecastData = await res.json();
+        lastKronosFetchMs = now;
+        renderPositionBox(selectedTrade);
+      }
+    } catch (e) {
+      // Optional file: fail silently when forecast hasn't been generated yet
+    } finally {
+      kronosFetchInFlight = false;
+    }
+  }
 
   let liveOrderbook = { symbol: null, bids: [], asks: [], preBinned: [], updatedAt: 0 };
   let cachedVpvrBins = [];
@@ -554,10 +577,11 @@ window.DeltaLiveChart = (function() {
       levels: { activeBg: 'bg-emerald-500/25', activeText: 'text-emerald-300', activeBorder: 'border-emerald-500/50', dotColor: 'bg-emerald-400' },
       sr: { activeBg: 'bg-indigo-500/25', activeText: 'text-indigo-300', activeBorder: 'border-indigo-500/50', dotColor: 'bg-indigo-400' },
       trend: { activeBg: 'bg-violet-500/25', activeText: 'text-violet-300', activeBorder: 'border-violet-500/50', dotColor: 'bg-violet-400' },
-      channel: { activeBg: 'bg-teal-500/25', activeText: 'text-teal-300', activeBorder: 'border-teal-500/50', dotColor: 'bg-teal-400' }
+      channel: { activeBg: 'bg-teal-500/25', activeText: 'text-teal-300', activeBorder: 'border-teal-500/50', dotColor: 'bg-teal-400' },
+      kronos: { activeBg: 'bg-purple-500/25', activeText: 'text-purple-300', activeBorder: 'border-purple-500/50', dotColor: 'bg-purple-400' }
     };
 
-    ['depth', 'fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel'].forEach(name => {
+    ['depth', 'fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel', 'kronos'].forEach(name => {
       const btns = document.querySelectorAll(`[id^="btnToggle${name.charAt(0).toUpperCase() + name.slice(1)}"]`);
       const active = Boolean(activeOverlays[name]);
       const cfg = config[name] || { activeBg: 'bg-indigo-600', activeText: 'text-white', activeBorder: 'border-indigo-500', dotColor: 'bg-indigo-400' };
@@ -2479,7 +2503,86 @@ window.DeltaLiveChart = (function() {
       }
     }
 
-    const nextSvgMarkup = fvgSvgHTML + asiaSvgHTML + obSvgHTML + levelsSvgHTML + positionBoxHTML;
+    // 7. Kronos AI 4h K-Line Forecast & Accountability HUD (Ghost Candles + Track Record)
+    let kronosSvgHTML = '';
+    if (activeOverlays.kronos) {
+      ensureKronosForecastLoaded();
+      const kAsset = kronosForecastData && kronosForecastData.assets ? kronosForecastData.assets[activeAsset] : null;
+      const kAcc = kronosForecastData && kronosForecastData.accuracy ? kronosForecastData.accuracy[activeAsset] : null;
+      if (kAsset && kAsset.ok && Array.isArray(kAsset.candles) && kAsset.candles.length > 0 && candleData && candleData.length >= 2) {
+        const lastReal = candleData[candleData.length - 1];
+        const prevReal = candleData[candleData.length - 2];
+        const xLast = chart.timeScale().timeToCoordinate(lastReal.time);
+        const xPrev = chart.timeScale().timeToCoordinate(prevReal.time);
+        if (xLast !== null) {
+          const stepPx = (xPrev !== null && xLast > xPrev) ? Math.max(4, Math.min(16, xLast - xPrev)) : 7;
+          const kCandles = kAsset.candles;
+          const yBandTop = candleSeries.priceToCoordinate(kAsset.projected_high);
+          const yBandBot = candleSeries.priceToCoordinate(kAsset.projected_low);
+          const envW = kCandles.length * stepPx;
+          const containerWidth = svg.clientWidth || 800;
+
+          if (yBandTop !== null && yBandBot !== null) {
+            const envY = Math.min(yBandTop, yBandBot);
+            const envH = Math.max(4, Math.abs(yBandBot - yBandTop));
+            const envX = xLast + stepPx * 0.5;
+            if (envX < containerWidth - 20) {
+              kronosSvgHTML += `<rect x="${envX.toFixed(1)}" y="${envY.toFixed(1)}" width="${Math.min(envW, containerWidth - envX - 60).toFixed(1)}" height="${envH.toFixed(1)}" fill="rgba(168, 85, 247, 0.08)" stroke="rgba(168, 85, 247, 0.45)" stroke-width="1" stroke-dasharray="3,3" rx="3" />`;
+            }
+          }
+
+          let pathPts = [];
+          const yOrig = candleSeries.priceToCoordinate(lastReal.close);
+          if (yOrig !== null) pathPts.push(`${xLast.toFixed(1)},${yOrig.toFixed(1)}`);
+
+          kCandles.forEach((kc, idx) => {
+            const cx = xLast + (idx + 1) * stepPx;
+            if (cx > containerWidth - 62) return;
+            const yO = candleSeries.priceToCoordinate(kc.open);
+            const yH = candleSeries.priceToCoordinate(kc.high);
+            const yL = candleSeries.priceToCoordinate(kc.low);
+            const yC = candleSeries.priceToCoordinate(kc.close);
+            if (yO === null || yH === null || yL === null || yC === null) return;
+            pathPts.push(`${cx.toFixed(1)},${yC.toFixed(1)}`);
+            const isUp = kc.close >= kc.open;
+            const col = isUp ? 'rgba(52, 211, 153, 0.45)' : 'rgba(251, 113, 133, 0.45)';
+            const wickCol = isUp ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 113, 133, 0.55)';
+            const bodyY = Math.min(yO, yC);
+            const bodyH = Math.max(2, Math.abs(yC - yO));
+            const bw = Math.max(2.5, stepPx * 0.55);
+            kronosSvgHTML += `<line x1="${cx.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${wickCol}" stroke-width="1" />`;
+            kronosSvgHTML += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${bodyY.toFixed(1)}" width="${bw.toFixed(1)}" height="${bodyH.toFixed(1)}" fill="${col}" stroke="${wickCol}" stroke-width="0.6" rx="1" />`;
+          });
+
+          if (pathPts.length >= 2) {
+            kronosSvgHTML += `<polyline points="${pathPts.join(' ')}" fill="none" stroke="rgba(148, 163, 184, 0.55)" stroke-width="1.1" stroke-dasharray="2,2" />`;
+          }
+
+          // Top-right Kronos AI & Track Record Pill
+          const biasColor = kAsset.bias === 'BULLISH' ? '#22d3ee' : (kAsset.bias === 'BEARISH' ? '#f472b6' : '#c084fc');
+          const sign = kAsset.projected_move_pct >= 0 ? '+' : '';
+          const precK = (activeAsset === 'ETH' || activeAsset === 'XAUT') ? 2 : 0;
+          const projCloseFmt = Number(kAsset.projected_close).toLocaleString(undefined, { minimumFractionDigits: precK, maximumFractionDigits: precK });
+          let accText = 'Track Record: Collecting 4h samples';
+          if (kAcc && kAcc.total_evaluated > 0) {
+            const lastV = kAcc.last_verdict ? ` · Last: ${kAcc.last_verdict.verdict === 'HIT' ? '✅ HIT' : '❌ MISS'}` : '';
+            accText = `Track Record: ${kAcc.direction_accuracy_pct}% Dir (${kAcc.direction_hits}/${kAcc.total_evaluated}) · Range ${kAcc.range_accuracy_pct}%${lastV}`;
+          }
+          const pillW = 290;
+          const pillX = Math.max(12, containerWidth - pillW - 76);
+          const pillY = 38;
+          kronosSvgHTML += `
+            <g font-family="-apple-system, BlinkMacSystemFont, monospace">
+              <rect x="${pillX}" y="${pillY}" width="${pillW}" height="34" fill="rgba(11, 15, 25, 0.90)" stroke="rgba(168, 85, 247, 0.55)" stroke-width="1" rx="6" />
+              <text x="${pillX + 8}" y="${pillY + 13}" font-size="9.5" font-weight="bold" fill="${biasColor}">🔮 KRONOS ${kAsset.horizon_hours || 4}H: ${kAsset.bias} (${sign}${kAsset.projected_move_pct}%) → $${projCloseFmt}</text>
+              <text x="${pillX + 8}" y="${pillY + 26}" font-size="8.5" fill="#cbd5e1">${accText}</text>
+            </g>
+          `;
+        }
+      }
+    }
+
+    const nextSvgMarkup = fvgSvgHTML + asiaSvgHTML + obSvgHTML + levelsSvgHTML + kronosSvgHTML + positionBoxHTML;
     if (nextSvgMarkup !== lastSvgMarkup) {
       svg.innerHTML = nextSvgMarkup;
       lastSvgMarkup = nextSvgMarkup;

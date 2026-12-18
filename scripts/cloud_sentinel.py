@@ -3388,13 +3388,24 @@ def run_sentinel():
                     tp1_gain_text = f"Book ₹{tp1_gain_inr/1000:.0f}k" if tp1_gain_inr >= 1000 else f"Book ₹{tp1_gain_inr}"
 
                     strike_disp = _extract_strike_label(opt.get("symbol"), opt)
-                    live_top_kv = _format_kv_rows([
+                    live_rows = [
                         ("CONTRACT", opt["symbol"]),
                         ("BUY AT", f"${entry_p:.1f} · {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,})"),
                         ("STOP LOSS", f"Option ${opt['stop_price']:.1f} (-30%) OR {asset} {sl_disp}"),
                         ("TARGET 1", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Sell {alloc_info['half_contracts']} & move SL to cost"),
                         ("TARGET 2", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Sell remaining {alloc_info['runner_contracts']}"),
-                    ])
+                    ]
+                    try:
+                        import kronos_engine as _ke
+                        _kdata = _ke.load_forecast_json()
+                        _kasset = (_kdata.get("assets") or {}).get(asset)
+                        _kacc = (_kdata.get("accuracy") or {}).get(asset)
+                        if _kasset and _kasset.get("ok"):
+                            _kconf = _ke.score_smc_confluence(setup["direction"], _kasset, _kacc)
+                            live_rows.append(("KRONOS 4H", _kconf["label"]))
+                    except Exception:
+                        pass
+                    live_top_kv = _format_kv_rows(live_rows)
                     msg = f"""✅ <b>BUY NOW · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{live_top_kv}</pre>
