@@ -538,6 +538,7 @@ window.DeltaLiveChart = (function() {
     sr: localStorage.getItem('dtj_overlay_sr_v3') !== 'false',
     trend: localStorage.getItem('dtj_overlay_trend_v3') !== 'false',
     channel: localStorage.getItem('dtj_overlay_channel_v3') !== 'false',
+    patterns: localStorage.getItem('dtj_overlay_patterns_v3') !== 'false',
     kronos: localStorage.getItem('dtj_overlay_kronos_v3') !== 'false'
   };
 
@@ -651,10 +652,11 @@ window.DeltaLiveChart = (function() {
       sr: { activeBg: 'bg-indigo-500/25', activeText: 'text-indigo-300', activeBorder: 'border-indigo-500/50', dotColor: 'bg-indigo-400' },
       trend: { activeBg: 'bg-violet-500/25', activeText: 'text-violet-300', activeBorder: 'border-violet-500/50', dotColor: 'bg-violet-400' },
       channel: { activeBg: 'bg-teal-500/25', activeText: 'text-teal-300', activeBorder: 'border-teal-500/50', dotColor: 'bg-teal-400' },
+      patterns: { activeBg: 'bg-amber-500/20', activeText: 'text-amber-300', activeBorder: 'border-amber-500/50', dotColor: 'bg-amber-400' },
       kronos: { activeBg: 'bg-purple-500/25', activeText: 'text-purple-300', activeBorder: 'border-purple-500/50', dotColor: 'bg-purple-400' }
     };
 
-    ['depth', 'fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel', 'kronos'].forEach(name => {
+    ['depth', 'fvg', 'ob', 'asia', 'levels', 'sr', 'trend', 'channel', 'patterns', 'kronos'].forEach(name => {
       const btns = document.querySelectorAll(`[id^="btnToggle${name.charAt(0).toUpperCase() + name.slice(1)}"]`);
       const active = Boolean(activeOverlays[name]);
       const cfg = config[name] || { activeBg: 'bg-indigo-600', activeText: 'text-white', activeBorder: 'border-indigo-500', dotColor: 'bg-indigo-400' };
@@ -2367,6 +2369,79 @@ window.DeltaLiveChart = (function() {
           `;
         });
       }
+    }
+
+    // 4C. Auto-Detected Institutional Chart Patterns (Double Top/Bottom, Triangles, Wedges, H&S, Flags)
+    if (activeOverlays.patterns && candleData.length >= 40 && typeof DeltaSMCStrategy.computeChartPatterns === 'function') {
+      const patterns = (currentAnalysis && currentAnalysis._patterns)
+        ? currentAnalysis._patterns
+        : DeltaSMCStrategy.computeChartPatterns(candleData);
+      if (currentAnalysis) currentAnalysis._patterns = patterns;
+      const tsPat = chart.timeScale();
+
+      patterns.forEach(pat => {
+        const col = pat.bias === 'BULLISH' ? '#34d399' : (pat.bias === 'BEARISH' ? '#fb7185' : '#fbbf24');
+        const fillCol = pat.bias === 'BULLISH' ? 'rgba(16, 185, 129, 0.06)' : (pat.bias === 'BEARISH' ? 'rgba(244, 63, 94, 0.06)' : 'rgba(245, 158, 11, 0.06)');
+        let labelX = null, labelY = null;
+
+        if (pat.points && pat.points.length >= 3) {
+          const coords = pat.points.map(p => ({
+            x: tsPat.timeToCoordinate(p.time),
+            y: candleSeries.priceToCoordinate(p.price)
+          })).filter(c => c.x !== null && c.y !== null);
+          if (coords.length >= 3) {
+            const ptsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            levelsSvgHTML += `<polyline points="${ptsStr}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="0.85" />`;
+            coords.forEach(c => {
+              levelsSvgHTML += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.8" fill="${col}" opacity="0.9" />`;
+            });
+            labelX = coords[Math.floor(coords.length / 2)].x - 45;
+            labelY = Math.min(...coords.map(c => c.y)) - 14;
+          }
+          if (pat.neckline && pat.neckline.length === 2) {
+            const nx1 = tsPat.timeToCoordinate(pat.neckline[0].time);
+            const ny1 = candleSeries.priceToCoordinate(pat.neckline[0].price);
+            const nx2 = tsPat.timeToCoordinate(pat.neckline[1].time);
+            const ny2 = candleSeries.priceToCoordinate(pat.neckline[1].price);
+            if (nx1 !== null && ny1 !== null && nx2 !== null && ny2 !== null) {
+              levelsSvgHTML += `<line x1="${nx1.toFixed(1)}" y1="${ny1.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" stroke="${col}" stroke-width="1.1" stroke-dasharray="4,3" stroke-opacity="0.7" />`;
+            }
+          }
+        } else if (pat.upper && pat.lower) {
+          const ux1 = tsPat.timeToCoordinate(pat.upper[0].time), uy1 = candleSeries.priceToCoordinate(pat.upper[0].price);
+          const ux2 = tsPat.timeToCoordinate(pat.upper[1].time), uy2 = candleSeries.priceToCoordinate(pat.upper[1].price);
+          const lx1 = tsPat.timeToCoordinate(pat.lower[0].time), ly1 = candleSeries.priceToCoordinate(pat.lower[0].price);
+          const lx2 = tsPat.timeToCoordinate(pat.lower[1].time), ly2 = candleSeries.priceToCoordinate(pat.lower[1].price);
+          if (ux1 !== null && uy1 !== null && ux2 !== null && uy2 !== null && lx1 !== null && ly1 !== null && lx2 !== null && ly2 !== null) {
+            const poly = `${ux1.toFixed(1)},${uy1.toFixed(1)} ${ux2.toFixed(1)},${uy2.toFixed(1)} ${lx2.toFixed(1)},${ly2.toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}`;
+            levelsSvgHTML += `<polygon points="${poly}" fill="${fillCol}" stroke="none" />`;
+            levelsSvgHTML += `<line x1="${ux1.toFixed(1)}" y1="${uy1.toFixed(1)}" x2="${ux2.toFixed(1)}" y2="${uy2.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-opacity="0.85" />`;
+            levelsSvgHTML += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-opacity="0.85" />`;
+            if (pat.pole && pat.pole.length === 2) {
+              const px1 = tsPat.timeToCoordinate(pat.pole[0].time), py1 = candleSeries.priceToCoordinate(pat.pole[0].price);
+              const px2 = tsPat.timeToCoordinate(pat.pole[1].time), py2 = candleSeries.priceToCoordinate(pat.pole[1].price);
+              if (px1 !== null && py1 !== null && px2 !== null && py2 !== null) {
+                levelsSvgHTML += `<line x1="${px1.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${px2.toFixed(1)}" y2="${py2.toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="3,2" stroke-opacity="0.85" />`;
+              }
+            }
+            labelX = (ux1 + ux2) / 2 - 42;
+            labelY = Math.min(uy1, uy2) - 14;
+          }
+        }
+
+        if (labelX !== null && labelY !== null) {
+          const badgeTxt = `${pat.name} · ${pat.bias}`;
+          const bw = Math.round(badgeTxt.length * 5.3 + 12);
+          const bx = Math.max(8, Math.min(plotRightX - bw - 8, labelX));
+          const by = Math.max(34, labelY);
+          levelsSvgHTML += `
+            <g opacity="0.92">
+              <rect x="${bx.toFixed(1)}" y="${(by - 8).toFixed(1)}" width="${bw}" height="15" rx="3" fill="rgba(8, 11, 17, 0.88)" stroke="${col}" stroke-width="0.85" />
+              <text x="${(bx + 6).toFixed(1)}" y="${(by + 2.5).toFixed(1)}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${badgeTxt}</text>
+            </g>
+          `;
+        }
+      });
     }
 
     // 5. Render Selected Trade Position Box

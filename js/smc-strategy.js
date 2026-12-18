@@ -1641,6 +1641,235 @@ window.DeltaSMCStrategy = (function() {
     return { srLevels, trendlines, channel };
   }
 
+  /**
+   * Detects classic institutional chart patterns on closed 15m/1h/4h candles:
+   * - Head & Shoulders / Inverse Head & Shoulders
+   * - Double Top (M) / Double Bottom (W)
+   * - Ascending / Descending / Symmetrical Triangles & Rising / Falling Wedges
+   * - Bull Flag / Bear Flag
+   * Returns up to the 2 most recent non-overlapping patterns.
+   */
+  function computeChartPatterns(candles) {
+    if (!Array.isArray(candles) || candles.length < 40) return [];
+    const closed = candles.slice(0, -1);
+    const slice = closed.slice(-200);
+    const n = slice.length;
+    const lastBar = slice[n - 1];
+
+    let atrSum = 0;
+    const atrPeriod = Math.min(14, n - 1);
+    for (let i = n - atrPeriod; i < n; i++) {
+      const prevC = slice[i - 1].close;
+      atrSum += Math.max(
+        slice[i].high - slice[i].low,
+        Math.abs(slice[i].high - prevC),
+        Math.abs(slice[i].low - prevC)
+      );
+    }
+    const atr = Math.max(atrSum / Math.max(1, atrPeriod), lastBar.close * 0.001);
+
+    const highs = [];
+    const lows = [];
+    for (let i = 2; i < n - 2; i++) {
+      const h = slice[i].high;
+      const l = slice[i].low;
+      if (h > slice[i - 1].high && h > slice[i - 2].high && h >= slice[i + 1].high && h >= slice[i + 2].high) {
+        highs.push({ idx: i, time: slice[i].time, price: h });
+      }
+      if (l < slice[i - 1].low && l < slice[i - 2].low && l <= slice[i + 1].low && l <= slice[i + 2].low) {
+        lows.push({ idx: i, time: slice[i].time, price: l });
+      }
+    }
+
+    const found = [];
+
+    // 1. Head & Shoulders / Inverse Head & Shoulders (last 5 swing highs/lows)
+    if (highs.length >= 3) {
+      for (let i = Math.max(0, highs.length - 5); i <= highs.length - 3; i++) {
+        const ls = highs[i], hd = highs[i + 1], rs = highs[i + 2];
+        if (rs.idx - ls.idx < 14 || rs.idx - ls.idx > 110 || n - rs.idx > 55) continue;
+        if (hd.price > ls.price + atr * 0.5 && hd.price > rs.price + atr * 0.5 && Math.abs(ls.price - rs.price) <= atr * 0.65) {
+          const t1 = lows.find(l => l.idx > ls.idx && l.idx < hd.idx);
+          const t2 = lows.find(l => l.idx > hd.idx && l.idx < rs.idx);
+          if (t1 && t2) {
+            found.push({
+              kind: 'HS',
+              name: 'Head & Shoulders',
+              bias: 'BEARISH',
+              endIdx: rs.idx,
+              points: [ls, t1, hd, t2, rs],
+              neckline: [t1, t2]
+            });
+          }
+        }
+      }
+    }
+    if (lows.length >= 3) {
+      for (let i = Math.max(0, lows.length - 5); i <= lows.length - 3; i++) {
+        const ls = lows[i], hd = lows[i + 1], rs = lows[i + 2];
+        if (rs.idx - ls.idx < 14 || rs.idx - ls.idx > 110 || n - rs.idx > 55) continue;
+        if (hd.price < ls.price - atr * 0.5 && hd.price < rs.price - atr * 0.5 && Math.abs(ls.price - rs.price) <= atr * 0.65) {
+          const p1 = highs.find(h => h.idx > ls.idx && h.idx < hd.idx);
+          const p2 = highs.find(h => h.idx > hd.idx && h.idx < rs.idx);
+          if (p1 && p2) {
+            found.push({
+              kind: 'INV_HS',
+              name: 'Inv Head & Shoulders',
+              bias: 'BULLISH',
+              endIdx: rs.idx,
+              points: [ls, p1, hd, p2, rs],
+              neckline: [p1, p2]
+            });
+          }
+        }
+      }
+    }
+
+    // 2. Double Top (M) & Double Bottom (W)
+    if (highs.length >= 2) {
+      for (let i = Math.max(0, highs.length - 4); i < highs.length - 1; i++) {
+        const h1 = highs[i], h2 = highs[i + 1];
+        const span = h2.idx - h1.idx;
+        if (span < 8 || span > 75 || n - h2.idx > 45) continue;
+        if (Math.abs(h1.price - h2.price) <= atr * 0.45) {
+          const midLow = lows.find(l => l.idx > h1.idx && l.idx < h2.idx);
+          if (midLow && Math.min(h1.price, h2.price) - midLow.price >= atr * 1.1) {
+            found.push({
+              kind: 'DOUBLE_TOP',
+              name: 'Double Top (M)',
+              bias: 'BEARISH',
+              endIdx: h2.idx,
+              points: [h1, midLow, h2],
+              neckline: [
+                { time: h1.time, price: midLow.price },
+                { time: lastBar.time, price: midLow.price }
+              ]
+            });
+          }
+        }
+      }
+    }
+    if (lows.length >= 2) {
+      for (let i = Math.max(0, lows.length - 4); i < lows.length - 1; i++) {
+        const l1 = lows[i], l2 = lows[i + 1];
+        const span = l2.idx - l1.idx;
+        if (span < 8 || span > 75 || n - l2.idx > 45) continue;
+        if (Math.abs(l1.price - l2.price) <= atr * 0.45) {
+          const midHigh = highs.find(h => h.idx > l1.idx && h.idx < l2.idx);
+          if (midHigh && midHigh.price - Math.max(l1.price, l2.price) >= atr * 1.1) {
+            found.push({
+              kind: 'DOUBLE_BOTTOM',
+              name: 'Double Bottom (W)',
+              bias: 'BULLISH',
+              endIdx: l2.idx,
+              points: [l1, midHigh, l2],
+              neckline: [
+                { time: l1.time, price: midHigh.price },
+                { time: lastBar.time, price: midHigh.price }
+              ]
+            });
+          }
+        }
+      }
+    }
+
+    // 3. Triangles & Wedges (converging upper & lower boundaries on recent pivots)
+    const recH = highs.filter(p => p.idx >= n - 110);
+    const recL = lows.filter(p => p.idx >= n - 110);
+    if (recH.length >= 2 && recL.length >= 2) {
+      const h1 = recH[recH.length - 2], h2 = recH[recH.length - 1];
+      const l1 = recL[recL.length - 2], l2 = recL[recL.length - 1];
+      const spanH = Math.max(1, h2.idx - h1.idx);
+      const spanL = Math.max(1, l2.idx - l1.idx);
+      if (spanH >= 8 && spanL >= 8) {
+        const slopeH = (h2.price - h1.price) / spanH;
+        const slopeL = (l2.price - l1.price) / spanL;
+        const flatTol = atr * 0.025;
+        const startIdx = Math.min(h1.idx, l1.idx);
+        const endIdx = n - 1;
+        const uStart = h1.price + slopeH * (startIdx - h1.idx);
+        const uEnd = h1.price + slopeH * (endIdx - h1.idx);
+        const lStart = l1.price + slopeL * (startIdx - l1.idx);
+        const lEnd = l1.price + slopeL * (endIdx - l1.idx);
+
+        // Must be converging (width at end < width at start) and non-inverted
+        if (uStart > lStart && uEnd > lEnd && (uEnd - lEnd) < (uStart - lStart) * 0.92) {
+          let name = null;
+          let bias = 'BREAKOUT';
+          if (Math.abs(slopeH) <= flatTol && slopeL > flatTol) {
+            name = 'Asc Triangle';
+            bias = 'BULLISH';
+          } else if (slopeH < -flatTol && Math.abs(slopeL) <= flatTol) {
+            name = 'Desc Triangle';
+            bias = 'BEARISH';
+          } else if (slopeH < -flatTol && slopeL > flatTol) {
+            name = 'Sym Triangle';
+            bias = 'BREAKOUT';
+          } else if (slopeH > flatTol && slopeL > slopeH * 1.15) {
+            name = 'Rising Wedge';
+            bias = 'BEARISH';
+          } else if (slopeH < -flatTol && slopeL < 0 && slopeH < slopeL * 1.15) {
+            name = 'Falling Wedge';
+            bias = 'BULLISH';
+          }
+          if (name) {
+            found.push({
+              kind: 'CONVERGE',
+              name,
+              bias,
+              endIdx,
+              upper: [{ time: slice[startIdx].time, price: uStart }, { time: lastBar.time, price: uEnd }],
+              lower: [{ time: slice[startIdx].time, price: lStart }, { time: lastBar.time, price: lEnd }]
+            });
+          }
+        }
+      }
+    }
+
+    // 4. Bull Flag / Bear Flag (recent strong pole + tight 8-22 bar consolidation)
+    if (n >= 40) {
+      const flagLen = 14;
+      const poleEnd = n - 1 - flagLen;
+      const poleStart = Math.max(0, poleEnd - 12);
+      const poleMove = slice[poleEnd].close - slice[poleStart].close;
+      if (Math.abs(poleMove) >= atr * 2.4) {
+        const flagBars = slice.slice(poleEnd);
+        let fHi = -Infinity, fLo = Infinity;
+        for (const b of flagBars) {
+          if (b.high > fHi) fHi = b.high;
+          if (b.low < fLo) fLo = b.low;
+        }
+        if ((fHi - fLo) <= Math.abs(poleMove) * 0.52) {
+          const isBull = poleMove > 0;
+          found.push({
+            kind: 'FLAG',
+            name: isBull ? 'Bull Flag' : 'Bear Flag',
+            bias: isBull ? 'BULLISH' : 'BEARISH',
+            endIdx: n - 1,
+            pole: [
+              { time: slice[poleStart].time, price: slice[poleStart].close },
+              { time: slice[poleEnd].time, price: slice[poleEnd].close }
+            ],
+            upper: [{ time: slice[poleEnd].time, price: fHi }, { time: lastBar.time, price: fHi }],
+            lower: [{ time: slice[poleEnd].time, price: fLo }, { time: lastBar.time, price: fLo }]
+          });
+        }
+      }
+    }
+
+    // Sort by recency and keep at most 2 distinct pattern kinds so chart stays clean
+    found.sort((a, b) => b.endIdx - a.endIdx);
+    const out = [];
+    const seen = new Set();
+    for (const p of found) {
+      if (seen.has(p.kind)) continue;
+      seen.add(p.kind);
+      out.push(p);
+      if (out.length >= 2) break;
+    }
+    return out;
+  }
+
   return {
     runBacktest,
     getTradingSession,
@@ -1648,6 +1877,7 @@ window.DeltaSMCStrategy = (function() {
     extractFVGZones,
     extractOrderBlocks,
     extractPriorDayLevels,
-    computeChartStructure
+    computeChartStructure,
+    computeChartPatterns
   };
 })();
