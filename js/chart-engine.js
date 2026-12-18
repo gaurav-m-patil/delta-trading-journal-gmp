@@ -1573,15 +1573,10 @@ window.DeltaLiveChart = (function() {
       }
     }
 
-    // Update Header Live Price & Legend immediately
+    // Update Header Live Price, Browser Tab Title & Legend immediately
     const latestCandle = candleData[candleData.length - 1];
-    const priceHeader = document.getElementById('chartLivePriceHeader');
-    const prec = (activeAsset === 'BTC') ? 1 : 2;
-    if (priceHeader && latestCandle) {
-      priceHeader.innerText = `$${latestCandle.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-      priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${latestCandle.close >= latestCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
-    }
     if (latestCandle) {
+      updateLivePriceUI(latestCandle.close, latestCandle.close >= latestCandle.open);
       updateChartLegend(latestCandle);
     }
 
@@ -1627,12 +1622,7 @@ window.DeltaLiveChart = (function() {
         }
         const latest = candleData[candleData.length - 1];
         if (latest) {
-          const priceHeader = document.getElementById('chartLivePriceHeader');
-          const prec = (activeAsset === 'BTC') ? 1 : 2;
-          if (priceHeader) {
-            priceHeader.innerText = `$${latest.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-            priceHeader.className = `text-lg sm:text-2xl font-bold font-mono ${latest.close >= latest.open ? 'text-winGreen' : 'text-lossRed'}`;
-          }
+          updateLivePriceUI(latest.close, latest.close >= latest.open);
           updateChartLegend(latest);
         }
       }
@@ -1894,6 +1884,22 @@ window.DeltaLiveChart = (function() {
     }
   }
 
+  function updateLivePriceUI(price, isUp = null) {
+    if (isNaN(price) || price <= 0) return;
+    const prec = (activeAsset === 'BTC') ? 1 : 2;
+    const pTxt = `$${price.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+    const priceHeader = document.getElementById('chartLivePriceHeader');
+    if (priceHeader) {
+      if (priceHeader.textContent !== pTxt) priceHeader.textContent = pTxt;
+      if (isUp !== null) {
+        const pCls = `text-base sm:text-xl font-bold font-mono ${isUp ? 'text-winGreen' : 'text-lossRed'}`;
+        if (priceHeader.className !== pCls) priceHeader.className = pCls;
+      }
+    }
+    const nextTitle = `${pTxt} · ${activeDeltaSymbol} ${activeTimeframe} | Delta Terminal`;
+    if (document.title !== nextTitle) document.title = nextTitle;
+  }
+
   function startDeltaTickerPoll() {
     if (deltaTickerPollInterval) clearInterval(deltaTickerPollInterval);
     const pollerAsset = activeAsset;
@@ -1919,11 +1925,7 @@ window.DeltaLiveChart = (function() {
           const json = await res.json();
           if (json && json.result && json.result.mark_price && activeAsset === pollerAsset) {
             const markPrice = parseFloat(json.result.mark_price);
-            const priceHeader = document.getElementById('chartLivePriceHeader');
-            if (priceHeader && !isNaN(markPrice)) {
-              const prec = (activeAsset === 'BTC') ? 1 : 2;
-              priceHeader.innerText = `$${markPrice.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-            }
+            updateLivePriceUI(markPrice);
             // For XAUT (where Binance only has PAXGUSDT with a basis spread), drive the live candle directly from Delta XAUTUSD mark_price
             if (pollerAsset === 'XAUT' && candleSeries && candleData.length > 0 && !isNaN(markPrice)) {
               const barSec = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400, '1D': 86400 }[activeTimeframe] || 900;
@@ -2055,15 +2057,8 @@ window.DeltaLiveChart = (function() {
             });
           }
 
-          // Update current price in header without triggering layout reflow
-          const priceHeader = document.getElementById('chartLivePriceHeader');
-          const prec = (activeAsset === 'BTC') ? 1 : 2;
-          if (priceHeader) {
-            const pTxt = `$${updatedCandle.close.toLocaleString('en-US', { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
-            if (priceHeader.textContent !== pTxt) priceHeader.textContent = pTxt;
-            const pCls = `text-base sm:text-xl font-bold font-mono ${updatedCandle.close >= updatedCandle.open ? 'text-winGreen' : 'text-lossRed'}`;
-            if (priceHeader.className !== pCls) priceHeader.className = pCls;
-          }
+          // Update current price in header & browser tab title without triggering layout reflow
+          updateLivePriceUI(updatedCandle.close, updatedCandle.close >= updatedCandle.open);
 
           // If candle closed, refresh analysis without duplicating last timestamp
           if (k.x) {
