@@ -42,12 +42,11 @@ jobs:
       - name: Run Python test gate
         run: python -B -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Run Kronos-base 4h Forecast (15m cadence)
+      - name: Run Kronos-base 4h Forecast
         continue-on-error: true
         env:
           PROXY_URL: ${{ secrets.PROXY_URL }}
           KRONOS_PRESET: base
-          KRONOS_MIN_INTERVAL_MIN: 15
         run: python scripts/kronos_engine.py
 
       - name: Run 24/7 Cloud Sentinel

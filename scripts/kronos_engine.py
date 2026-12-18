@@ -343,21 +343,6 @@ def save_forecast_json(results_by_asset, history_by_asset=None, accuracy_by_asse
             os.remove(tmp_path)
 
 
-def is_forecast_fresh(forecast_data, min_interval_min=15):
-    """Returns True if forecast_data.updated_at is newer than min_interval_min minutes."""
-    if min_interval_min <= 0 or not isinstance(forecast_data, dict):
-        return False
-    updated_str = forecast_data.get("updated_at")
-    if not updated_str:
-        return False
-    try:
-        dt = datetime.fromisoformat(str(updated_str).replace("Z", "+00:00"))
-        age_sec = (datetime.now(timezone.utc) - dt).total_seconds()
-        return 0 <= age_sec < (min_interval_min * 60)
-    except Exception:
-        return False
-
-
 if __name__ == "__main__":
     ok, reason = is_kronos_available()
     if not ok:
@@ -366,10 +351,6 @@ if __name__ == "__main__":
         sys.exit(0)
 
     existing = load_forecast_json()
-    min_interval = int(os.environ.get("KRONOS_MIN_INTERVAL_MIN", "0") or 0)
-    if min_interval > 0 and is_forecast_fresh(existing, min_interval_min=min_interval):
-        print(f"[Kronos] Forecast is fresh (<{min_interval}m old); skipping inference on this tick.")
-        sys.exit(0)
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import cloud_sentinel as cs
