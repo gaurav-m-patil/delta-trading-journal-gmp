@@ -1982,6 +1982,7 @@ window.DeltaLiveChart = (function() {
     const wsUrl = 'wss://socket.india.delta.exchange';
     let paintRafPending = false;
     let rolledNewBar = false;
+    let lastTradeWsTime = 0;
 
     try {
       const ws = new WebSocket(wsUrl);
@@ -2023,7 +2024,14 @@ window.DeltaLiveChart = (function() {
           if (msg.type !== 'all_trades' && msg.type !== 'v2/ticker') return;
           if (msg.symbol && msg.symbol !== boundDeltaSymbol) return;
 
-          const tickPrice = parseFloat(msg.type === 'all_trades' ? msg.price : (msg.mark_price || msg.close || msg.spot_price));
+          if (msg.type === 'all_trades') {
+            lastTradeWsTime = Date.now();
+          } else if (boundAsset !== 'XAUT' && (Date.now() - lastTradeWsTime) < 8000) {
+            // Avoid mark_price vs last_price ping-pong on BTC/ETH while all_trades is actively streaming
+            return;
+          }
+
+          const tickPrice = parseFloat(msg.type === 'all_trades' ? msg.price : (msg.close || msg.mark_price || msg.spot_price));
           if (isNaN(tickPrice) || tickPrice <= 0) return;
 
           wsLastTickTime = Date.now();
@@ -2055,6 +2063,8 @@ window.DeltaLiveChart = (function() {
           }
 
           candleVolumeMap.set(lastBar.time, Number(lastBar.volume) || 0);
+          // Update header & browser tab title immediately (never blocked by background-tab rAF throttling!)
+          updateLivePriceUI(lastBar.close, lastBar.close >= lastBar.open);
 
           if (!paintRafPending) {
             paintRafPending = true;
@@ -2070,7 +2080,6 @@ window.DeltaLiveChart = (function() {
                   color: curBar.close >= curBar.open ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.45)'
                 });
               }
-              updateLivePriceUI(curBar.close, curBar.close >= curBar.open);
               if (rolledNewBar) {
                 rolledNewBar = false;
                 runSMCAnalysisAndBacktest();
