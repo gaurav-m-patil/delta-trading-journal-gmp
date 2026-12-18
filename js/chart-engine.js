@@ -585,23 +585,54 @@ window.DeltaLiveChart = (function() {
     return future;
   }
 
-  async function ensureKronosForecastLoaded() {
+  const KRONOS_GH_RAW_URL = 'https://raw.githubusercontent.com/gaurav-m-patil/delta-trading-journal-gmp/main/data/kronos_forecast.json';
+
+  async function ensureKronosForecastLoaded(force = false) {
     const now = Date.now();
-    if (kronosFetchInFlight || (now - lastKronosFetchMs < 60000 && kronosForecastData)) return;
+    if (kronosFetchInFlight || (!force && now - lastKronosFetchMs < 55000 && kronosForecastData)) return;
     kronosFetchInFlight = true;
     try {
-      const res = await fetch(`./data/kronos_forecast.json?t=${Math.floor(now / 60000)}`, { cache: 'no-store' });
-      if (res.ok) {
-        kronosForecastData = await res.json();
+      const isLocal = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+      const urls = isLocal
+        ? [`./data/kronos_forecast.json?t=${now}`]
+        : [`${KRONOS_GH_RAW_URL}?t=${now}`, `./data/kronos_forecast.json?t=${now}`];
+      let nextData = null;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            nextData = await res.json();
+            break;
+          }
+        } catch (err) {}
+      }
+      if (nextData) {
+        const changed = !kronosForecastData || (kronosForecastData.updated_at !== nextData.updated_at);
+        kronosForecastData = nextData;
         lastKronosFetchMs = now;
-        syncKronosSeries();
-        renderPositionBox(selectedTrade);
+        if (changed) {
+          syncKronosSeries();
+          renderPositionBox(selectedTrade);
+        }
       }
     } catch (e) {
       // Optional file: fail silently when forecast hasn't been generated yet
     } finally {
       kronosFetchInFlight = false;
     }
+  }
+
+  if (typeof window !== 'undefined' && !window._kronosAutoPollInterval) {
+    window._kronosAutoPollInterval = setInterval(() => {
+      if (!document.hidden && activeOverlays.kronos) {
+        ensureKronosForecastLoaded(true);
+      }
+    }, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && activeOverlays.kronos) {
+        ensureKronosForecastLoaded(true);
+      }
+    });
   }
 
   let liveOrderbook = { symbol: null, bids: [], asks: [], preBinned: [], updatedAt: 0 };
@@ -2086,17 +2117,17 @@ window.DeltaLiveChart = (function() {
         const fy = Math.min(fyTop, fyBottom);
         const fh = Math.max(3, Math.abs(fyBottom - fyTop));
         const isBull = f.type === 'BULLISH';
-        const fFill = isBull ? "rgba(6, 182, 212, 0.09)" : "rgba(168, 85, 247, 0.09)";
-        const fStroke = isBull ? "rgba(6, 182, 212, 0.4)" : "rgba(168, 85, 247, 0.4)";
+        const fFill = isBull ? "rgba(6, 182, 212, 0.045)" : "rgba(168, 85, 247, 0.045)";
+        const fStroke = isBull ? "rgba(6, 182, 212, 0.24)" : "rgba(168, 85, 247, 0.24)";
         const fMidY = candleSeries.priceToCoordinate(f.mid) || (fy + fh / 2);
 
         fvgSvgHTML += `
-          <g opacity="${f.mitigated ? '0.45' : '0.85'}">
+          <g opacity="${f.mitigated ? '0.30' : '0.58'}">
             <rect x="${fx1}" y="${fy}" width="${fw}" height="${fh}"
-                  fill="${fFill}" stroke="${fStroke}" stroke-width="0.8" stroke-dasharray="2,2" rx="2" />
+                  fill="${fFill}" stroke="${fStroke}" stroke-width="0.7" stroke-dasharray="2,2" rx="2" />
             <line x1="${fx1}" y1="${fMidY}" x2="${fx1 + fw}" y2="${fMidY}"
-                  stroke="${fStroke}" stroke-width="0.6" stroke-dasharray="2,3" />
-            <text x="${fx1 + 4}" y="${fy + Math.min(9, fh)}" font-family="monospace" font-size="7.5" font-weight="bold" fill="${isBull ? '#06b6d4' : '#c084fc'}">FVG ${isBull ? '+' : '-'}</text>
+                  stroke="${fStroke}" stroke-width="0.5" stroke-dasharray="2,3" />
+            <text x="${fx1 + 4}" y="${fy + Math.min(9, fh)}" font-family="monospace" font-size="7" font-weight="bold" fill="${isBull ? 'rgba(6, 182, 212, 0.75)' : 'rgba(192, 132, 252, 0.75)'}">FVG ${isBull ? '+' : '-'}</text>
           </g>
         `;
       });
@@ -2117,14 +2148,14 @@ window.DeltaLiveChart = (function() {
         if (ayHigh === null || ayLow === null) return;
 
         asiaSvgHTML += `
-          <g opacity="0.8">
-            <line x1="${ax1}" y1="${ayHigh}" x2="${ax1 + aw + 90}" y2="${ayHigh}"
-                  stroke="rgba(56, 189, 248, 0.7)" stroke-width="1" stroke-dasharray="4,3" />
-            <text x="${ax1 + aw + 4}" y="${ayHigh - 3}" font-family="monospace" font-size="8" font-weight="bold" fill="#38bdf8">$$$ Asia High ($${r.high.toLocaleString()})</text>
+          <g opacity="0.55">
+            <line x1="${ax1}" y1="${ayHigh}" x2="${ax1 + aw + 60}" y2="${ayHigh}"
+                  stroke="rgba(56, 189, 248, 0.45)" stroke-width="0.9" stroke-dasharray="4,3" />
+            <text x="${ax1 + aw + 4}" y="${ayHigh - 3}" font-family="monospace" font-size="7.5" font-weight="bold" fill="rgba(56, 189, 248, 0.80)">Asia H $${r.high.toLocaleString()}</text>
 
-            <line x1="${ax1}" y1="${ayLow}" x2="${ax1 + aw + 90}" y2="${ayLow}"
-                  stroke="rgba(56, 189, 248, 0.7)" stroke-width="1" stroke-dasharray="4,3" />
-            <text x="${ax1 + aw + 4}" y="${ayLow + 9}" font-family="monospace" font-size="8" font-weight="bold" fill="#38bdf8">$$$ Asia Low ($${r.low.toLocaleString()})</text>
+            <line x1="${ax1}" y1="${ayLow}" x2="${ax1 + aw + 60}" y2="${ayLow}"
+                  stroke="rgba(56, 189, 248, 0.45)" stroke-width="0.9" stroke-dasharray="4,3" />
+            <text x="${ax1 + aw + 4}" y="${ayLow + 9}" font-family="monospace" font-size="7.5" font-weight="bold" fill="rgba(56, 189, 248, 0.80)">Asia L $${r.low.toLocaleString()}</text>
           </g>
         `;
       });
@@ -2147,14 +2178,14 @@ window.DeltaLiveChart = (function() {
         const oy = Math.min(oyTop, oyBottom);
         const oh = Math.max(4, Math.abs(oyBottom - oyTop));
         const isBull = o.type === 'BULLISH';
-        const oFill = isBull ? "rgba(245, 158, 11, 0.08)" : "rgba(239, 68, 68, 0.08)";
-        const oStroke = isBull ? "rgba(245, 158, 11, 0.45)" : "rgba(239, 68, 68, 0.45)";
+        const oFill = isBull ? "rgba(245, 158, 11, 0.045)" : "rgba(239, 68, 68, 0.045)";
+        const oStroke = isBull ? "rgba(245, 158, 11, 0.26)" : "rgba(239, 68, 68, 0.26)";
 
         obSvgHTML += `
-          <g opacity="${o.mitigated ? '0.4' : '0.8'}">
+          <g opacity="${o.mitigated ? '0.30' : '0.58'}">
             <rect x="${ox1}" y="${oy}" width="${ow}" height="${oh}"
-                  fill="${oFill}" stroke="${oStroke}" stroke-width="0.8" stroke-dasharray="3,2" rx="2" />
-            <text x="${ox1 + 4}" y="${oy + Math.min(9, oh)}" font-family="monospace" font-size="7.5" font-weight="bold" fill="${isBull ? '#f59e0b' : '#ef4444'}">OB ${isBull ? 'Demand' : 'Supply'}</text>
+                  fill="${oFill}" stroke="${oStroke}" stroke-width="0.7" stroke-dasharray="3,2" rx="2" />
+            <text x="${ox1 + 4}" y="${oy + Math.min(9, oh)}" font-family="monospace" font-size="7" font-weight="bold" fill="${isBull ? 'rgba(245, 158, 11, 0.78)' : 'rgba(239, 68, 68, 0.78)'}">OB ${isBull ? 'Demand' : 'Supply'}</text>
           </g>
         `;
       });
@@ -2168,25 +2199,25 @@ window.DeltaLiveChart = (function() {
       const prec = (activeAsset === 'BTC') ? 1 : 2;
 
       if (yPdh !== null) {
-        const pdhText = `PDH: $${Number(pd.pdh).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+        const pdhText = `PDH $${Number(pd.pdh).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
         levelsSvgHTML += `
-          <g opacity="0.9">
-            <line x1="0" y1="${yPdh}" x2="${containerW}" y2="${yPdh}"
-                  stroke="rgba(16, 185, 129, 0.75)" stroke-width="1.2" stroke-dasharray="5,4" />
-            <rect x="${Math.max(10, containerW - 135)}" y="${yPdh - 9}" width="128" height="18" fill="rgba(6, 15, 25, 0.92)" rx="3" stroke="rgba(16, 185, 129, 0.8)" stroke-width="1" />
-            <text x="${Math.max(10, containerW - 135) + 6}" y="${yPdh + 3.5}" font-family="monospace" font-size="9" font-weight="bold" fill="#10b981">${pdhText}</text>
+          <g opacity="0.75">
+            <line x1="0" y1="${yPdh}" x2="${plotRightX}" y2="${yPdh}"
+                  stroke="rgba(16, 185, 129, 0.35)" stroke-width="1" stroke-dasharray="5,4" />
+            <rect x="10" y="${yPdh - 8}" width="112" height="16" fill="rgba(6, 15, 25, 0.86)" rx="3" stroke="rgba(16, 185, 129, 0.55)" stroke-width="0.8" />
+            <text x="16" y="${yPdh + 3}" font-family="monospace" font-size="8.5" font-weight="bold" fill="#34d399">${pdhText}</text>
           </g>
         `;
       }
 
       if (yPdl !== null) {
-        const pdlText = `PDL: $${Number(pd.pdl).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
+        const pdlText = `PDL $${Number(pd.pdl).toLocaleString(undefined, { minimumFractionDigits: prec, maximumFractionDigits: prec })}`;
         levelsSvgHTML += `
-          <g opacity="0.9">
-            <line x1="0" y1="${yPdl}" x2="${containerW}" y2="${yPdl}"
-                  stroke="rgba(244, 63, 94, 0.75)" stroke-width="1.2" stroke-dasharray="5,4" />
-            <rect x="${Math.max(10, containerW - 135)}" y="${yPdl - 9}" width="128" height="18" fill="rgba(6, 15, 25, 0.92)" rx="3" stroke="rgba(244, 63, 94, 0.8)" stroke-width="1" />
-            <text x="${Math.max(10, containerW - 135) + 6}" y="${yPdl + 3.5}" font-family="monospace" font-size="9" font-weight="bold" fill="#f43f5e">${pdlText}</text>
+          <g opacity="0.75">
+            <line x1="0" y1="${yPdl}" x2="${plotRightX}" y2="${yPdl}"
+                  stroke="rgba(244, 63, 94, 0.35)" stroke-width="1" stroke-dasharray="5,4" />
+            <rect x="10" y="${yPdl - 8}" width="112" height="16" fill="rgba(6, 15, 25, 0.86)" rx="3" stroke="rgba(244, 63, 94, 0.55)" stroke-width="0.8" />
+            <text x="16" y="${yPdl + 3}" font-family="monospace" font-size="8.5" font-weight="bold" fill="#fb7185">${pdlText}</text>
           </g>
         `;
       }
@@ -2328,9 +2359,9 @@ window.DeltaLiveChart = (function() {
           const bx = Math.max(10, plotRightX - (activeOverlays.depth ? 226 : 134));
           const pillY = reservePillY(y);
           levelsSvgHTML += `
-            <g opacity="0.78">
-              <line x1="0" y1="${y}" x2="${plotRightX}" y2="${y}" stroke="${col}" stroke-width="0.9" stroke-dasharray="3,3" />
-              <rect x="${bx}" y="${pillY - 7}" width="126" height="14" rx="3" fill="rgba(6, 15, 25, 0.78)" stroke="${col}" stroke-width="0.75" />
+            <g opacity="0.55">
+              <line x1="0" y1="${y}" x2="${plotRightX}" y2="${y}" stroke="${col}" stroke-opacity="0.45" stroke-width="0.8" stroke-dasharray="3,4" />
+              <rect x="${bx}" y="${pillY - 7}" width="126" height="14" rx="3" fill="rgba(6, 15, 25, 0.72)" stroke="${col}" stroke-opacity="0.5" stroke-width="0.7" />
               <text x="${bx + 4}" y="${pillY + 2.5}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${txt}</text>
             </g>
           `;
@@ -2439,15 +2470,15 @@ window.DeltaLiveChart = (function() {
 
             <!-- Green TP2 Runner Zone (Emerald Translucent) -->
             <rect x="${x1}" y="${tp2Y}" width="${boxWidth}" height="${tp2Height}"
-                  fill="rgba(16, 185, 129, 0.09)" stroke="rgba(16, 185, 129, 0.65)" stroke-width="1" stroke-dasharray="3,2" rx="3" />
+                  fill="rgba(16, 185, 129, 0.045)" stroke="rgba(16, 185, 129, 0.42)" stroke-width="0.9" stroke-dasharray="3,2" rx="3" />
 
             <!-- Cyan TP1 Scalp Zone (Cyan Translucent) -->
             <rect x="${x1}" y="${tp1Y}" width="${boxWidth}" height="${tp1Height}"
-                  fill="rgba(6, 182, 212, 0.09)" stroke="rgba(6, 182, 212, 0.55)" stroke-width="1" stroke-dasharray="3,2" rx="3" />
+                  fill="rgba(6, 182, 212, 0.045)" stroke="rgba(6, 182, 212, 0.40)" stroke-width="0.9" stroke-dasharray="3,2" rx="3" />
 
             <!-- Red Stop Loss Zone (Rose Translucent) -->
             <rect x="${x1}" y="${lossY}" width="${boxWidth}" height="${lossHeight}"
-                  fill="rgba(244, 63, 94, 0.09)" stroke="rgba(244, 63, 94, 0.65)" stroke-width="1" stroke-dasharray="3,2" rx="3" />
+                  fill="rgba(244, 63, 94, 0.045)" stroke="rgba(244, 63, 94, 0.42)" stroke-width="0.9" stroke-dasharray="3,2" rx="3" />
 
             <!-- Dashed Level Guidelines Connecting Entry, TP1, TP2, SL to Badges -->
             <line x1="${x1}" y1="${yEntry}" x2="${badgeX}" y2="${badgePosMap.entry.drawY}"

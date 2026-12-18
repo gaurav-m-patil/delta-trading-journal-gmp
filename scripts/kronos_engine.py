@@ -85,12 +85,13 @@ def _classify_bias(move_pct, threshold=0.25):
     return "NEUTRAL"
 
 
-def forecast_candles(candles, asset="BTC", pred_len=16, lookback=240, preset="base", sample_count=3, T=0.9, top_p=0.9):
+def forecast_candles(candles, asset="BTC", pred_len=16, lookback=240, preset="base", sample_count=1, T=0.45, top_p=0.85):
     """
-    Runs Kronos autoregressive K-line forecast on the last `lookback` closed 15m candles.
+    Runs deterministic Kronos autoregressive K-line forecast on the last `lookback` closed 15m candles.
     Returns a dict with bias, projected_move_pct, projected_high/low/close, and forecast_candles list.
     """
     import pandas as pd
+    import torch
 
     if not candles or len(candles) < 40:
         return {"ok": False, "error": "Insufficient candles (<40)"}
@@ -121,16 +122,20 @@ def forecast_candles(candles, asset="BTC", pred_len=16, lookback=240, preset="ba
     y_ts = pd.Series([last_ts + pd.Timedelta(minutes=15 * (i + 1)) for i in range(pred_len)])
 
     predictor = get_kronos_predictor(preset=preset)
-    pred_df = predictor.predict(
-        df=x_df,
-        x_timestamp=x_ts,
-        y_timestamp=y_ts,
-        pred_len=pred_len,
-        T=T,
-        top_p=top_p,
-        sample_count=sample_count,
-        verbose=False
-    )
+    # Deterministic seed anchored to latest closed bar time so 3-min runs never flicker randomly
+    seed_val = 42 + (int(window[-1]["time"]) % 10000)
+    torch.manual_seed(seed_val)
+    with torch.inference_mode():
+        pred_df = predictor.predict(
+            df=x_df,
+            x_timestamp=x_ts,
+            y_timestamp=y_ts,
+            pred_len=pred_len,
+            T=T,
+            top_p=top_p,
+            sample_count=sample_count,
+            verbose=False
+        )
 
     last_close = float(window[-1]["close"])
     last_time = int(window[-1]["time"])
@@ -343,6 +348,32 @@ def save_forecast_json(results_by_asset, history_by_asset=None, accuracy_by_asse
             os.remove(tmp_path)
 
 
+def _get_closed_candles(candles):
+    """Drops the currently forming 15m candle so forecasts stay anchored to closed bars."""
+    if not candles or len(candles) < 2:
+        return candles or []
+    now_sec = int(time.time())
+    if (now_sec - int(candles[-1].get("time") or 0)) < 900:
+        return candles[:-1]
+    return candles
+
+
+def seed_recent_track_record(closed_candles, asset="BTC", preset="base", windows=4, pred_len=16):
+    """On cold start (0 evaluated samples), backfills the last `windows` completed 4h horizons."""
+    hist = []
+    n = len(closed_candles)
+    if n < 80:
+        return hist
+    for k in range(windows, 0, -1):
+        cut = n - (k * pred_len) - 1
+        if cut < 60:
+            continue
+        fc = forecast_candles(closed_candles[:cut + 1], asset=asset, pred_len=pred_len, lookback=240, preset=preset)
+        hist = record_forecast_snapshot(hist, fc)
+    hist, _ = evaluate_pending_forecasts(hist, closed_candles, asset=asset)
+    return hist
+
+
 if __name__ == "__main__":
     ok, reason = is_kronos_available()
     if not ok:
@@ -362,9 +393,14 @@ if __name__ == "__main__":
     preset = os.environ.get("KRONOS_PRESET", "base").strip().lower() or "base"
     for asset in ("BTC", "ETH", "XAUT"):
         t0 = time.time()
-        candles = cs.fetch_asset_candles(asset, resolution="15m", lookback_sec=300 * 900)
-        hist, acc = evaluate_pending_forecasts(history_map.get(asset, []), candles, asset=asset)
-        res = forecast_candles(candles, asset=asset, pred_len=16, lookback=240, preset=preset, sample_count=3)
+        candles = cs.fetch_asset_candles(asset, resolution="15m", lookback_sec=320 * 900)
+        closed_candles = _get_closed_candles(candles)
+        asset_hist = history_map.get(asset, [])
+        hist, acc = evaluate_pending_forecasts(asset_hist, closed_candles, asset=asset)
+        if int(acc.get("total_evaluated", 0)) == 0:
+            seeded = seed_recent_track_record(closed_candles, asset=asset, preset=preset, windows=4, pred_len=16)
+            hist, acc = evaluate_pending_forecasts(seeded + hist, closed_candles, asset=asset)
+        res = forecast_candles(closed_candles, asset=asset, pred_len=16, lookback=240, preset=preset)
         hist = record_forecast_snapshot(hist, res)
         dt = round(time.time() - t0, 2)
         results[asset] = res

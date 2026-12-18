@@ -667,9 +667,22 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
     const el = document.getElementById('kronosRadarOutlookCard');
     if (!el) return;
     try {
-      const res = await fetch(`./data/kronos_forecast.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
+      const now = Date.now();
+      const isLocal = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+      const urls = isLocal
+        ? [`./data/kronos_forecast.json?t=${now}`]
+        : [`https://raw.githubusercontent.com/gaurav-m-patil/delta-trading-journal-gmp/main/data/kronos_forecast.json?t=${now}`, `./data/kronos_forecast.json?t=${now}`];
+      let data = null;
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            data = await res.json();
+            break;
+          }
+        } catch (err) {}
+      }
+      if (!data) return;
       const assets = data.assets || {};
       const accuracy = data.accuracy || {};
       const cards = ['BTC', 'ETH', 'XAUT'].map(sym => {
@@ -716,6 +729,11 @@ ${trades.slice(-5).map(t => `- ${t.name} (${t.direction}) @ $${t.entry}: Outcome
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', () => {
       setTimeout(renderKronosRadarOutlook, 400);
+      if (!window._kronosRadarPollInterval) {
+        window._kronosRadarPollInterval = setInterval(() => {
+          if (!document.hidden) renderKronosRadarOutlook();
+        }, 60000);
+      }
     });
   }
 

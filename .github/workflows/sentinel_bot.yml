@@ -25,19 +25,25 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Cache PyTorch CPU & Hugging Face Kronos weights
+      - name: Cache Python venv & Hugging Face Kronos weights
+        id: cache-venv
         uses: actions/cache@v4
         with:
           path: |
-            ~/.cache/pip
+            .venv
             ~/.cache/huggingface
-          key: kronos-cpu-py311-v1
+          key: kronos-venv-py311-v2
 
       - name: Install dependencies
+        if: steps.cache-venv.outputs.cache-hit != 'true'
         run: |
-          python -m pip install --upgrade pip
-          pip install requests pandas numpy einops safetensors huggingface_hub
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/pip install requests pandas numpy einops safetensors huggingface_hub
+          .venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Add .venv to PATH
+        run: echo "$GITHUB_WORKSPACE/.venv/bin" >> $GITHUB_PATH
 
       - name: Run Python test gate
         run: python -B -m unittest discover -s tests -p "test_*.py" -v
