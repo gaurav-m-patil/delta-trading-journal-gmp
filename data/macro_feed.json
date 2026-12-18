@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-18T15:01:28.986785+00:00",
-  "generated_ts": 1797606084,
-  "upcoming": [
+  "generated_at": "2026-12-18T15:16:56.552592+00:00",
+  "generated_ts": 1797607014,
+  "upcoming": [],
+  "past": [
     {
       "title": "Revised UoM Consumer Sentiment",
       "impact": "MEDIUM",
@@ -12,7 +13,9 @@
       "previous": "55.7",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Revised UoM Inflation Expectations",
@@ -24,10 +27,10 @@
       "previous": "3.5%",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "Philly Fed Manufacturing Index",
       "impact": "MEDIUM",
@@ -109,7 +112,7 @@
         "ts": 1797596560
       },
       {
-        "title": "Live updates: Bitcoin slips to $44,000 as tech stocks hold most of Thursday\u2019s gains",
+        "title": "Live updates: Bitcoin pulls off worst levels as stocks edge higher",
         "url": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains",
         "source": "CoinDesk",
         "category": "CRYPTO",
@@ -159,6 +162,13 @@
       }
     ],
     "macro": [
+      {
+        "title": "US UMich final December consumer sentiment 56.4 vs 55.7 expected",
+        "url": "https://investinglive.com/news/us-umich-final-december-consumer-sentiment-vs-55-7-expected/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1797606008
+      },
       {
         "title": "Canada October retail sales -1.0% vs -1.5% expected",
         "url": "https://investinglive.com/news/canada-october-retail-sales-1-0-vs-1-5-expected/",
@@ -221,13 +231,6 @@
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1797550355
-      },
-      {
-        "title": "New Zealand trade deficit halves in November, but food inflation jumps to 3.2%",
-        "url": "https://investinglive.com/news/new-zealand-trade-deficit-halves-in-november-but-food-inflation-jumps-to-3-2/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1797544422
       }
     ]
   }
