@@ -1,13 +1,87 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": null,
+    "ETH": {
+      "id": "cloud_eth_v24_tl_long_1797673500",
+      "name": "ETH Bullish Dynamic Trendline Bounce (V24 S/R+TL)",
+      "asset": "ETH",
+      "direction": "LONG",
+      "time": 1797673500,
+      "entry": 1567.5,
+      "tp": 1643.7,
+      "tp1": 1580.2,
+      "sl": 1554.8,
+      "initial_sl": 1554.8,
+      "slDist": 12.7,
+      "uncappedRunner": true,
+      "rr": "1:6.00 (Expiry 26.0h)",
+      "rsi": 53.7,
+      "rvol": 0.47,
+      "quantScore": 88,
+      "adx": 44.1,
+      "mc_win_odds": 39.2,
+      "vwapZ": 0.84,
+      "squeezeFired": false,
+      "fundingRate": 0.01,
+      "oiChange6h": 1658239.05,
+      "htf_trend": {
+        "trend": "BULLISH",
+        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H ETH Macro Uptrend)",
+        "cur_price": 1565.9,
+        "ema20": 1535.87,
+        "ema50": 1491.06
+      },
+      "htf_4h_trend": {
+        "trend": "BULLISH",
+        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (4H ETH Macro Uptrend)",
+        "cur_price": 1565.9,
+        "ema20": 1474.91,
+        "ema50": 1448.75
+      },
+      "rationale": {
+        "pattern": "Bullish Dynamic Trendline Bounce",
+        "levelTested": "Ascending Support Trendline ($1,563.46)",
+        "confirmation": "Higher-low trendline bounce in 4H+1H BULLISH trend (RSI 53.7)",
+        "htfAlignment": "4H: BULLISH \u00b7 1H: BULLISH",
+        "absorption": "V20-A Quant 88/100 \u00b7 TM Odds 39.2% \u00b7 ADX 44.1 \u00b7 VWAP Z +0.84 \u00b7 0.47x RVOL"
+      },
+      "max_hold_bars": 24,
+      "expiry_ts": 1797768000,
+      "option": {
+        "symbol": "C-ETH-1580-201226",
+        "strike": 1580.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.38)",
+        "mark_price": 11.5,
+        "buy_zone": "$11.4 - $11.7",
+        "tp1_price": 16.4,
+        "tp1_pct": "+42.6%",
+        "tp1_pct_val": 42.6,
+        "target_price": 63.4,
+        "target_pct": "+451.3%",
+        "stop_price": 8.0,
+        "eff_delta": 0.38,
+        "mark_iv": 51.2,
+        "iv_rating": "CHEAP (IV 51.2% \u00b7 High Gamma Edge)",
+        "iv_badge": "\ud83d\udfe2 CHEAP",
+        "hours_to_expiry": 25.98,
+        "expiry_ts": 1797768000
+      },
+      "session": {
+        "name": "London Session (13:30 - 19:00 IST)",
+        "code": "LONDON",
+        "flag": "\u26a1",
+        "volatility": "High (Breakout & Liquidity Expansion)",
+        "tp_bias": "Structural Runner Expansion"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 11.5
+    },
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-19",
-    "trades_given": 0,
+    "trades_given": 1,
     "wins": 1,
     "losses": 0
   },
@@ -311,8 +385,8 @@
     "updated_at": "2026-12-19T08:54:38.329077+00:00"
   },
   "telegram_handshake_sent": true,
-  "last_alerted_trade_id_ETH": "cloud_eth_v24_sr_long_1797603300",
-  "last_trade_time_ETH": 1797670478,
+  "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_long_1797673500",
+  "last_trade_time_ETH": 1797674474,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "cloud_btc_v23_liqsweep_short_1797605100",
   "last_alerted_trade_id": "cloud_btc_v23_liqsweep_short_1797605100",
