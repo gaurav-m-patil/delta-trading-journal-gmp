@@ -75,84 +75,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 12.6
+      "optionEntryLockedMark": 12.6,
+      "barsHeld": 8
     },
-    "XAUT": {
-      "id": "cloud_xaut_v25_gold_bb_short_1797680700",
-      "name": "XAUT Gold Bollinger Mean-Reversion Rejection (V24 S/R+TL)",
-      "asset": "XAUT",
-      "direction": "SHORT",
-      "time": 1797680700,
-      "entry": 3647.81,
-      "tp": 3630.58,
-      "tp1": 3637.96,
-      "sl": 3660.12,
-      "initial_sl": 3660.12,
-      "slDist": 12.31,
-      "uncappedRunner": true,
-      "rr": "1:1.40 (Expiry 4.0h)",
-      "rsi": 72.6,
-      "rvol": 0.99,
-      "quantScore": 72,
-      "adx": 22.8,
-      "mc_win_odds": 0.0,
-      "vwapZ": 2.78,
-      "squeezeFired": false,
-      "fundingRate": 0.005,
-      "oiChange6h": -31344.46,
-      "htf_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (1H XAUT Macro Downtrend)",
-        "cur_price": 3647.81,
-        "ema20": 3646.53,
-        "ema50": 3652.02
-      },
-      "htf_4h_trend": {
-        "trend": "BEARISH",
-        "label": "\ud83d\udd34 BEARISH CONFLUENCE (4H XAUT Macro Downtrend)",
-        "cur_price": 3647.81,
-        "ema20": 3656.35,
-        "ema50": 3679.16
-      },
-      "rationale": {
-        "pattern": "Gold Bollinger Mean-Reversion Rejection",
-        "levelTested": "Upper BB(20, 1.6\u03c3) ($3,647.54) + RSI 72.6",
-        "confirmation": "Overbought Gold mean-reversion rejection (4H BEARISH, ADX 22.8)",
-        "htfAlignment": "4H: BEARISH \u00b7 1H: BEARISH",
-        "absorption": "V20-A Quant 72/100 \u00b7 TM Odds 0.0% \u00b7 ADX 22.8 \u00b7 VWAP Z +2.78 \u00b7 0.99x RVOL"
-      },
-      "filterNotes": "|VWAP_Z|=2.78 > 2.2 (Over-extended) | MC Target-First odds 0.0% < 25.0% (Seed 19)",
-      "max_hold_bars": 13,
-      "expiry_ts": 1797696000,
-      "option": {
-        "symbol": "P-XAUT-3650-191226",
-        "strike": 3650.0,
-        "strike_tier": "Exact ATM (Delta ~0.87)",
-        "mark_price": 5.1,
-        "buy_zone": "$5.0 - $5.4",
-        "tp1_price": 14.1,
-        "tp1_pct": "+176.5%",
-        "tp1_pct_val": 176.5,
-        "target_price": 21.5,
-        "target_pct": "+321.6%",
-        "stop_price": 3.6,
-        "eff_delta": 0.87,
-        "mark_iv": 5.5,
-        "iv_rating": "CHEAP (IV 5.5% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP",
-        "hours_to_expiry": 3.98,
-        "expiry_ts": 1797696000
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 5.1
-    }
+    "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
@@ -181,11 +107,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 16,
+      "total_reviewed": 17,
       "wins": 7,
       "losses": 8,
-      "timeouts": 1,
-      "streak": -1
+      "timeouts": 2,
+      "streak": 0
     },
     "setup_stats": {
       "DISP_OB": {
@@ -222,6 +148,11 @@
         "wins": 0,
         "losses": 0,
         "timeouts": 1
+      },
+      "GOLD_BB_MR": {
+        "wins": 0,
+        "losses": 0,
+        "timeouts": 1
       }
     },
     "session_stats": {
@@ -238,7 +169,7 @@
       "London Session (13:30 - 19:00 IST)": {
         "wins": 3,
         "losses": 2,
-        "timeouts": 0
+        "timeouts": 1
       },
       "New York Session (19:00 - 02:30 IST)": {
         "wins": 1,
@@ -247,6 +178,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "08:17 PM \u00b7 19 Dec 2026 IST",
+        "trade_id": "cloud_xaut_v25_gold_bb_short_1797680700",
+        "asset": "XAUT",
+        "engine": "V20-A 15m",
+        "setup": "GOLD_BB_MR",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "TIMEOUT",
+        "root_cause": "THETA_CONSOLIDATION",
+        "lesson": "Stalled in London Session (13:30 - 19:00 IST) (ADX 22.8, MC 0.0%); gates held at backtested defaults.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 22.8,
+        "rvol": 0.99
+      },
       {
         "time_ist": "06:12 PM \u00b7 19 Dec 2026 IST",
         "trade_id": "cloud_eth_v24_tl_long_1797673500",
@@ -472,7 +417,7 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-19T12:42:39.021449+00:00"
+    "updated_at": "2026-12-19T14:47:04.856301+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_long_1797685200",
@@ -485,6 +430,6 @@
   "last_trade_time_BTC": 1797607600,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_XAUT": "cloud_xaut_v25_gold_bb_short_1797680700",
-  "last_trade_time_XAUT": 1797681689,
+  "last_trade_time_XAUT": 1797691625,
   "last_trade_direction_XAUT": "SHORT"
 }
