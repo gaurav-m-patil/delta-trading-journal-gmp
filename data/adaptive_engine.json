@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 14,
-    "wins": 6,
+    "total_reviewed": 15,
+    "wins": 7,
     "losses": 7,
     "timeouts": 1,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -36,7 +36,7 @@
       "timeouts": 0
     },
     "SR_BOUNCE": {
-      "wins": 1,
+      "wins": 2,
       "losses": 1,
       "timeouts": 0
     },
@@ -78,12 +78,26 @@
       "timeouts": 0
     },
     "New York Session (19:00 - 02:30 IST)": {
-      "wins": 0,
+      "wins": 1,
       "losses": 2,
       "timeouts": 0
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:24 PM \u00b7 19 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_long_1797603300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "WIN",
+      "root_cause": "CLEAN_TREND_CAPTURE",
+      "lesson": "Clean SR_BOUNCE win in New York Session (19:00 - 02:30 IST) (ADX 18.7, RVOL 2.04x); edge reinforced.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 18.7,
+      "rvol": 2.04
+    },
     {
       "time_ist": "08:56 PM \u00b7 18 Dec 2026 IST",
       "trade_id": "cloud_btc_v23_liqsweep_short_1797605100",
@@ -281,5 +295,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-18T15:26:40.400653+00:00"
+  "updated_at": "2026-12-19T08:54:38.329077+00:00"
 }
