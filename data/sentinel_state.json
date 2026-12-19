@@ -1,83 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "cloud_eth_v24_tl_long_1797685200",
-      "name": "ETH Bullish Dynamic Trendline Bounce (V24 S/R+TL)",
-      "asset": "ETH",
-      "direction": "LONG",
-      "time": 1797685200,
-      "entry": 1563.0,
-      "tp": 1623.54,
-      "tp1": 1573.09,
-      "sl": 1552.91,
-      "initial_sl": 1552.91,
-      "slDist": 10.09,
-      "uncappedRunner": true,
-      "rr": "1:6.00 (Expiry 22.5h)",
-      "rsi": 44.4,
-      "rvol": 0.84,
-      "quantScore": 84,
-      "adx": 25.3,
-      "mc_win_odds": 28.0,
-      "vwapZ": 0.02,
-      "squeezeFired": false,
-      "fundingRate": 0.01,
-      "oiChange6h": 937899.33,
-      "htf_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (1H ETH Macro Uptrend)",
-        "cur_price": 1560.3,
-        "ema20": 1542.83,
-        "ema50": 1499.19
-      },
-      "htf_4h_trend": {
-        "trend": "BULLISH",
-        "label": "\ud83d\udfe2 BULLISH CONFLUENCE (4H ETH Macro Uptrend)",
-        "cur_price": 1560.3,
-        "ema20": 1482.79,
-        "ema50": 1453.71
-      },
-      "rationale": {
-        "pattern": "Bullish Dynamic Trendline Bounce",
-        "levelTested": "Ascending Support Trendline ($1,562.66)",
-        "confirmation": "Higher-low trendline bounce in 4H+1H BULLISH trend (RSI 44.4)",
-        "htfAlignment": "4H: BULLISH \u00b7 1H: BULLISH",
-        "absorption": "V20-A Quant 84/100 \u00b7 TM Odds 28.0% \u00b7 ADX 25.3 \u00b7 VWAP Z +0.02 \u00b7 0.84x RVOL"
-      },
-      "filterNotes": "Entry within 0.45x ATR of major opposing S/R",
-      "max_hold_bars": 24,
-      "expiry_ts": 1797768000,
-      "option": {
-        "symbol": "C-ETH-1570-201226",
-        "strike": 1570.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.42)",
-        "mark_price": 12.6,
-        "buy_zone": "$12.4 - $12.7",
-        "tp1_price": 16.6,
-        "tp1_pct": "+31.7%",
-        "tp1_pct_val": 31.7,
-        "target_price": 52.8,
-        "target_pct": "+319.0%",
-        "stop_price": 8.8,
-        "eff_delta": 0.42,
-        "mark_iv": 52.9,
-        "iv_rating": "CHEAP (IV 52.9% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP",
-        "hours_to_expiry": 22.52,
-        "expiry_ts": 1797768000
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 12.6,
-      "barsHeld": 8
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -85,7 +9,7 @@
     "date": "2026-12-19",
     "trades_given": 3,
     "wins": 1,
-    "losses": 1
+    "losses": 2
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -107,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 17,
+      "total_reviewed": 18,
       "wins": 7,
-      "losses": 8,
+      "losses": 9,
       "timeouts": 2,
-      "streak": 0
+      "streak": -1
     },
     "setup_stats": {
       "DISP_OB": {
@@ -136,7 +60,7 @@
       },
       "TL_BOUNCE": {
         "wins": 1,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 0
       },
       "LIQ_SWEEP": {
@@ -168,7 +92,7 @@
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 3,
-        "losses": 2,
+        "losses": 3,
         "timeouts": 1
       },
       "New York Session (19:00 - 02:30 IST)": {
@@ -178,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "10:42 PM \u00b7 19 Dec 2026 IST",
+        "trade_id": "cloud_eth_v24_tl_long_1797685200",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "TL_BOUNCE",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "LOSS",
+        "root_cause": "WEAK_MC_ODDS",
+        "lesson": "Low MC touch odds (28.0%) in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 25.3,
+        "rvol": 0.84
+      },
       {
         "time_ist": "08:17 PM \u00b7 19 Dec 2026 IST",
         "trade_id": "cloud_xaut_v25_gold_bb_short_1797680700",
@@ -417,11 +355,11 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-19T14:47:04.856301+00:00"
+    "updated_at": "2026-12-19T17:12:40.481651+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "cloud_eth_v24_tl_long_1797685200",
-  "last_trade_time_ETH": 1797686919,
+  "last_trade_time_ETH": 1797700360,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "cloud_btc_v23_liqsweep_short_1797605100",
   "last_alerted_trade_id": "cloud_btc_v23_liqsweep_short_1797605100",
