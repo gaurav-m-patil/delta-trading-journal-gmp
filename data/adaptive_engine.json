@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 18,
+    "total_reviewed": 19,
     "wins": 7,
     "losses": 9,
-    "timeouts": 2,
-    "streak": -1
+    "timeouts": 3,
+    "streak": 0
   },
   "setup_stats": {
     "DISP_OB": {
@@ -48,7 +48,7 @@
     "TL_BOUNCE": {
       "wins": 1,
       "losses": 4,
-      "timeouts": 0
+      "timeouts": 1
     },
     "LIQ_SWEEP": {
       "wins": 0,
@@ -75,7 +75,7 @@
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 2,
       "losses": 4,
-      "timeouts": 1
+      "timeouts": 2
     },
     "London Session (13:30 - 19:00 IST)": {
       "wins": 3,
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:31 PM \u00b7 20 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_tl_long_1797736500",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "TL_BOUNCE",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 20.3, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 20.3,
+      "rvol": 1.42
+    },
     {
       "time_ist": "10:42 PM \u00b7 19 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_tl_long_1797685200",
@@ -342,5 +356,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-19T17:12:40.481651+00:00"
+  "updated_at": "2026-12-20T09:01:20.473048+00:00"
 }
