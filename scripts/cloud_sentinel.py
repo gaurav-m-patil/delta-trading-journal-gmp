@@ -1003,7 +1003,36 @@ def _project_option_target_price(
     return round(mark + realistic_pts, 1), round((realistic_pts / max(mark, 0.1)) * 100.0, 1)
 
 
-def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BTC", tp1_spot_dist=None, max_hold_bars=None):
+def _project_option_stop_price(
+    mark, spot_price, strike, sl_spot_dist, hold_hrs, hours_to_exp,
+    is_call, live_delta_val, live_theta, live_gamma, mark_iv_raw
+):
+    """
+    Dynamically projects option stop-loss price from the trade's actual spot SL distance
+    using Black-Scholes (adverse spot move + theta decay) when mark_iv is available,
+    otherwise Delta-Gamma + Theta. No hardcoded -30% cap.
+    """
+    dS = abs(float(sl_spot_dist))
+    adverse_spot = max(0.01, (spot_price - dS) if is_call else (spot_price + dS))
+    iv = (mark_iv_raw / 100.0) if mark_iv_raw > 3.0 else mark_iv_raw
+
+    if iv > 0.03 and strike > 0 and spot_price > 0:
+        t_now = max(0.25, hours_to_exp) / 8760.0
+        t_fut = max(0.15, hours_to_exp - hold_hrs) / 8760.0
+        bs_now = _bs_option_price(spot_price, strike, t_now, iv, is_call)
+        bs_sl = _bs_option_price(adverse_spot, strike, t_fut, iv, is_call)
+        loss_pts = bs_now - bs_sl
+    else:
+        base_delta = max(0.35, min(0.75, live_delta_val if live_delta_val > 0.1 else 0.50))
+        theta_loss = ((live_theta / 24.0) * hold_hrs) if live_theta > 0 else (mark * 0.025 * hold_hrs)
+        loss_pts = max(0.1, dS * base_delta - 0.5 * live_gamma * (dS ** 2) + theta_loss)
+
+    stop_p = round(max(0.1, mark - max(0.1, loss_pts)), 1)
+    stop_pct = round(((stop_p - mark) / max(mark, 0.1)) * 100.0, 1)
+    return stop_p, stop_pct
+
+
+def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BTC", tp1_spot_dist=None, max_hold_bars=None, sl_spot_dist=None):
     """
     Finds the active ATM or OTM-1 Delta Exchange India option contract (Call or Put)
     strictly from the CURRENT DAY'S EXPIRATION (or next-day if near 5:30 PM IST).
@@ -1147,7 +1176,11 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                 if target_full <= target_tp1:
                     target_full = round(target_tp1 + max(0.5, mark * 0.15), 1)
                     gain_pct_full = round(((target_full - mark) / max(mark, 0.1)) * 100.0, 1)
-                stop_price = round(mark * 0.7, 1)
+                sl_d_opt = float(sl_spot_dist) if sl_spot_dist is not None else round(float(spot_dist) * 0.5, 2)
+                stop_price, stop_pct_val = _project_option_stop_price(
+                    mark, spot_price, strike, sl_d_opt, est_tp1_hrs, hours_to_exp,
+                    is_call, live_delta_val, live_theta, live_gamma, mark_iv_raw
+                )
 
                 # Real Implied Volatility (mark_iv) calibration per asset
                 mark_iv_pct = best.get("mark_iv", 0.0) * 100.0
@@ -1187,6 +1220,8 @@ def fetch_delta_option_contract(direction, spot_price, spot_dist=1200, asset="BT
                     "target_price": target_full,
                     "target_pct": f"+{gain_pct_full}%",
                     "stop_price": stop_price,
+                    "stop_pct": f"{stop_pct_val:.1f}%",
+                    "stop_pct_val": stop_pct_val,
                     "eff_delta": round(eff_delta, 2),
                     "mark_iv": round(mark_iv_pct, 1),
                     "iv_rating": iv_rating,
@@ -1779,6 +1814,417 @@ def has_opposing_sr_headwind(
     if direction == "SHORT":
         return any(0 < (entry_price - s["price"]) <= 0.45 * atr14 and s["touches"] >= 2 for s in struct.get("sup", []))
     return False
+
+
+ENABLE_CHAMPION_MODE = True
+
+ASSET_CHAMPION_CONFIGS = {
+    "BTC": {
+        "tf": "15m", "hrs_exp": 12.0, "kind": "ST_7_2.0", "st_p": 7, "st_m": 2.0,
+        "adx_min": 25.0, "rvol_min": 1.2, "htf": False, "ema50_only": False, "ema50_200": False,
+        "smc_required": True, "clean_candle": False,
+        "sl_m": 1.25, "tp1_m": 1.5, "tp2_m": 3.75, "max_bars": 6,
+        "label": "BTC Scalp ST(7,2) + SMC Footprint (90m Max)"
+    },
+    "ETH": {
+        "tf": "15m", "hrs_exp": 12.0, "kind": "KELT_1.5", "kelt_mult": 1.5,
+        "adx_min": 20.0, "rvol_min": 0.0, "htf": False, "ema50_only": False, "ema50_200": True,
+        "smc_required": True, "clean_candle": True,
+        "sl_m": 1.25, "tp1_m": 1.5, "tp2_m": 3.75, "max_bars": 6,
+        "label": "ETH Scalp Keltner(1.5) + SMC + Clean Candle (90m Max)"
+    },
+    "XAUT": {
+        "tf": "15m", "hrs_exp": 12.0, "kind": "MACD",
+        "adx_min": 25.0, "rvol_min": 1.2, "htf": False, "ema50_only": True, "ema50_200": False,
+        "smc_required": True, "clean_candle": False,
+        "sl_m": 1.0, "tp1_m": 1.5, "tp2_m": 2.5, "max_bars": 6,
+        "label": "XAUT Scalp MACD + SMC Footprint (90m Max)"
+    },
+}
+
+
+def _is_clean_candle(o, h, l, c, direction):
+    """Verify matching candle body and opposite rejection wick < 50% of total range."""
+    rng = max(h - l, 1e-9)
+    if direction == "LONG":
+        return (c > o) and ((h - max(o, c)) < 0.5 * rng)
+    return (c < o) and ((min(o, c) - l) < 0.5 * rng)
+
+
+def _detect_smc_footprint(opens, highs, lows, closes, atr_series, direction, ob_lb=10, fvg_lb=8, sweep_lb=8, bos_lb=10):
+    """
+    Causal institutional SMC footprint detector (zero lookahead).
+    Checks the recent closed window for:
+      - OB Retest (opposite candle before >1.2*ATR displacement, later retested)
+      - FVG Mitigation (unmitigated >=0.25*ATR gap tapped by price)
+      - Liquidity Sweep (sweep & reclaim of recent 20-bar or confirmed swing H/L)
+      - BOS (close break past confirmed causal pivot swing H/L)
+    Returns (has_footprint: bool, tags: list[str]).
+    """
+    n = len(closes)
+    if n < 30:
+        return False, []
+
+    bull_fvgs, bear_fvgs = [], []
+    bull_obs, bear_obs = [], []
+    sw_h, sw_l = [], []
+    last_sh, last_sl = highs[0], lows[0]
+    tags = set()
+
+    is_long = direction == "LONG"
+    start_i = max(6, n - 120)
+    last_idx = n - 1
+
+    for i in range(start_i, n):
+        ai = max(atr_series[i], closes[i] * 0.002)
+
+        # Confirmed causal swing pivot at p = i - 3
+        p = i - 3
+        if p >= 3:
+            if highs[p] > max(highs[p - 3:p]) and highs[p] >= max(highs[p + 1:i + 1]):
+                sw_h.append((p, highs[p]))
+                if len(sw_h) > 12:
+                    sw_h.pop(0)
+                last_sh = highs[p]
+            if lows[p] < min(lows[p - 3:p]) and lows[p] <= min(lows[p + 1:i + 1]):
+                sw_l.append((p, lows[p]))
+                if len(sw_l) > 12:
+                    sw_l.pop(0)
+                last_sl = lows[p]
+
+        # Register new FVGs & OBs
+        if lows[i] > highs[i - 2] and (lows[i] - highs[i - 2]) > 0.25 * ai and closes[i - 1] > opens[i - 1]:
+            bull_fvgs.append([highs[i - 2], lows[i], i])
+            if len(bull_fvgs) > 10:
+                bull_fvgs.pop(0)
+        if highs[i] < lows[i - 2] and (lows[i - 2] - highs[i]) > 0.25 * ai and closes[i - 1] < opens[i - 1]:
+            bear_fvgs.append([highs[i], lows[i - 2], i])
+            if len(bear_fvgs) > 10:
+                bear_fvgs.pop(0)
+
+        if closes[i] > opens[i] and (closes[i] - opens[i]) > 1.2 * ai and closes[i - 1] < opens[i - 1]:
+            bull_obs.append([lows[i - 1], highs[i - 1], i])
+            if len(bull_obs) > 8:
+                bull_obs.pop(0)
+        if closes[i] < opens[i] and (opens[i] - closes[i]) > 1.2 * ai and closes[i - 1] > opens[i - 1]:
+            bear_obs.append([lows[i - 1], highs[i - 1], i])
+            if len(bear_obs) > 8:
+                bear_obs.pop(0)
+
+        # FVG Mitigation
+        new_bf = []
+        for f_lo, f_hi, fi in bull_fvgs:
+            if i - fi > 48:
+                continue
+            if i - fi >= 2 and lows[i] <= f_hi and closes[i] >= f_lo:
+                if is_long and (last_idx - i) < fvg_lb:
+                    tags.add("FVG_MIT")
+                continue
+            if closes[i] < f_lo - 0.2 * ai:
+                continue
+            new_bf.append([f_lo, f_hi, fi])
+        bull_fvgs = new_bf
+
+        new_sf = []
+        for f_lo, f_hi, fi in bear_fvgs:
+            if i - fi > 48:
+                continue
+            if i - fi >= 2 and highs[i] >= f_lo and closes[i] <= f_hi:
+                if (not is_long) and (last_idx - i) < fvg_lb:
+                    tags.add("FVG_MIT")
+                continue
+            if closes[i] > f_hi + 0.2 * ai:
+                continue
+            new_sf.append([f_lo, f_hi, fi])
+        bear_fvgs = new_sf
+
+        # OB Retest
+        new_bo = []
+        for ob_lo, ob_hi, oi in bull_obs:
+            if i - oi > 64:
+                continue
+            if i - oi >= 2 and lows[i] <= ob_hi and closes[i] >= ob_lo and closes[i] > opens[i]:
+                if is_long and (last_idx - i) < ob_lb:
+                    tags.add("OB_RETEST")
+                continue
+            if closes[i] < ob_lo - 0.25 * ai:
+                continue
+            new_bo.append([ob_lo, ob_hi, oi])
+        bull_obs = new_bo
+
+        new_so = []
+        for ob_lo, ob_hi, oi in bear_obs:
+            if i - oi > 64:
+                continue
+            if i - oi >= 2 and highs[i] >= ob_lo and closes[i] <= ob_hi and closes[i] < opens[i]:
+                if (not is_long) and (last_idx - i) < ob_lb:
+                    tags.add("OB_RETEST")
+                continue
+            if closes[i] > ob_hi + 0.25 * ai:
+                continue
+            new_so.append([ob_lo, ob_hi, oi])
+        bear_obs = new_so
+
+        # BOS
+        if is_long and (last_idx - i) < bos_lb and closes[i] > last_sh and closes[i - 1] <= last_sh:
+            tags.add("BOS")
+        if (not is_long) and (last_idx - i) < bos_lb and closes[i] < last_sl and closes[i - 1] >= last_sl:
+            tags.add("BOS")
+
+        # Liquidity Sweep
+        if i >= 20:
+            if is_long and (last_idx - i) < sweep_lb:
+                prev_lo20 = min(lows[i - 20:i])
+                if (lows[i] < prev_lo20 and closes[i] > prev_lo20) or any(lows[i] < sp and closes[i] > sp for _, sp in sw_l[-4:]):
+                    tags.add("LIQ_SWEEP")
+            if (not is_long) and (last_idx - i) < sweep_lb:
+                prev_hi20 = max(highs[i - 20:i])
+                if (highs[i] > prev_hi20 and closes[i] < prev_hi20) or any(highs[i] > sp and closes[i] < sp for _, sp in sw_h[-4:]):
+                    tags.add("LIQ_SWEEP")
+
+    ordered = sorted(tags)
+    return bool(ordered), ordered
+
+
+def _aggregate_candles_to_1h(candles):
+    """Aggregate 15m candles into aligned 1h OHLCV buckets."""
+    buckets = {}
+    for c in candles:
+        t = int(c.get("time") or 0)
+        b_t = (t // 3600) * 3600
+        o, h, l, cl = float(c["open"]), float(c["high"]), float(c["low"]), float(c["close"])
+        v = float(c.get("volume", 0.0) or 0.0)
+        if b_t not in buckets:
+            buckets[b_t] = {"time": b_t, "open": o, "high": h, "low": l, "close": cl, "volume": v}
+        else:
+            b = buckets[b_t]
+            b["high"] = max(b["high"], h)
+            b["low"] = min(b["low"], l)
+            b["close"] = cl
+            b["volume"] += v
+    return [buckets[k] for k in sorted(buckets.keys())]
+
+
+def _calc_sma_std_series(vals, period=20):
+    smas, stds = [], []
+    for i in range(len(vals)):
+        start = max(0, i - period + 1)
+        win = vals[start:i + 1]
+        m = sum(win) / len(win)
+        var = sum((x - m) ** 2 for x in win) / len(win)
+        smas.append(m)
+        stds.append(math.sqrt(max(0.0, var)))
+    return smas, stds
+
+
+def _calc_rsi_last(closes, period=14):
+    if len(closes) < 2:
+        return 50.0
+    gains = [max(0.0, closes[i] - closes[i - 1]) for i in range(1, len(closes))]
+    losses = [max(0.0, closes[i - 1] - closes[i]) for i in range(1, len(closes))]
+    ag = _calc_ema_series([0.0] + gains, period)[-1]
+    al = _calc_ema_series([0.0] + losses, period)[-1]
+    if al <= 1e-12:
+        return 100.0 if ag > 0 else 50.0
+    return 100.0 - (100.0 / (1.0 + ag / al))
+
+
+def _calc_ema_series(vals, period):
+    out = [vals[0]]
+    k = 2.0 / (period + 1.0)
+    for v in vals[1:]:
+        out.append(v * k + out[-1] * (1.0 - k))
+    return out
+
+
+def _calc_supertrend_series(highs, lows, closes, period=10, mult=3.0):
+    n = len(closes)
+    trs = [highs[0] - lows[0]]
+    for i in range(1, n):
+        trs.append(max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1])))
+    atrs = _calc_ema_series(trs, period)
+    fu = [(highs[0] + lows[0]) * 0.5 + mult * atrs[0]]
+    fl = [(highs[0] + lows[0]) * 0.5 - mult * atrs[0]]
+    dirs = [1]
+    for i in range(1, n):
+        hl2 = (highs[i] + lows[i]) * 0.5
+        up = hl2 + mult * atrs[i]
+        lo = hl2 - mult * atrs[i]
+        fu_i = up if (up < fu[-1] or closes[i - 1] > fu[-1]) else fu[-1]
+        fl_i = lo if (lo > fl[-1] or closes[i - 1] < fl[-1]) else fl[-1]
+        fu.append(fu_i)
+        fl.append(fl_i)
+        if dirs[-1] == 1:
+            dirs.append(-1 if closes[i] < fl_i else 1)
+        else:
+            dirs.append(1 if closes[i] > fu_i else -1)
+    return dirs, atrs
+
+
+def evaluate_champion_setup(candles, asset="BTC"):
+    """
+    SMC-Confluence Fast-Scalping Engine (BTC / ETH / XAUT, <= 90m Max Hold, Uncapped BS+Theta)
+    - BTC:  15m ST(7,2) + ADX>=25 + RVOL>=1.2 + SMC Footprint (SL 1.25 / TP1 1.5 / TP2 3.75 ATR, 90m max)
+    - ETH:  15m Keltner(1.5) + ADX>=20 + EMA50/200 + SMC Footprint + Clean Candle (SL 1.25 / TP1 1.5 / TP2 3.75 ATR, 90m max)
+    - XAUT: 15m MACD(12,26,9) + ADX>=25 + RVOL>=1.2 + EMA50 + SMC Footprint (SL 1.0 / TP1 1.5 / TP2 2.5 ATR, 90m max)
+    """
+    cfg = ASSET_CHAMPION_CONFIGS.get(asset)
+    if not cfg or not candles:
+        return None
+
+    use_1h = cfg.get("tf") == "1h"
+    work = _aggregate_candles_to_1h(candles) if use_1h else candles
+    min_bars = 50 if use_1h else 210
+    if len(work) < min_bars:
+        return None
+    closed = work[:-1] if len(work) > min_bars else work
+    opens = [float(c["open"]) for c in closed]
+    highs = [float(c["high"]) for c in closed]
+    lows = [float(c["low"]) for c in closed]
+    closes = [float(c["close"]) for c in closed]
+    vols = [float(c.get("volume", 0.0) or 0.0) for c in closed]
+    n = len(closes)
+
+    adx_val = float(calculate_adx(closed, 14) or 0.0)
+    if adx_val < cfg["adx_min"]:
+        return None
+
+    vsma_win = vols[max(0, n - 20):n]
+    vsma20 = max((sum(vsma_win) / len(vsma_win)) if vsma_win else 0.0, 1e-9)
+    rvol_val = vols[-1] / vsma20 if vols[-1] > 0 else 0.0
+    if cfg.get("rvol_min", 0.0) > 0.0 and rvol_val < cfg["rvol_min"]:
+        return None
+
+    ema50 = _calc_ema_series(closes, min(50, n))
+    ema200 = _calc_ema_series(closes, min(200, n))
+    last_c, last_o, last_h, last_l = closes[-1], opens[-1], highs[-1], lows[-1]
+    last_t = int(closed[-1].get("time") or time.time())
+    prec = 2 if asset in ["ETH", "XAUT"] else 0
+
+    trs = [highs[0] - lows[0]] + [max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1])) for i in range(1, n)]
+    atr_series = _calc_ema_series(trs, 14)
+    atr_val = max(atr_series[-1], last_c * 0.002)
+
+    direction = None
+    kind = cfg["kind"]
+    if kind == "KELT_1.5":
+        ema20 = _calc_ema_series(closes, 20)
+        km = float(cfg.get("kelt_mult", 1.5))
+        if n >= 2:
+            ku_now, kl_now = ema20[-1] + km * atr_series[-1], ema20[-1] - km * atr_series[-1]
+            ku_prev, kl_prev = ema20[-2] + km * atr_series[-2], ema20[-2] - km * atr_series[-2]
+            if last_c > ku_now and closes[-2] <= ku_prev:
+                direction = "LONG"
+            elif last_c < kl_now and closes[-2] >= kl_prev:
+                direction = "SHORT"
+    elif kind == "MACD":
+        ema12 = _calc_ema_series(closes, 12)
+        ema26 = _calc_ema_series(closes, 26)
+        macd = [ema12[i] - ema26[i] for i in range(n)]
+        msig = _calc_ema_series(macd, 9)
+        if n >= 2:
+            if macd[-1] > msig[-1] and macd[-2] <= msig[-2]:
+                direction = "LONG"
+            elif macd[-1] < msig[-1] and macd[-2] >= msig[-2]:
+                direction = "SHORT"
+    elif kind == "EMA_PB_34_100":
+        ema34 = _calc_ema_series(closes, 34)
+        ema100 = _calc_ema_series(closes, 100)
+        if last_c > ema100[-1] and last_l <= ema34[-1] and last_c > ema34[-1] and last_c > last_o:
+            direction = "LONG"
+        elif last_c < ema100[-1] and last_h >= ema34[-1] and last_c < ema34[-1] and last_c < last_o:
+            direction = "SHORT"
+    elif kind == "TTM_SQZ":
+        ema20 = _calc_ema_series(closes, 20)
+        smas, stds = _calc_sma_std_series(closes, 20)
+        sqz = [
+            (smas[i] + 2.0 * stds[i] < ema20[i] + 1.5 * atr_series[i])
+            and (smas[i] - 2.0 * stds[i] > ema20[i] - 1.5 * atr_series[i])
+            for i in range(n)
+        ]
+        sqz_recent = any(sqz[-1 - k] for k in range(1, min(6, n)))
+        if sqz_recent and (not sqz[-1]) and n >= 2:
+            if last_c > ema20[-1] and last_c > closes[-2]:
+                direction = "LONG"
+            elif last_c < ema20[-1] and last_c < closes[-2]:
+                direction = "SHORT"
+    elif kind == "BB_RSI":
+        smas, stds = _calc_sma_std_series(closes, 20)
+        rsi_val = _calc_rsi_last(closes, 14)
+        bb_lo = smas[-1] - 2.0 * stds[-1]
+        bb_hi = smas[-1] + 2.0 * stds[-1]
+        if last_l <= bb_lo and rsi_val < 35.0 and last_c > last_o:
+            direction = "LONG"
+        elif last_h >= bb_hi and rsi_val > 65.0 and last_c < last_o:
+            direction = "SHORT"
+    else:
+        dirs, _ = _calc_supertrend_series(highs, lows, closes, cfg["st_p"], cfg["st_m"])
+        if len(dirs) >= 2:
+            if dirs[-1] == 1 and dirs[-2] == -1:
+                direction = "LONG"
+            elif dirs[-1] == -1 and dirs[-2] == 1:
+                direction = "SHORT"
+
+    if not direction:
+        return None
+    if cfg.get("htf"):
+        if direction == "LONG" and last_c <= ema200[-1]:
+            return None
+        if direction == "SHORT" and last_c >= ema200[-1]:
+            return None
+    if cfg.get("ema50_only"):
+        if direction == "LONG" and last_c <= ema50[-1]:
+            return None
+        if direction == "SHORT" and last_c >= ema50[-1]:
+            return None
+    if cfg.get("ema50_200"):
+        if direction == "LONG" and not (last_c > ema50[-1] and ema50[-1] > ema200[-1]):
+            return None
+        if direction == "SHORT" and not (last_c < ema50[-1] and ema50[-1] < ema200[-1]):
+            return None
+    if cfg.get("clean_candle") and not _is_clean_candle(last_o, last_h, last_l, last_c, direction):
+        return None
+
+    smc_tags = []
+    if cfg.get("smc_required"):
+        has_smc, smc_tags = _detect_smc_footprint(opens, highs, lows, closes, atr_series, direction)
+        if not has_smc:
+            return None
+
+    sl_d = round(atr_val * cfg["sl_m"], prec)
+    tp1_d = round(atr_val * cfg["tp1_m"], prec)
+    tp2_d = round(atr_val * cfg["tp2_m"], prec)
+    entry = round(last_c, prec)
+    if direction == "LONG":
+        sl, tp1, tp = round(entry - sl_d, prec), round(entry + tp1_d, prec), round(entry + tp2_d, prec)
+    else:
+        sl, tp1, tp = round(entry + sl_d, prec), round(entry - tp1_d, prec), round(entry - tp2_d, prec)
+
+    rr_num = round(cfg["tp2_m"] / cfg["sl_m"], 2)
+    smc_str = "+".join(smc_tags) if smc_tags else "NONE"
+    return {
+        "id": f"champ_{asset.lower()}_{kind.lower()}_{direction.lower()}_{last_t}",
+        "name": f"{cfg['label']} [{smc_str}]" if smc_tags else cfg["label"],
+        "asset": asset,
+        "direction": direction,
+        "time": last_t,
+        "entry": entry,
+        "sl": sl,
+        "tp1": tp1,
+        "tp": tp,
+        "slDist": max(1e-6, sl_d),
+        "targetDist": max(1e-6, tp2_d),
+        "rr": f"1:{rr_num:.2f}",
+        "rrRatio": rr_num,
+        "max_hold_bars": cfg["max_bars"],
+        "recommended_expiry_hrs": cfg.get("hrs_exp", 12.0),
+        "adx": round(adx_val, 1),
+        "rvol": round(rvol_val, 2),
+        "smc_tags": smc_tags,
+        "skipped": False,
+        "isEstimation": False,
+        "champion": True,
+    }
 
 
 def evaluate_smc_setup(candles, htf_trend=None, asset="BTC", htf_4h_trend=None, adaptive_params=None):
@@ -3134,15 +3580,17 @@ def run_sentinel():
                     daily_counts["losses"] += 1
                 sell_p = active_trade.get("option", {}).get("stop_price", round(buy_p * 0.7, 1))
                 pts_loss = round(buy_p - sell_p, 1)
+                dyn_sl_pct = round(((sell_p - buy_p) / max(0.1, buy_p)) * 100.0, 1)
+                dyn_sl_label = f"{dyn_sl_pct:+.1f}%"
 
                 strike_disp = _extract_strike_label(contract, active_trade.get("option"))
                 if is_est:
                     sl_kv = _format_kv_rows([
                         ("CONTRACT", contract),
-                        ("EXIT MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · -30.0%)"),
+                        ("EXIT MARK", f"${sell_p:.1f} (Entry: ${buy_p:.1f} · {dyn_sl_label})"),
                         ("RESULT", "Would have HIT SL — Filter saved your capital!"),
                     ])
-                    msg = f"""⏭️ <b>SKIPPED RESULT · WOULD HAVE LOST (-30%) · {asset} {strike_disp}</b>
+                    msg = f"""⏭️ <b>SKIPPED RESULT · WOULD HAVE LOST ({dyn_sl_label}) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{sl_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3152,11 +3600,11 @@ def run_sentinel():
                     loss_inr = round(loss_usd * 85.0)
                     sl_kv = _format_kv_rows([
                         ("CONTRACT", contract),
-                        ("EXIT MARK", f"${sell_p:.1f} (Bought: ${buy_p:.1f})"),
+                        ("EXIT MARK", f"${sell_p:.1f} (Bought: ${buy_p:.1f} · {dyn_sl_label})"),
                         ("LOSS", f"-₹{loss_inr:,} INR (All {alloc_info['contracts']} Closed)"),
                         ("TODAY", f"{daily_counts['wins']}W - {daily_counts['losses']}L"),
                     ])
-                    msg = f"""🛑 <b>STOP LOSS HIT (-30%) · {asset} {strike_disp}</b>
+                    msg = f"""🛑 <b>STOP LOSS HIT ({dyn_sl_label}) · {asset} {strike_disp}</b>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 <pre>{sl_kv}</pre>
 ⏰ <b>{get_now_ist_str()}</b> · <a href="https://delta-trading-journal-gmp.vercel.app/chart.html">Chart</a>"""
@@ -3259,8 +3707,12 @@ def run_sentinel():
         htf_4h_trend = fetch_htf_trend_4h(asset)
         print(f"[Sentinel] HTF 4H {asset}: {htf_4h_trend['label']} | 1H: {htf_trend['label']}")
 
-        # Evaluate V24 Setup with Live Adaptive Parameters
-        setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend, adaptive_params=get_adaptive_asset_params(state, asset))
+        # Champion Mode (3-Month All-Green Walk-Forward Winners per asset)
+        setup = evaluate_champion_setup(candles, asset=asset) if ENABLE_CHAMPION_MODE else None
+        if setup:
+            print(f"[Champion] ✅ {asset} {setup['direction']} signal: {setup['name']} @ {setup['entry']} (SL {setup['sl']} / TP1 {setup['tp1']} / TP2 {setup['tp']} | ADX {setup['adx']})")
+        elif not ENABLE_CHAMPION_MODE:
+            setup = evaluate_smc_setup(candles, htf_trend, asset=asset, htf_4h_trend=htf_4h_trend, adaptive_params=get_adaptive_asset_params(state, asset))
 
         # Regular trades only (no Estimation mode going ahead)
 
@@ -3280,23 +3732,27 @@ def run_sentinel():
                 spot_dist = abs(setup["tp"] - setup["entry"])
                 opt = fetch_delta_option_contract(setup["direction"], current_price, spot_dist, asset=asset)
                 hrs_left = float(opt.get("hours_to_expiry") or 24.0)
-                dyn_tp1_r, dyn_tp2_r, dyn_max_bars = _calibrate_dynamic_expiry_targets(asset, hrs_left)
-                prec_dyn = 2 if asset in ["ETH", "XAUT"] else 0
-                sl_d_dyn = float(setup.get("slDist") or abs(setup["entry"] - setup["sl"]))
-                if setup["direction"] == "LONG":
-                    setup["tp1"] = round(setup["entry"] + sl_d_dyn * dyn_tp1_r, prec_dyn)
-                    setup["tp"] = round(setup["entry"] + sl_d_dyn * dyn_tp2_r, prec_dyn)
+                if not setup.get("champion"):
+                    dyn_tp1_r, dyn_tp2_r, dyn_max_bars = _calibrate_dynamic_expiry_targets(asset, hrs_left)
+                    prec_dyn = 2 if asset in ["ETH", "XAUT"] else 0
+                    sl_d_dyn = float(setup.get("slDist") or abs(setup["entry"] - setup["sl"]))
+                    if setup["direction"] == "LONG":
+                        setup["tp1"] = round(setup["entry"] + sl_d_dyn * dyn_tp1_r, prec_dyn)
+                        setup["tp"] = round(setup["entry"] + sl_d_dyn * dyn_tp2_r, prec_dyn)
+                    else:
+                        setup["tp1"] = round(setup["entry"] - sl_d_dyn * dyn_tp1_r, prec_dyn)
+                        setup["tp"] = round(setup["entry"] - sl_d_dyn * dyn_tp2_r, prec_dyn)
+                    setup["rr"] = f"1:{dyn_tp2_r:.2f} (Expiry {hrs_left:.1f}h)"
+                    setup["max_hold_bars"] = dyn_max_bars
                 else:
-                    setup["tp1"] = round(setup["entry"] - sl_d_dyn * dyn_tp1_r, prec_dyn)
-                    setup["tp"] = round(setup["entry"] - sl_d_dyn * dyn_tp2_r, prec_dyn)
-                setup["rr"] = f"1:{dyn_tp2_r:.2f} (Expiry {hrs_left:.1f}h)"
-                setup["max_hold_bars"] = dyn_max_bars
+                    dyn_max_bars = int(setup.get("max_hold_bars") or 28)
                 setup["expiry_ts"] = int(opt.get("expiry_ts") or 0)
                 tp1_spot_d = abs(setup["tp1"] - setup["entry"])
                 tp2_spot_d = abs(setup["tp"] - setup["entry"])
+                sl_spot_d = abs(setup["entry"] - setup["sl"])
                 opt = fetch_delta_option_contract(
                     setup["direction"], current_price, tp2_spot_d, asset=asset,
-                    tp1_spot_dist=tp1_spot_d, max_hold_bars=dyn_max_bars
+                    tp1_spot_dist=tp1_spot_d, max_hold_bars=dyn_max_bars, sl_spot_dist=sl_spot_d
                 )
                 session = current_session
                 setup["option"] = opt
@@ -3391,7 +3847,7 @@ def run_sentinel():
                     live_rows = [
                         ("CONTRACT", opt["symbol"]),
                         ("BUY AT", f"${entry_p:.1f} · {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,})"),
-                        ("STOP LOSS", f"Option ${opt['stop_price']:.1f} (-30%) OR {asset} {sl_disp}"),
+                        ("STOP LOSS", f"Option ${opt['stop_price']:.1f} ({opt.get('stop_pct', '-30.0%')}) OR {asset} {sl_disp}"),
                         ("TARGET 1", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Sell {alloc_info['half_contracts']} & move SL to cost"),
                         ("TARGET 2", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Sell remaining {alloc_info['runner_contracts']}"),
                     ]
