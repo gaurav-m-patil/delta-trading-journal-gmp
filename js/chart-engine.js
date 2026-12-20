@@ -2413,7 +2413,8 @@ window.DeltaLiveChart = (function() {
 
       patterns.forEach(pat => {
         const col = pat.bias === 'BULLISH' ? '#34d399' : (pat.bias === 'BEARISH' ? '#fb7185' : '#fbbf24');
-        const fillCol = pat.bias === 'BULLISH' ? 'rgba(16, 185, 129, 0.06)' : (pat.bias === 'BEARISH' ? 'rgba(244, 63, 94, 0.06)' : 'rgba(245, 158, 11, 0.06)');
+        const fillCol = pat.bias === 'BULLISH' ? 'rgba(16, 185, 129, 0.14)' : (pat.bias === 'BEARISH' ? 'rgba(244, 63, 94, 0.14)' : 'rgba(245, 158, 11, 0.12)');
+        const biasArrow = pat.bias === 'BULLISH' ? '▲' : (pat.bias === 'BEARISH' ? '▼' : '◆');
         let labelX = null, labelY = null;
 
         if (pat.points && pat.points.length >= 3) {
@@ -2421,23 +2422,97 @@ window.DeltaLiveChart = (function() {
             x: tsPat.timeToCoordinate(p.time),
             y: candleSeries.priceToCoordinate(p.price)
           })).filter(c => c.x !== null && c.y !== null);
-          if (coords.length >= 3) {
-            const ptsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-            levelsSvgHTML += `<polyline points="${ptsStr}" fill="none" stroke="${col}" stroke-width="1.6" stroke-opacity="0.85" />`;
-            coords.forEach(c => {
-              levelsSvgHTML += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.8" fill="${col}" opacity="0.9" />`;
-            });
-            labelX = coords[Math.floor(coords.length / 2)].x - 45;
-            labelY = Math.min(...coords.map(c => c.y)) - 14;
-          }
+
+          // Precompute neckline coordinates (and project past right shoulder for instant breakout clarity)
+          let nx1 = null, ny1 = null, nx2 = null, ny2 = null, extX = null, extY = null;
           if (pat.neckline && pat.neckline.length === 2) {
-            const nx1 = tsPat.timeToCoordinate(pat.neckline[0].time);
-            const ny1 = candleSeries.priceToCoordinate(pat.neckline[0].price);
-            const nx2 = tsPat.timeToCoordinate(pat.neckline[1].time);
-            const ny2 = candleSeries.priceToCoordinate(pat.neckline[1].price);
+            nx1 = tsPat.timeToCoordinate(pat.neckline[0].time);
+            ny1 = candleSeries.priceToCoordinate(pat.neckline[0].price);
+            nx2 = tsPat.timeToCoordinate(pat.neckline[1].time);
+            ny2 = candleSeries.priceToCoordinate(pat.neckline[1].price);
             if (nx1 !== null && ny1 !== null && nx2 !== null && ny2 !== null) {
-              levelsSvgHTML += `<line x1="${nx1.toFixed(1)}" y1="${ny1.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" stroke="${col}" stroke-width="1.1" stroke-dasharray="4,3" stroke-opacity="0.7" />`;
+              const dx = nx2 - nx1;
+              const lastPtX = coords.length ? coords[coords.length - 1].x : nx2;
+              const rightPad = Math.max(48, (lastPtX - nx2) + 42);
+              if (pat.kind === 'HS' || pat.kind === 'INV_HS') {
+                const slope = Math.abs(dx) > 1 ? ((ny2 - ny1) / dx) : 0;
+                // Keep neckline slightly angled but visually clean
+                const clampedSlope = Math.max(-0.45, Math.min(0.45, slope));
+                const startX = (coords.length ? coords[0].x : nx1) - 18;
+                extX = Math.min(plotRightX - 18, nx2 + rightPad);
+                const startY = ny1 + clampedSlope * (startX - nx1);
+                extY = ny1 + clampedSlope * (extX - nx1);
+                nx1 = startX;
+                ny1 = startY;
+              } else {
+                extX = Math.min(plotRightX - 18, Math.max(nx2, lastPtX + 26));
+                extY = ny2;
+              }
             }
+          }
+
+          if (coords.length >= 3) {
+            // 1. Shaded translucent silhouette polygon (makes H&S, Inv H&S, M, W instantly recognizable!)
+            if (ny1 !== null && extY !== null && coords.length === pat.points.length) {
+              const baseLineY = (x) => {
+                const span = extX - nx1;
+                return Math.abs(span) > 1 ? (ny1 + (extY - ny1) * ((x - nx1) / span)) : ny1;
+              };
+              const polyPts = [
+                `${coords[0].x.toFixed(1)},${baseLineY(coords[0].x).toFixed(1)}`,
+                ...coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`),
+                `${coords[coords.length - 1].x.toFixed(1)},${baseLineY(coords[coords.length - 1].x).toFixed(1)}`
+              ].join(' ');
+              levelsSvgHTML += `<polygon points="${polyPts}" fill="${fillCol}" stroke="none" />`;
+            }
+
+            // 2. Crisp dark casing + bright glowing pattern contour polyline
+            const ptsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            levelsSvgHTML += `<polyline points="${ptsStr}" fill="none" stroke="rgba(6, 9, 15, 0.85)" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round" />`;
+            levelsSvgHTML += `<polyline points="${ptsStr}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.96" />`;
+
+            // 3. Draw neckline extended cleanly across the full pattern + breakout zone with 'NL' tag
+            if (nx1 !== null && ny1 !== null && extX !== null && extY !== null) {
+              levelsSvgHTML += `<line x1="${nx1.toFixed(1)}" y1="${ny1.toFixed(1)}" x2="${extX.toFixed(1)}" y2="${extY.toFixed(1)}" stroke="rgba(6, 9, 15, 0.8)" stroke-width="3.2" stroke-dasharray="6,4" />`;
+              levelsSvgHTML += `<line x1="${nx1.toFixed(1)}" y1="${ny1.toFixed(1)}" x2="${extX.toFixed(1)}" y2="${extY.toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="6,4" stroke-opacity="0.92" />`;
+              const nlBx = Math.max(8, Math.min(plotRightX - 28, extX + 2));
+              const nlBy = Math.max(32, extY);
+              levelsSvgHTML += `
+                <g opacity="0.95">
+                  <rect x="${nlBx.toFixed(1)}" y="${(nlBy - 7).toFixed(1)}" width="22" height="14" rx="3" fill="rgba(8, 11, 17, 0.92)" stroke="${col}" stroke-width="0.9" />
+                  <text x="${(nlBx + 11).toFixed(1)}" y="${(nlBy + 2.8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="bold" fill="${col}">NL</text>
+                </g>
+              `;
+            }
+
+            // 4. Labeled pivot nodes (LS / H / RS for H&S & Inv H&S; T1 / T2 or B1 / B2 for Double Top/Bottom)
+            const pivotLabels = pat.kind === 'HS' ? ['LS', '', 'H', '', 'RS']
+              : (pat.kind === 'INV_HS' ? ['LS', '', 'H', '', 'RS']
+                : (pat.kind === 'DOUBLE_TOP' ? ['T1', '', 'T2']
+                  : (pat.kind === 'DOUBLE_BOTTOM' ? ['B1', '', 'B2'] : [])));
+            const isInverted = (pat.kind === 'INV_HS' || pat.kind === 'DOUBLE_BOTTOM');
+
+            coords.forEach((c, idx) => {
+              const pLbl = pivotLabels[idx] || '';
+              const r = pLbl ? 4.4 : 3.2;
+              levelsSvgHTML += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${(r + 1.4).toFixed(1)}" fill="rgba(6, 9, 15, 0.9)" />`;
+              levelsSvgHTML += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${pLbl ? col : '#0f172a'}" stroke="${col}" stroke-width="1.5" />`;
+              if (pLbl) {
+                const isHead = (pLbl === 'H');
+                const lw = pLbl.length * 6.2 + 8;
+                const lx = Math.max(6, Math.min(plotRightX - lw - 6, c.x - lw / 2));
+                const ly = isInverted ? (c.y + (isHead ? 18 : 15)) : (c.y - (isHead ? 20 : 17));
+                levelsSvgHTML += `
+                  <g opacity="0.96">
+                    <rect x="${lx.toFixed(1)}" y="${(ly - 8).toFixed(1)}" width="${lw.toFixed(1)}" height="14" rx="3" fill="rgba(8, 11, 17, 0.94)" stroke="${col}" stroke-width="${isHead ? '1.3' : '0.9'}" />
+                    <text x="${(lx + lw / 2).toFixed(1)}" y="${(ly + 1.8).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="${isHead ? '8.5' : '7.5'}" font-weight="bold" fill="${col}">${pLbl}</text>
+                  </g>
+                `;
+              }
+            });
+
+            labelX = coords[Math.floor(coords.length / 2)].x - 62;
+            labelY = isInverted ? (Math.max(...coords.map(c => c.y)) + 34) : (Math.min(...coords.map(c => c.y)) - 34);
           }
         } else if (pat.upper && pat.lower) {
           const ux1 = tsPat.timeToCoordinate(pat.upper[0].time), uy1 = candleSeries.priceToCoordinate(pat.upper[0].price);
@@ -2447,29 +2522,31 @@ window.DeltaLiveChart = (function() {
           if (ux1 !== null && uy1 !== null && ux2 !== null && uy2 !== null && lx1 !== null && ly1 !== null && lx2 !== null && ly2 !== null) {
             const poly = `${ux1.toFixed(1)},${uy1.toFixed(1)} ${ux2.toFixed(1)},${uy2.toFixed(1)} ${lx2.toFixed(1)},${ly2.toFixed(1)} ${lx1.toFixed(1)},${ly1.toFixed(1)}`;
             levelsSvgHTML += `<polygon points="${poly}" fill="${fillCol}" stroke="none" />`;
-            levelsSvgHTML += `<line x1="${ux1.toFixed(1)}" y1="${uy1.toFixed(1)}" x2="${ux2.toFixed(1)}" y2="${uy2.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-opacity="0.85" />`;
-            levelsSvgHTML += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="${col}" stroke-width="1.4" stroke-opacity="0.85" />`;
+            levelsSvgHTML += `<line x1="${ux1.toFixed(1)}" y1="${uy1.toFixed(1)}" x2="${ux2.toFixed(1)}" y2="${uy2.toFixed(1)}" stroke="rgba(6,9,15,0.8)" stroke-width="3.6" stroke-linecap="round" />`;
+            levelsSvgHTML += `<line x1="${ux1.toFixed(1)}" y1="${uy1.toFixed(1)}" x2="${ux2.toFixed(1)}" y2="${uy2.toFixed(1)}" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.95" />`;
+            levelsSvgHTML += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="rgba(6,9,15,0.8)" stroke-width="3.6" stroke-linecap="round" />`;
+            levelsSvgHTML += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="${col}" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.95" />`;
             if (pat.pole && pat.pole.length === 2) {
               const px1 = tsPat.timeToCoordinate(pat.pole[0].time), py1 = candleSeries.priceToCoordinate(pat.pole[0].price);
               const px2 = tsPat.timeToCoordinate(pat.pole[1].time), py2 = candleSeries.priceToCoordinate(pat.pole[1].price);
               if (px1 !== null && py1 !== null && px2 !== null && py2 !== null) {
-                levelsSvgHTML += `<line x1="${px1.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${px2.toFixed(1)}" y2="${py2.toFixed(1)}" stroke="${col}" stroke-width="1.8" stroke-dasharray="3,2" stroke-opacity="0.85" />`;
+                levelsSvgHTML += `<line x1="${px1.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${px2.toFixed(1)}" y2="${py2.toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-dasharray="4,3" stroke-opacity="0.9" />`;
               }
             }
-            labelX = (ux1 + ux2) / 2 - 42;
-            labelY = Math.min(uy1, uy2) - 14;
+            labelX = (ux1 + ux2) / 2 - 58;
+            labelY = Math.min(uy1, uy2) - 18;
           }
         }
 
         if (labelX !== null && labelY !== null) {
-          const badgeTxt = `${pat.name} · ${pat.bias}`;
-          const bw = Math.round(badgeTxt.length * 5.3 + 12);
+          const badgeTxt = `${pat.name.toUpperCase()} · ${pat.bias} ${biasArrow}`;
+          const bw = Math.round(badgeTxt.length * 5.8 + 16);
           const bx = Math.max(8, Math.min(plotRightX - bw - 8, labelX));
-          const by = Math.max(34, labelY);
+          const by = Math.max(36, labelY);
           levelsSvgHTML += `
-            <g opacity="0.92">
-              <rect x="${bx.toFixed(1)}" y="${(by - 8).toFixed(1)}" width="${bw}" height="15" rx="3" fill="rgba(8, 11, 17, 0.88)" stroke="${col}" stroke-width="0.85" />
-              <text x="${(bx + 6).toFixed(1)}" y="${(by + 2.5).toFixed(1)}" font-family="monospace" font-size="8" font-weight="bold" fill="${col}">${badgeTxt}</text>
+            <g opacity="0.97">
+              <rect x="${bx.toFixed(1)}" y="${(by - 9).toFixed(1)}" width="${bw}" height="17" rx="4" fill="rgba(8, 11, 17, 0.94)" stroke="${col}" stroke-width="1.2" />
+              <text x="${(bx + bw / 2).toFixed(1)}" y="${(by + 2.5).toFixed(1)}" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="bold" fill="${col}">${badgeTxt}</text>
             </g>
           `;
         }
