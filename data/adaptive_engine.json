@@ -18,10 +18,10 @@
     }
   },
   "stats": {
-    "total_reviewed": 19,
+    "total_reviewed": 20,
     "wins": 7,
     "losses": 9,
-    "timeouts": 3,
+    "timeouts": 4,
     "streak": 0
   },
   "setup_stats": {
@@ -38,7 +38,7 @@
     "SR_BOUNCE": {
       "wins": 2,
       "losses": 1,
-      "timeouts": 0
+      "timeouts": 1
     },
     "EMA21_PB": {
       "wins": 0,
@@ -85,10 +85,24 @@
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 1,
       "losses": 2,
-      "timeouts": 0
+      "timeouts": 1
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:01 AM \u00b7 21 Dec 2026 IST",
+      "trade_id": "cloud_eth_v24_sr_long_1797785100",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "SR_BOUNCE",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in New York Session (19:00 - 02:30 IST) (ADX 28.0, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 28.0,
+      "rvol": 1.13
+    },
     {
       "time_ist": "02:31 PM \u00b7 20 Dec 2026 IST",
       "trade_id": "cloud_eth_v24_tl_long_1797736500",
@@ -356,5 +370,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-20T09:01:20.473048+00:00"
+  "updated_at": "2026-12-20T22:31:15.957781+00:00"
 }

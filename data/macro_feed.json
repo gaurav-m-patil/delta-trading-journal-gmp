@@ -1,59 +1,17 @@
 {
-  "generated_at": "2026-12-20T22:16:54.311282+00:00",
-  "generated_ts": 1797805013,
-  "upcoming": [
-    {
-      "title": "CB Consumer Confidence",
-      "impact": "MEDIUM",
-      "ts": 1797951600,
-      "dateIst": "Tue 22 Dec",
-      "timeIst": "8:30 PM IST",
-      "forecast": "101.6",
-      "previous": "103.3",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Core PCE Price Index m/m",
-      "impact": "HIGH",
-      "ts": 1798032600,
-      "dateIst": "Wed 23 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Final GDP q/q",
-      "impact": "HIGH",
-      "ts": 1798032600,
-      "dateIst": "Wed 23 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "4.3%",
-      "previous": "4.3%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    },
-    {
-      "title": "Final GDP Price Index q/q",
-      "impact": "MEDIUM",
-      "ts": 1798032600,
-      "dateIst": "Wed 23 Dec",
-      "timeIst": "7:00 PM IST",
-      "forecast": "1.9%",
-      "previous": "1.9%",
-      "actual": "",
-      "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
+  "generated_at": "2026-12-20T22:31:14.185122+00:00",
+  "generated_ts": 1797805873,
+  "upcoming": [],
   "past": [],
   "wire": {
     "crypto": [
+      {
+        "title": "U.S. Senate confirms SEC, CFTC nominees who will have say over crypto rules",
+        "url": "https://www.coindesk.com/policy/2026/12/20/u-s-senate-confirms-sec-cftc-nominees-who-will-have-say-over-crypto-rules",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1797805287
+      },
       {
         "title": "Auditor downgraded pricing flaw 5 months before it cost Hylo depositors $9.9 million",
         "url": "https://www.coindesk.com/business/2026/12/19/auditor-downgraded-pricing-flaw-5-months-before-it-cost-hylo-depositors-usd9-9-million",
@@ -102,13 +60,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1797596560
-      },
-      {
-        "title": "Live updates: Bitcoin pulls off worst levels as stocks move higher",
-        "url": "https://www.coindesk.com/tech/2026/12/18/live-updates-bitcoin-slips-to-usd44-000-as-tech-stocks-hold-most-of-thursday-s-gains",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1797590266
       }
     ],
     "macro": [
