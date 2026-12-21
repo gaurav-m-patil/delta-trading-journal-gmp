@@ -2,12 +2,67 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": null
+    "XAUT": {
+      "id": "champ_xaut_macd_long_1797828300",
+      "name": "XAUT Scalp MACD + SMC Footprint (90m Max) [LIQ_SWEEP]",
+      "asset": "XAUT",
+      "direction": "LONG",
+      "time": 1797828300,
+      "entry": 3654.63,
+      "sl": 3647.32,
+      "tp1": 3665.59,
+      "tp": 3672.9,
+      "slDist": 7.31,
+      "targetDist": 18.27,
+      "rr": "1:2.50",
+      "rrRatio": 2.5,
+      "max_hold_bars": 6,
+      "recommended_expiry_hrs": 12.0,
+      "adx": 28.0,
+      "rvol": 1.65,
+      "smc_tags": [
+        "LIQ_SWEEP"
+      ],
+      "skipped": false,
+      "isEstimation": false,
+      "champion": true,
+      "expiry_ts": 1797868800,
+      "option": {
+        "symbol": "C-XAUT-3660-211226",
+        "strike": 3660.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
+        "mark_price": 11.3,
+        "buy_zone": "$11.0 - $11.5",
+        "tp1_price": 16.6,
+        "tp1_pct": "+46.9%",
+        "tp1_pct_val": 46.9,
+        "target_price": 20.7,
+        "target_pct": "+83.2%",
+        "stop_price": 8.0,
+        "stop_pct": "-29.2%",
+        "stop_pct_val": -29.2,
+        "eff_delta": 0.43,
+        "mark_iv": 28.0,
+        "iv_rating": "FAIR (IV 28.0% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 10.98,
+        "expiry_ts": 1797868800
+      },
+      "session": {
+        "name": "Asia Session (05:30 - 13:30 IST)",
+        "code": "ASIA",
+        "flag": "\ud83c\udf10",
+        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
+        "tp_bias": "Scalp Focus (TP1 priority)"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 11.3
+    }
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-21",
-    "trades_given": 1,
+    "trades_given": 2,
     "wins": 0,
     "losses": 0
   },
@@ -423,7 +478,7 @@
   "last_trade_direction": "SHORT",
   "last_trade_time_BTC": 1797607600,
   "last_trade_direction_BTC": "SHORT",
-  "last_alerted_trade_id_XAUT": "champ_xaut_macd_long_1797807600",
-  "last_trade_time_XAUT": 1797812228,
+  "last_alerted_trade_id_XAUT": "champ_xaut_macd_long_1797828300",
+  "last_trade_time_XAUT": 1797829274,
   "last_trade_direction_XAUT": "LONG"
 }
