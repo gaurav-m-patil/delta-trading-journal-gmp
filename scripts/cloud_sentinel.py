@@ -1820,11 +1820,11 @@ ENABLE_CHAMPION_MODE = True
 
 ASSET_CHAMPION_CONFIGS = {
     "BTC": {
-        "tf": "15m", "hrs_exp": 12.0, "kind": "ST_7_2.0", "st_p": 7, "st_m": 2.0,
-        "adx_min": 25.0, "rvol_min": 1.2, "htf": False, "ema50_only": False, "ema50_200": False,
+        "tf": "15m", "hrs_exp": 12.0, "kind": "RSI_MA_STOCH",
+        "adx_min": 0.0, "rvol_min": 0.0, "htf": False, "ema50_only": False, "ema50_200": False,
         "smc_required": True, "clean_candle": False,
-        "sl_m": 1.25, "tp1_m": 1.5, "tp2_m": 3.75, "max_bars": 6,
-        "label": "BTC Scalp ST(7,2) + SMC Footprint (90m Max)"
+        "sl_m": 1.5, "tp1_m": 1.5, "tp2_m": 4.5, "max_bars": 16,
+        "label": "BTC Book RSI+MA+Stoch + SMC Footprint (4h Max)"
     },
     "ETH": {
         "tf": "15m", "hrs_exp": 12.0, "kind": "KELT_1.5", "kelt_mult": 1.5,
@@ -2107,7 +2107,24 @@ def evaluate_champion_setup(candles, asset="BTC"):
 
     direction = None
     kind = cfg["kind"]
-    if kind == "KELT_1.5":
+    if kind == "RSI_MA_STOCH":
+        # Sofien Kaabar Structured RSI+MA+Stochastic:
+        # LONG:  Close > SMA100, RSI(14) < 45, Stoch(14) crosses above 25
+        # SHORT: Close < SMA100, RSI(14) > 55, Stoch(14) crosses below 75
+        if n >= 102:
+            sma100_last = sum(closes[-100:]) / 100.0
+            rsi_val = _calc_rsi_last(closes, 14)
+            def _stoch_at(end_idx):
+                lo_w = min(lows[end_idx - 13:end_idx + 1])
+                hi_w = max(highs[end_idx - 13:end_idx + 1])
+                return 100.0 * (closes[end_idx] - lo_w) / max(hi_w - lo_w, 1e-12)
+            st_now = _stoch_at(n - 1)
+            st_prev = _stoch_at(n - 2)
+            if last_c > sma100_last and rsi_val < 45.0 and st_now > 25.0 and st_prev <= 25.0:
+                direction = "LONG"
+            elif last_c < sma100_last and rsi_val > 55.0 and st_now < 75.0 and st_prev >= 75.0:
+                direction = "SHORT"
+    elif kind == "KELT_1.5":
         ema20 = _calc_ema_series(closes, 20)
         km = float(cfg.get("kelt_mult", 1.5))
         if n >= 2:

@@ -19,15 +19,17 @@ class TestSmcConfluenceScalp(unittest.TestCase):
             cfg = cs.ASSET_CHAMPION_CONFIGS[asset]
             self.assertEqual(cfg["tf"], "15m")
             self.assertEqual(cfg["hrs_exp"], 12.0)
-            self.assertEqual(cfg["max_bars"], 6)  # 90 minutes max
             self.assertTrue(cfg["smc_required"])
-        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["kind"], "ST_7_2.0")
-        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["adx_min"], 25.0)
-        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["rvol_min"], 1.2)
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["kind"], "RSI_MA_STOCH")
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["max_bars"], 16)  # 4h max
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["adx_min"], 0.0)
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["BTC"]["rvol_min"], 0.0)
         self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["ETH"]["kind"], "KELT_1.5")
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["ETH"]["max_bars"], 6)   # 90m max
         self.assertTrue(cs.ASSET_CHAMPION_CONFIGS["ETH"]["ema50_200"])
         self.assertTrue(cs.ASSET_CHAMPION_CONFIGS["ETH"]["clean_candle"])
         self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["XAUT"]["kind"], "MACD")
+        self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["XAUT"]["max_bars"], 6)  # 90m max
         self.assertTrue(cs.ASSET_CHAMPION_CONFIGS["XAUT"]["ema50_only"])
 
     def test_is_clean_candle_long_and_short(self):
@@ -139,7 +141,8 @@ class TestSmcConfluenceScalp(unittest.TestCase):
                     found = setup
                     break
             self.assertIsNotNone(found, f"Expected at least one SMC scalp signal for {asset}")
-            self.assertEqual(found["max_hold_bars"], 6)
+            expected_max = 16 if asset == "BTC" else 6
+            self.assertEqual(found["max_hold_bars"], expected_max)
             self.assertTrue(found["champion"])
             self.assertFalse(found["isEstimation"])
             self.assertTrue(len(found["smc_tags"]) >= 1)
