@@ -2816,19 +2816,28 @@ window.DeltaLiveChart = (function() {
         const sign = kAsset.projected_move_pct >= 0 ? '+' : '';
         const precK = (activeAsset === 'ETH' || activeAsset === 'XAUT') ? 2 : 0;
         const projCloseFmt = Number(kAsset.projected_close).toLocaleString(undefined, { minimumFractionDigits: precK, maximumFractionDigits: precK });
-        let accText = 'Track Record: Collecting 4h samples';
+        const isMobK = containerWidth < 520;
+        let accText = isMobK ? 'Collecting 4h samples' : 'Track Record: Collecting 4h samples';
         if (kAcc && kAcc.total_evaluated > 0) {
-          const lastV = kAcc.last_verdict ? ` · Last: ${kAcc.last_verdict.verdict === 'HIT' ? '✅ HIT' : '❌ MISS'}` : '';
-          accText = `Track Record: ${kAcc.direction_accuracy_pct}% Dir (${kAcc.direction_hits}/${kAcc.total_evaluated}) · Range ${kAcc.range_accuracy_pct}%${lastV}`;
+          if (isMobK) {
+            const lastV = kAcc.last_verdict ? ` · ${kAcc.last_verdict.verdict === 'HIT' ? '✅ HIT' : '❌ MISS'}` : '';
+            accText = `Dir ${kAcc.direction_accuracy_pct}% (${kAcc.direction_hits}/${kAcc.total_evaluated}) · Rng ${kAcc.range_accuracy_pct}%${lastV}`;
+          } else {
+            const lastV = kAcc.last_verdict ? ` · Last: ${kAcc.last_verdict.verdict === 'HIT' ? '✅ HIT' : '❌ MISS'}` : '';
+            accText = `Track Record: ${kAcc.direction_accuracy_pct}% Dir (${kAcc.direction_hits}/${kAcc.total_evaluated}) · Range ${kAcc.range_accuracy_pct}%${lastV}`;
+          }
         }
-        const pillW = 290;
-        const pillX = Math.max(12, containerWidth - pillW - 76);
-        const pillY = 38;
+        const pillW = isMobK ? Math.max(180, Math.min(248, containerWidth - 82)) : 290;
+        const pillX = isMobK ? 8 : Math.max(12, containerWidth - pillW - 76);
+        const pillY = isMobK ? 54 : 38;
+        const pillH = isMobK ? 30 : 34;
+        const headFs = isMobK ? '8.5' : '9.5';
+        const subFs = isMobK ? '7.5' : '8.5';
         kronosSvgHTML += `
           <g font-family="-apple-system, BlinkMacSystemFont, monospace">
-            <rect x="${pillX}" y="${pillY}" width="${pillW}" height="34" fill="rgba(11, 15, 25, 0.90)" stroke="rgba(168, 85, 247, 0.55)" stroke-width="1" rx="6" />
-            <text x="${pillX + 8}" y="${pillY + 13}" font-size="9.5" font-weight="bold" fill="${biasColor}">🔮 KRONOS ${kAsset.horizon_hours || 4}H: ${kAsset.bias} (${sign}${kAsset.projected_move_pct}%) → $${projCloseFmt}</text>
-            <text x="${pillX + 8}" y="${pillY + 26}" font-size="8.5" fill="#cbd5e1">${accText}</text>
+            <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" fill="rgba(11, 15, 25, 0.92)" stroke="rgba(168, 85, 247, 0.55)" stroke-width="1" rx="5" />
+            <text x="${pillX + 7}" y="${pillY + (isMobK ? 11.5 : 13)}" font-size="${headFs}" font-weight="bold" fill="${biasColor}">🔮 KRONOS ${kAsset.horizon_hours || 4}H: ${kAsset.bias} (${sign}${kAsset.projected_move_pct}%) → $${projCloseFmt}</text>
+            <text x="${pillX + 7}" y="${pillY + (isMobK ? 23.5 : 26)}" font-size="${subFs}" fill="#cbd5e1">${accText}</text>
           </g>
         `;
       }
@@ -2877,7 +2886,7 @@ window.DeltaLiveChart = (function() {
       if (tpEl) tpEl.innerText = "Auto-Target";
 
       const slEl = document.getElementById('ptSl');
-      if (slEl) slEl.innerText = "-30% Risk Cap";
+      if (slEl) slEl.innerText = "Dynamic BS";
 
       const rrEl = document.getElementById('ptRR');
       if (rrEl) rrEl.innerText = "1 : 2.0+";
