@@ -1,62 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "champ_eth_kelt_1.5_short_1797857100",
-      "name": "ETH Scalp Keltner(1.5) + SMC + Clean Candle (90m Max) [BOS]",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797857100,
-      "entry": 1486.75,
-      "sl": 1494.0,
-      "tp1": 1478.04,
-      "tp": 1464.99,
-      "slDist": 7.25,
-      "targetDist": 21.76,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 6,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 40.0,
-      "rvol": 1.28,
-      "smc_tags": [
-        "BOS"
-      ],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "expiry_ts": 1797940800,
-      "option": {
-        "symbol": "P-ETH-1480-221226",
-        "strike": 1480.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
-        "mark_price": 19.2,
-        "buy_zone": "$19.1 - $19.4",
-        "tp1_price": 23.0,
-        "tp1_pct": "+19.8%",
-        "tp1_pct_val": 19.8,
-        "target_price": 29.7,
-        "target_pct": "+54.7%",
-        "stop_price": 16.0,
-        "stop_pct": "-16.7%",
-        "stop_pct_val": -16.7,
-        "eff_delta": 0.43,
-        "mark_iv": 78.0,
-        "iv_rating": "ELEVATED (IV 78.0% \u00b7 Scalp Focus)",
-        "iv_badge": "\ud83d\udd34 ELEVATED",
-        "hours_to_expiry": 22.98,
-        "expiry_ts": 1797940800
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 19.2
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -86,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 26,
+      "total_reviewed": 27,
       "wins": 8,
       "losses": 10,
-      "timeouts": 8,
-      "streak": 1
+      "timeouts": 9,
+      "streak": 0
     },
     "setup_stats": {
       "DISP_OB": {
@@ -111,7 +56,7 @@
       "EMA21_PB": {
         "wins": 1,
         "losses": 2,
-        "timeouts": 4
+        "timeouts": 5
       },
       "TL_BOUNCE": {
         "wins": 1,
@@ -148,7 +93,7 @@
       "London Session (13:30 - 19:00 IST)": {
         "wins": 4,
         "losses": 3,
-        "timeouts": 2
+        "timeouts": 3
       },
       "New York Session (19:00 - 02:30 IST)": {
         "wins": 1,
@@ -157,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "07:31 PM \u00b7 21 Dec 2026 IST",
+        "trade_id": "champ_eth_kelt_1.5_short_1797857100",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "TIMEOUT",
+        "root_cause": "THETA_CONSOLIDATION",
+        "lesson": "Stalled in London Session (13:30 - 19:00 IST) (ADX 40.0, MC 0.0%); gates held at backtested defaults.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 40.0,
+        "rvol": 1.28
+      },
       {
         "time_ist": "03:44 PM \u00b7 21 Dec 2026 IST",
         "trade_id": "champ_btc_st_7_2.0_short_1797840900",
@@ -522,11 +481,11 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-21T10:14:36.734950+00:00"
+    "updated_at": "2026-12-21T14:01:21.368782+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_short_1797857100",
-  "last_trade_time_ETH": 1797858088,
+  "last_trade_time_ETH": 1797861681,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "champ_btc_st_7_2.0_short_1797840900",
   "last_alerted_trade_id": "champ_btc_st_7_2.0_short_1797840900",

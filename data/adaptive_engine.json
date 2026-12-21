@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 26,
+    "total_reviewed": 27,
     "wins": 8,
     "losses": 10,
-    "timeouts": 8,
-    "streak": 1
+    "timeouts": 9,
+    "streak": 0
   },
   "setup_stats": {
     "DISP_OB": {
@@ -43,7 +43,7 @@
     "EMA21_PB": {
       "wins": 1,
       "losses": 2,
-      "timeouts": 4
+      "timeouts": 5
     },
     "TL_BOUNCE": {
       "wins": 1,
@@ -80,7 +80,7 @@
     "London Session (13:30 - 19:00 IST)": {
       "wins": 4,
       "losses": 3,
-      "timeouts": 2
+      "timeouts": 3
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 1,
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:31 PM \u00b7 21 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_short_1797857100",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in London Session (13:30 - 19:00 IST) (ADX 40.0, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 40.0,
+      "rvol": 1.28
+    },
     {
       "time_ist": "03:44 PM \u00b7 21 Dec 2026 IST",
       "trade_id": "champ_btc_st_7_2.0_short_1797840900",
@@ -454,5 +468,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-21T10:14:36.734950+00:00"
+  "updated_at": "2026-12-21T14:01:21.368782+00:00"
 }
