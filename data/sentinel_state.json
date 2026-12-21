@@ -7,7 +7,7 @@
       "direction": "SHORT",
       "time": 1797840900,
       "entry": 45572.0,
-      "sl": 45801.0,
+      "sl": 45538.0,
       "tp1": 45297.0,
       "tp": 44884.0,
       "slDist": 229.0,
@@ -54,9 +54,68 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 618.8
+      "optionEntryLockedMark": 618.8,
+      "barsHeld": 4,
+      "reached_tp1": true,
+      "trailed_stop": 45538.0
     },
-    "ETH": null,
+    "ETH": {
+      "id": "champ_eth_kelt_1.5_short_1797842700",
+      "name": "ETH Scalp Keltner(1.5) + SMC + Clean Candle (90m Max) [BOS+LIQ_SWEEP]",
+      "asset": "ETH",
+      "direction": "SHORT",
+      "time": 1797842700,
+      "entry": 1489.65,
+      "sl": 1500.21,
+      "tp1": 1476.97,
+      "tp": 1457.96,
+      "slDist": 10.56,
+      "targetDist": 31.69,
+      "rr": "1:3.00",
+      "rrRatio": 3.0,
+      "max_hold_bars": 6,
+      "recommended_expiry_hrs": 12.0,
+      "adx": 28.2,
+      "rvol": 2.57,
+      "smc_tags": [
+        "BOS",
+        "LIQ_SWEEP"
+      ],
+      "skipped": false,
+      "isEstimation": false,
+      "champion": true,
+      "expiry_ts": 1797940800,
+      "option": {
+        "symbol": "P-ETH-1480-221226",
+        "strike": 1480.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.41)",
+        "mark_price": 19.6,
+        "buy_zone": "$19.5 - $19.9",
+        "tp1_price": 25.1,
+        "tp1_pct": "+28.1%",
+        "tp1_pct_val": 28.1,
+        "target_price": 35.4,
+        "target_pct": "+80.6%",
+        "stop_price": 15.4,
+        "stop_pct": "-21.4%",
+        "stop_pct_val": -21.4,
+        "eff_delta": 0.41,
+        "mark_iv": 77.3,
+        "iv_rating": "ELEVATED (IV 77.3% \u00b7 Scalp Focus)",
+        "iv_badge": "\ud83d\udd34 ELEVATED",
+        "hours_to_expiry": 26.97,
+        "expiry_ts": 1797940800
+      },
+      "session": {
+        "name": "London Session (13:30 - 19:00 IST)",
+        "code": "LONDON",
+        "flag": "\u26a1",
+        "volatility": "High (Breakout & Liquidity Expansion)",
+        "tp_bias": "Structural Runner Expansion"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 19.6
+    },
     "XAUT": null
   },
   "active_trade": {
@@ -66,7 +125,7 @@
     "direction": "SHORT",
     "time": 1797840900,
     "entry": 45572.0,
-    "sl": 45801.0,
+    "sl": 45538.0,
     "tp1": 45297.0,
     "tp": 44884.0,
     "slDist": 229.0,
@@ -113,11 +172,14 @@
       "tp_bias": "Structural Runner Expansion"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 618.8
+    "optionEntryLockedMark": 618.8,
+    "barsHeld": 4,
+    "reached_tp1": true,
+    "trailed_stop": 45538.0
   },
   "daily_counts": {
     "date": "2026-12-21",
-    "trades_given": 4,
+    "trades_given": 5,
     "wins": 0,
     "losses": 1
   },
@@ -552,8 +614,8 @@
     "updated_at": "2026-12-21T07:31:07.567307+00:00"
   },
   "telegram_handshake_sent": true,
-  "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_short_1797823800",
-  "last_trade_time_ETH": 1797828302,
+  "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_short_1797842700",
+  "last_trade_time_ETH": 1797843692,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "champ_btc_st_7_2.0_short_1797840900",
   "last_alerted_trade_id": "champ_btc_st_7_2.0_short_1797840900",
