@@ -7,7 +7,7 @@
       "direction": "SHORT",
       "time": 1797840900,
       "entry": 45572.0,
-      "sl": 45538.0,
+      "sl": 45297.0,
       "tp1": 45297.0,
       "tp": 44884.0,
       "slDist": 229.0,
@@ -57,7 +57,8 @@
       "optionEntryLockedMark": 618.8,
       "barsHeld": 8,
       "reached_tp1": true,
-      "trailed_stop": 45538.0
+      "trailed_stop": 45297.0,
+      "locked_tier2": true
     },
     "ETH": null,
     "XAUT": null
@@ -69,7 +70,7 @@
     "direction": "SHORT",
     "time": 1797840900,
     "entry": 45572.0,
-    "sl": 45538.0,
+    "sl": 45297.0,
     "tp1": 45297.0,
     "tp": 44884.0,
     "slDist": 229.0,
@@ -117,9 +118,10 @@
     },
     "outcome": "ACTIVE",
     "optionEntryLockedMark": 618.8,
-    "barsHeld": 4,
+    "barsHeld": 8,
     "reached_tp1": true,
-    "trailed_stop": 45538.0
+    "trailed_stop": 45297.0,
+    "locked_tier2": true
   },
   "daily_counts": {
     "date": "2026-12-21",
