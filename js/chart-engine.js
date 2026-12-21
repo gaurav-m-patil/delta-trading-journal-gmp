@@ -1230,8 +1230,8 @@ window.DeltaLiveChart = (function() {
         borderColor: '#1e293b',
         autoScale: true,
         scaleMargins: {
-          top: 0.06,
-          bottom: 0.12 // Optimal 12% margin so price scale stays calibrated to 100-step ticks (e.g. 64500, 64600...)
+          top: (typeof window !== 'undefined' && window.innerWidth < 640) ? 0.14 : 0.06,
+          bottom: (typeof window !== 'undefined' && window.innerWidth < 640) ? 0.22 : 0.12
         }
       }
     });
@@ -1271,8 +1271,8 @@ window.DeltaLiveChart = (function() {
     // Ensure candle price scale margins match rightPriceScale
     candleSeries.priceScale().applyOptions({
       scaleMargins: {
-        top: 0.06,
-        bottom: 0.12
+        top: (typeof window !== 'undefined' && window.innerWidth < 640) ? 0.14 : 0.06,
+        bottom: (typeof window !== 'undefined' && window.innerWidth < 640) ? 0.22 : 0.12
       }
     });
 
@@ -1287,7 +1287,7 @@ window.DeltaLiveChart = (function() {
     // Pin volume histogram strictly to bottom 15% (0.85 to 1.0)
     volumeSeries.priceScale().applyOptions({
       scaleMargins: {
-        top: 0.85,
+        top: (typeof window !== 'undefined' && window.innerWidth < 640) ? 0.80 : 0.85,
         bottom: 0
       }
     });
@@ -2704,7 +2704,8 @@ window.DeltaLiveChart = (function() {
 
         if (activeOverlays.depth) {
           const rightEdge = plotRightX;
-          const maxBarW = 88;
+          const isMobileDepth = containerW < 520;
+          const maxBarW = isMobileDepth ? 38 : 88;
           const binPx = 8;
           const buckets = new Map();
 
@@ -2771,7 +2772,14 @@ window.DeltaLiveChart = (function() {
                 ctx.strokeRect(x, b.y - 3, w, 6.5);
                 ctx.fillStyle = stroke;
                 const szTxt = l2Dom >= 1000 ? `${(l2Dom / 1000).toFixed(1)}k` : `${Math.round(l2Dom)}`;
-                ctx.fillText(szTxt, x - 4, b.y + 3);
+                if (isMobileDepth) {
+                  ctx.fillStyle = 'rgba(5, 7, 11, 0.85)';
+                  ctx.fillText(szTxt, rightEdge - 1, b.y + 3.5);
+                  ctx.fillStyle = stroke;
+                  ctx.fillText(szTxt, rightEdge - 2, b.y + 3);
+                } else {
+                  ctx.fillText(szTxt, x - 4, b.y + 3);
+                }
               }
             }
           }
