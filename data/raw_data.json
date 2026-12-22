@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 08:54:38 UTC",
+  "generated_at": "2026-12-22 09:40:49 UTC",
   "wallet_txs": [
     {
       "balance": "8.91150383",
@@ -21,6 +21,90 @@
     }
   ],
   "orders": [
+    {
+      "created_at": "2026-12-22T09:38:28.137905Z",
+      "state": "closed",
+      "mmp": "disabled",
+      "unfilled_size": 0,
+      "bracket_order": null,
+      "meta_data": {
+        "cashflow": "-104.67",
+        "ip": "2404:bd00:3:d736:208d:19a1:20c8:a8bc",
+        "net_pnl": "-4.32287100",
+        "order_source": "place_order",
+        "otc": false,
+        "pnl": "0",
+        "source": "desktop"
+      },
+      "cancellation_reason": null,
+      "quote_size": null,
+      "product_id": 172557,
+      "time_in_force": "gtc",
+      "side": "buy",
+      "options_premium_cap": "0.035",
+      "average_fill_price": "45",
+      "stop_trigger_method": null,
+      "paid_commission": "4.322871",
+      "stop_price": null,
+      "product_symbol": "P-BTC-45000-221226",
+      "bracket_take_profit_price": null,
+      "credits_used": "0",
+      "product": {
+        "id": 172557,
+        "symbol": "P-BTC-45000-221226",
+        "tick_size": "0.1",
+        "quoting_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "underlying_asset": {
+          "symbol": "BTC",
+          "precision": 8,
+          "minimum_precision": 4
+        },
+        "contract_type": "put_options",
+        "contract_value": "0.001",
+        "notional_type": "vanilla",
+        "settling_asset": {
+          "symbol": "USD",
+          "precision": 8,
+          "minimum_precision": 2
+        },
+        "spot_index": {
+          "symbol": ".DEXBTUSD"
+        },
+        "contract_unit_currency": "BTC"
+      },
+      "client_order_id": null,
+      "fee_reason": null,
+      "bracket_take_profit_limit_price": null,
+      "trail_amount": null,
+      "options_index_price": "45383.2",
+      "commission": "0",
+      "updated_at": "2026-12-22T09:39:33.782110Z",
+      "final_fee": "4.322871",
+      "post_offers_fee_rate": "0.0001",
+      "bracket_stop_loss_limit_price": null,
+      "bracket_stop_loss_price": null,
+      "referral_fee_discount": null,
+      "gst_rate": "0.18",
+      "actual_fee_rate": "0.0001",
+      "bracket_trail_amount": null,
+      "limit_price": "45",
+      "size": 2326,
+      "options_premium_amount": "3.66345",
+      "fee_by_voucher": "0",
+      "stop_order_type": null,
+      "reduce_only": false,
+      "fees_calculated": "4.322871",
+      "user_id": 27404882,
+      "id": 1802517590,
+      "scalper_size": "0",
+      "applied_fee_rate": "0.0001",
+      "margin_mode": "isolated",
+      "order_type": "limit_order"
+    },
     {
       "fees_calculated": "6.1303242",
       "bracket_stop_loss_price": null,
