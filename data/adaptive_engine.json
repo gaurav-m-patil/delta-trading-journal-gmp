@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 28,
+    "total_reviewed": 29,
     "wins": 8,
     "losses": 11,
-    "timeouts": 9,
-    "streak": -1
+    "timeouts": 10,
+    "streak": 0
   },
   "setup_stats": {
     "DISP_OB": {
@@ -43,7 +43,7 @@
     "EMA21_PB": {
       "wins": 1,
       "losses": 3,
-      "timeouts": 5
+      "timeouts": 6
     },
     "TL_BOUNCE": {
       "wins": 1,
@@ -75,7 +75,7 @@
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 2,
       "losses": 5,
-      "timeouts": 4
+      "timeouts": 5
     },
     "London Session (13:30 - 19:00 IST)": {
       "wins": 4,
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "12:01 PM \u00b7 22 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_short_1797916500",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 26.7, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 26.7,
+      "rvol": 3.06
+    },
     {
       "time_ist": "08:32 PM \u00b7 21 Dec 2026 IST",
       "trade_id": "champ_eth_kelt_1.5_short_1797863400",
@@ -482,5 +496,5 @@
       "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-21T15:02:56.967873+00:00"
+  "updated_at": "2026-12-22T06:31:11.099453+00:00"
 }

@@ -1,63 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "champ_eth_kelt_1.5_short_1797916500",
-      "name": "ETH Scalp Keltner(1.5) + SMC + Clean Candle (90m Max) [BOS+LIQ_SWEEP]",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1797916500,
-      "entry": 1468.6,
-      "sl": 1480.86,
-      "tp1": 1453.89,
-      "tp": 1431.82,
-      "slDist": 12.26,
-      "targetDist": 36.78,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 6,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 26.7,
-      "rvol": 3.06,
-      "smc_tags": [
-        "BOS",
-        "LIQ_SWEEP"
-      ],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "expiry_ts": 1797940800,
-      "option": {
-        "symbol": "P-ETH-1460-221226",
-        "strike": 1460.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.40)",
-        "mark_price": 8.3,
-        "buy_zone": "$7.6 - $8.3",
-        "tp1_price": 15.7,
-        "tp1_pct": "+89.2%",
-        "tp1_pct_val": 89.2,
-        "target_price": 32.6,
-        "target_pct": "+292.8%",
-        "stop_price": 3.8,
-        "stop_pct": "-54.2%",
-        "stop_pct_val": -54.2,
-        "eff_delta": 0.4,
-        "mark_iv": 68.7,
-        "iv_rating": "FAIR (IV 68.7% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 6.48,
-        "expiry_ts": 1797940800
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 8.3
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -87,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 28,
+      "total_reviewed": 29,
       "wins": 8,
       "losses": 11,
-      "timeouts": 9,
-      "streak": -1
+      "timeouts": 10,
+      "streak": 0
     },
     "setup_stats": {
       "DISP_OB": {
@@ -112,7 +56,7 @@
       "EMA21_PB": {
         "wins": 1,
         "losses": 3,
-        "timeouts": 5
+        "timeouts": 6
       },
       "TL_BOUNCE": {
         "wins": 1,
@@ -144,7 +88,7 @@
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 2,
         "losses": 5,
-        "timeouts": 4
+        "timeouts": 5
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 4,
@@ -158,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "12:01 PM \u00b7 22 Dec 2026 IST",
+        "trade_id": "champ_eth_kelt_1.5_short_1797916500",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "TIMEOUT",
+        "root_cause": "THETA_CONSOLIDATION",
+        "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 26.7, MC 0.0%); gates held at backtested defaults.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 26.7,
+        "rvol": 3.06
+      },
       {
         "time_ist": "08:32 PM \u00b7 21 Dec 2026 IST",
         "trade_id": "champ_eth_kelt_1.5_short_1797863400",
@@ -551,11 +509,11 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-21T15:02:56.967873+00:00"
+    "updated_at": "2026-12-22T06:31:11.099453+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_short_1797916500",
-  "last_trade_time_ETH": 1797917473,
+  "last_trade_time_ETH": 1797921071,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "champ_btc_rsi_ma_stoch_short_1797894000",
   "last_alerted_trade_id": "champ_btc_rsi_ma_stoch_short_1797894000",
