@@ -1,132 +1,14 @@
 {
   "active_trades": {
-    "BTC": {
-      "id": "champ_btc_rsi_ma_stoch_short_1798058700",
-      "name": "BTC Book RSI+MA+Stoch + SMC Footprint (4h Max) [LIQ_SWEEP+OB_RETEST]",
-      "asset": "BTC",
-      "direction": "SHORT",
-      "time": 1798058700,
-      "entry": 47178.0,
-      "sl": 47137.0,
-      "tp1": 46906.0,
-      "tp": 46363.0,
-      "slDist": 272.0,
-      "targetDist": 815.0,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 16,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 17.7,
-      "rvol": 1.08,
-      "smc_tags": [
-        "LIQ_SWEEP",
-        "OB_RETEST"
-      ],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "expiry_ts": 1798113600,
-      "option": {
-        "symbol": "P-BTC-47000-241226",
-        "strike": 47000.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
-        "mark_price": 311.3,
-        "buy_zone": "$310.0 - $314.0",
-        "tp1_price": 428.7,
-        "tp1_pct": "+37.7%",
-        "tp1_pct_val": 37.7,
-        "target_price": 769.0,
-        "target_pct": "+147.0%",
-        "stop_price": 193.3,
-        "stop_pct": "-37.9%",
-        "stop_pct_val": -37.9,
-        "eff_delta": 0.43,
-        "mark_iv": 50.1,
-        "iv_rating": "FAIR (IV 50.1% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 14.98,
-        "expiry_ts": 1798113600
-      },
-      "session": {
-        "name": "Off-Hours Drift (02:30 - 05:30 IST)",
-        "code": "DRIFT",
-        "flag": "\ud83c\udf19",
-        "volatility": "Low (Consolidation Range)",
-        "tp_bias": "Strict Scalp Derisk"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 311.3,
-      "barsHeld": 2,
-      "reached_tp1": true,
-      "trailed_stop": 47137.0
-    },
+    "BTC": null,
     "ETH": null,
     "XAUT": null
   },
-  "active_trade": {
-    "id": "champ_btc_rsi_ma_stoch_short_1798058700",
-    "name": "BTC Book RSI+MA+Stoch + SMC Footprint (4h Max) [LIQ_SWEEP+OB_RETEST]",
-    "asset": "BTC",
-    "direction": "SHORT",
-    "time": 1798058700,
-    "entry": 47178.0,
-    "sl": 47137.0,
-    "tp1": 46906.0,
-    "tp": 46363.0,
-    "slDist": 272.0,
-    "targetDist": 815.0,
-    "rr": "1:3.00",
-    "rrRatio": 3.0,
-    "max_hold_bars": 16,
-    "recommended_expiry_hrs": 12.0,
-    "adx": 17.7,
-    "rvol": 1.08,
-    "smc_tags": [
-      "LIQ_SWEEP",
-      "OB_RETEST"
-    ],
-    "skipped": false,
-    "isEstimation": false,
-    "champion": true,
-    "expiry_ts": 1798113600,
-    "option": {
-      "symbol": "P-BTC-47000-241226",
-      "strike": 47000.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.43)",
-      "mark_price": 311.3,
-      "buy_zone": "$310.0 - $314.0",
-      "tp1_price": 428.7,
-      "tp1_pct": "+37.7%",
-      "tp1_pct_val": 37.7,
-      "target_price": 769.0,
-      "target_pct": "+147.0%",
-      "stop_price": 193.3,
-      "stop_pct": "-37.9%",
-      "stop_pct_val": -37.9,
-      "eff_delta": 0.43,
-      "mark_iv": 50.1,
-      "iv_rating": "FAIR (IV 50.1% \u00b7 Calibrated)",
-      "iv_badge": "\ud83d\udfe1 FAIR",
-      "hours_to_expiry": 14.98,
-      "expiry_ts": 1798113600
-    },
-    "session": {
-      "name": "Off-Hours Drift (02:30 - 05:30 IST)",
-      "code": "DRIFT",
-      "flag": "\ud83c\udf19",
-      "volatility": "Low (Consolidation Range)",
-      "tp_bias": "Strict Scalp Derisk"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 311.3,
-    "barsHeld": 2,
-    "reached_tp1": true,
-    "trailed_stop": 47137.0
-  },
+  "active_trade": null,
   "daily_counts": {
     "date": "2026-12-23",
     "trades_given": 3,
-    "wins": 0,
+    "wins": 1,
     "losses": 1
   },
   "adaptive_engine": {
@@ -149,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 31,
-      "wins": 8,
+      "total_reviewed": 32,
+      "wins": 9,
       "losses": 12,
       "timeouts": 11,
-      "streak": -1
+      "streak": 1
     },
     "setup_stats": {
       "DISP_OB": {
@@ -172,7 +54,7 @@
         "timeouts": 1
       },
       "EMA21_PB": {
-        "wins": 1,
+        "wins": 2,
         "losses": 4,
         "timeouts": 7
       },
@@ -199,7 +81,7 @@
     },
     "session_stats": {
       "Off-Hours Drift (02:30 - 05:30 IST)": {
-        "wins": 1,
+        "wins": 2,
         "losses": 0,
         "timeouts": 1
       },
@@ -220,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "02:44 AM \u00b7 24 Dec 2026 IST",
+        "trade_id": "champ_btc_rsi_ma_stoch_short_1798058700",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when Off-Hours Drift (02:30 - 05:30 IST) reversed; BE lock validated.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 17.7,
+        "rvol": 1.08
+      },
       {
         "time_ist": "02:42 AM \u00b7 24 Dec 2026 IST",
         "trade_id": "champ_eth_kelt_1.5_long_1798057800",
@@ -625,23 +521,9 @@
         "param_change": "Hold current gates",
         "adx": 20.5,
         "rvol": 0.69
-      },
-      {
-        "time_ist": "09:06 AM \u00b7 16 Dec 2026 IST",
-        "trade_id": "cloud_eth_v22_fvg_short_1797386400",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "FVG_MIT",
-        "session": "Asia Session (05:30 - 13:30 IST)",
-        "outcome": "LOSS",
-        "root_cause": "CHOP_LOW_ADX",
-        "lesson": "Choppy entry (ADX 18.8); raised ETH ADX floor to 18.75.",
-        "param_change": "ADX 18.0->18.75",
-        "adx": 18.8,
-        "rvol": 1.73
       }
     ],
-    "updated_at": "2026-12-23T21:12:46.624645+00:00"
+    "updated_at": "2026-12-23T21:14:43.555905+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_long_1798057800",
@@ -651,7 +533,7 @@
   "last_alerted_trade_id": "champ_btc_rsi_ma_stoch_short_1798058700",
   "last_trade_time": 1798059682,
   "last_trade_direction": "SHORT",
-  "last_trade_time_BTC": 1798059682,
+  "last_trade_time_BTC": 1798060483,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_XAUT": "champ_xaut_macd_long_1797828300",
   "last_trade_time_XAUT": 1797830556,

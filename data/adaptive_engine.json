@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 31,
-    "wins": 8,
+    "total_reviewed": 32,
+    "wins": 9,
     "losses": 12,
     "timeouts": 11,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -41,7 +41,7 @@
       "timeouts": 1
     },
     "EMA21_PB": {
-      "wins": 1,
+      "wins": 2,
       "losses": 4,
       "timeouts": 7
     },
@@ -68,7 +68,7 @@
   },
   "session_stats": {
     "Off-Hours Drift (02:30 - 05:30 IST)": {
-      "wins": 1,
+      "wins": 2,
       "losses": 0,
       "timeouts": 1
     },
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:44 AM \u00b7 24 Dec 2026 IST",
+      "trade_id": "champ_btc_rsi_ma_stoch_short_1798058700",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Off-Hours Drift (02:30 - 05:30 IST) reversed; BE lock validated.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 17.7,
+      "rvol": 1.08
+    },
     {
       "time_ist": "02:42 AM \u00b7 24 Dec 2026 IST",
       "trade_id": "champ_eth_kelt_1.5_long_1798057800",
@@ -494,21 +508,7 @@
       "param_change": "Hold current gates",
       "adx": 20.5,
       "rvol": 0.69
-    },
-    {
-      "time_ist": "09:06 AM \u00b7 16 Dec 2026 IST",
-      "trade_id": "cloud_eth_v22_fvg_short_1797386400",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "FVG_MIT",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 18.8); raised ETH ADX floor to 18.75.",
-      "param_change": "ADX 18.0->18.75",
-      "adx": 18.8,
-      "rvol": 1.73
     }
   ],
-  "updated_at": "2026-12-23T21:12:46.624645+00:00"
+  "updated_at": "2026-12-23T21:14:43.555905+00:00"
 }
