@@ -1,120 +1,10 @@
 {
   "active_trades": {
-    "BTC": {
-      "id": "champ_btc_rsi_ma_stoch_long_1797996600",
-      "name": "BTC Book RSI+MA+Stoch + SMC Footprint (4h Max) [LIQ_SWEEP]",
-      "asset": "BTC",
-      "direction": "LONG",
-      "time": 1797996600,
-      "entry": 47026.0,
-      "sl": 46508.0,
-      "tp1": 47544.0,
-      "tp": 48580.0,
-      "slDist": 518.0,
-      "targetDist": 1554.0,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 16,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 23.9,
-      "rvol": 0.8,
-      "smc_tags": [
-        "LIQ_SWEEP"
-      ],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "expiry_ts": 1798027200,
-      "option": {
-        "symbol": "C-BTC-47200-231226",
-        "strike": 47200.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.46)",
-        "mark_price": 282.2,
-        "buy_zone": "$278.0 - $282.2",
-        "tp1_price": 555.7,
-        "tp1_pct": "+96.9%",
-        "tp1_pct_val": 96.9,
-        "target_price": 1451.1,
-        "target_pct": "+414.2%",
-        "stop_price": 94.6,
-        "stop_pct": "-66.5%",
-        "stop_pct_val": -66.5,
-        "eff_delta": 0.46,
-        "mark_iv": 56.7,
-        "iv_rating": "FAIR (IV 56.7% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 8.22,
-        "expiry_ts": 1798027200
-      },
-      "session": {
-        "name": "Asia Session (05:30 - 13:30 IST)",
-        "code": "ASIA",
-        "flag": "\ud83c\udf10",
-        "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-        "tp_bias": "Scalp Focus (TP1 priority)"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 282.2
-    },
+    "BTC": null,
     "ETH": null,
     "XAUT": null
   },
-  "active_trade": {
-    "id": "champ_btc_rsi_ma_stoch_long_1797996600",
-    "name": "BTC Book RSI+MA+Stoch + SMC Footprint (4h Max) [LIQ_SWEEP]",
-    "asset": "BTC",
-    "direction": "LONG",
-    "time": 1797996600,
-    "entry": 47026.0,
-    "sl": 46508.0,
-    "tp1": 47544.0,
-    "tp": 48580.0,
-    "slDist": 518.0,
-    "targetDist": 1554.0,
-    "rr": "1:3.00",
-    "rrRatio": 3.0,
-    "max_hold_bars": 16,
-    "recommended_expiry_hrs": 12.0,
-    "adx": 23.9,
-    "rvol": 0.8,
-    "smc_tags": [
-      "LIQ_SWEEP"
-    ],
-    "skipped": false,
-    "isEstimation": false,
-    "champion": true,
-    "expiry_ts": 1798027200,
-    "option": {
-      "symbol": "C-BTC-47200-231226",
-      "strike": 47200.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.46)",
-      "mark_price": 282.2,
-      "buy_zone": "$278.0 - $282.2",
-      "tp1_price": 555.7,
-      "tp1_pct": "+96.9%",
-      "tp1_pct_val": 96.9,
-      "target_price": 1451.1,
-      "target_pct": "+414.2%",
-      "stop_price": 94.6,
-      "stop_pct": "-66.5%",
-      "stop_pct_val": -66.5,
-      "eff_delta": 0.46,
-      "mark_iv": 56.7,
-      "iv_rating": "FAIR (IV 56.7% \u00b7 Calibrated)",
-      "iv_badge": "\ud83d\udfe1 FAIR",
-      "hours_to_expiry": 8.22,
-      "expiry_ts": 1798027200
-    },
-    "session": {
-      "name": "Asia Session (05:30 - 13:30 IST)",
-      "code": "ASIA",
-      "flag": "\ud83c\udf10",
-      "volatility": "Moderate (Mean-Reversion & S/R Sweeps)",
-      "tp_bias": "Scalp Focus (TP1 priority)"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 282.2
-  },
+  "active_trade": null,
   "daily_counts": {
     "date": "2026-12-23",
     "trades_given": 1,
@@ -141,10 +31,10 @@
       }
     },
     "stats": {
-      "total_reviewed": 29,
+      "total_reviewed": 30,
       "wins": 8,
       "losses": 11,
-      "timeouts": 10,
+      "timeouts": 11,
       "streak": 0
     },
     "setup_stats": {
@@ -166,7 +56,7 @@
       "EMA21_PB": {
         "wins": 1,
         "losses": 3,
-        "timeouts": 6
+        "timeouts": 7
       },
       "TL_BOUNCE": {
         "wins": 1,
@@ -198,7 +88,7 @@
       "Asia Session (05:30 - 13:30 IST)": {
         "wins": 2,
         "losses": 5,
-        "timeouts": 5
+        "timeouts": 6
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 4,
@@ -212,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "12:46 PM \u00b7 23 Dec 2026 IST",
+        "trade_id": "champ_btc_rsi_ma_stoch_long_1797996600",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "Asia Session (05:30 - 13:30 IST)",
+        "outcome": "TIMEOUT",
+        "root_cause": "THETA_CONSOLIDATION",
+        "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 23.9, MC 0.0%); gates held at backtested defaults.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 23.9,
+        "rvol": 0.8
+      },
       {
         "time_ist": "12:01 PM \u00b7 22 Dec 2026 IST",
         "trade_id": "champ_eth_kelt_1.5_short_1797916500",
@@ -619,7 +523,7 @@
         "rvol": 0.19
       }
     ],
-    "updated_at": "2026-12-22T06:31:11.099453+00:00"
+    "updated_at": "2026-12-23T07:16:50.108214+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "champ_eth_kelt_1.5_short_1797916500",
@@ -629,7 +533,7 @@
   "last_alerted_trade_id": "champ_btc_rsi_ma_stoch_long_1797996600",
   "last_trade_time": 1797997615,
   "last_trade_direction": "LONG",
-  "last_trade_time_BTC": 1797997615,
+  "last_trade_time_BTC": 1798010210,
   "last_trade_direction_BTC": "LONG",
   "last_alerted_trade_id_XAUT": "champ_xaut_macd_long_1797828300",
   "last_trade_time_XAUT": 1797830556,
