@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 30,
+    "total_reviewed": 31,
     "wins": 8,
-    "losses": 11,
+    "losses": 12,
     "timeouts": 11,
-    "streak": 0
+    "streak": -1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 1,
-      "losses": 3,
+      "losses": 4,
       "timeouts": 7
     },
     "TL_BOUNCE": {
@@ -84,11 +84,25 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 1,
-      "losses": 3,
+      "losses": 4,
       "timeouts": 1
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:42 AM \u00b7 24 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_long_1798057800",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 22.4) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 22.4,
+      "rvol": 0.73
+    },
     {
       "time_ist": "12:46 PM \u00b7 23 Dec 2026 IST",
       "trade_id": "champ_btc_rsi_ma_stoch_long_1797996600",
@@ -494,21 +508,7 @@
       "param_change": "ADX 18.0->18.75",
       "adx": 18.8,
       "rvol": 1.73
-    },
-    {
-      "time_ist": "06:52 AM \u00b7 16 Dec 2026 IST",
-      "trade_id": "cloud_eth_v22_dispob_short_1797370200",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "DISP_OB",
-      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when Off-Hours Drift (02:30 - 05:30 IST) reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 31.1,
-      "rvol": 0.19
     }
   ],
-  "updated_at": "2026-12-23T07:16:50.108214+00:00"
+  "updated_at": "2026-12-23T21:12:46.624645+00:00"
 }
