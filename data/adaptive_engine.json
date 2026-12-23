@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 32,
+    "total_reviewed": 33,
     "wins": 9,
-    "losses": 12,
+    "losses": 13,
     "timeouts": 11,
-    "streak": 1
+    "streak": -1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 2,
-      "losses": 4,
+      "losses": 5,
       "timeouts": 7
     },
     "TL_BOUNCE": {
@@ -69,7 +69,7 @@
   "session_stats": {
     "Off-Hours Drift (02:30 - 05:30 IST)": {
       "wins": 2,
-      "losses": 0,
+      "losses": 1,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:10 AM \u00b7 24 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_long_1798063200",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (2.39x RVOL) in Off-Hours Drift (02:30 - 05:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 26.4,
+      "rvol": 2.39
+    },
     {
       "time_ist": "02:44 AM \u00b7 24 Dec 2026 IST",
       "trade_id": "champ_btc_rsi_ma_stoch_short_1798058700",
@@ -494,21 +508,7 @@
       "param_change": "Hold current gates",
       "adx": 20.9,
       "rvol": 0.94
-    },
-    {
-      "time_ist": "12:54 PM \u00b7 16 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_sr_short_1797395400",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "SR_BOUNCE",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 20.5,
-      "rvol": 0.69
     }
   ],
-  "updated_at": "2026-12-23T21:14:43.555905+00:00"
+  "updated_at": "2026-12-23T22:40:49.285688+00:00"
 }
