@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-23T13:31:08.729906+00:00",
-  "generated_ts": 1798032667,
-  "upcoming": [
+  "generated_at": "2026-12-23T13:46:56.657435+00:00",
+  "generated_ts": 1798033615,
+  "upcoming": [],
+  "past": [
     {
       "title": "Core PCE Price Index m/m",
       "impact": "HIGH",
@@ -12,7 +13,9 @@
       "previous": "0.3%",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Final GDP q/q",
@@ -24,7 +27,9 @@
       "previous": "4.3%",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "Final GDP Price Index q/q",
@@ -36,10 +41,10 @@
       "previous": "1.9%",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": null,
+      "xaut15m": null
+    },
     {
       "title": "CB Consumer Confidence",
       "impact": "MEDIUM",
@@ -58,7 +63,7 @@
   "wire": {
     "crypto": [
       {
-        "title": "Live updates: Bitcoin trading near $47,000 ahead of key inflation data",
+        "title": "Live updates: Bitcoin trading near $47,000 as fresh inflation data will keep Fed on hawkish path",
         "url": "https://www.coindesk.com/tech/2026/12/23/live-updates-bitcoin-trading-near-usd47-000-ahead-of-key-inflation-data",
         "source": "CoinDesk",
         "category": "CRYPTO",
