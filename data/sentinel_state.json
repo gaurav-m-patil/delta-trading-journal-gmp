@@ -7,7 +7,7 @@
       "direction": "SHORT",
       "time": 1798136100,
       "entry": 48903.0,
-      "sl": 48837.0,
+      "sl": 48351.0,
       "tp1": 48351.0,
       "tp": 47578.0,
       "slDist": 442.0,
@@ -58,9 +58,10 @@
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
       "optionEntryLockedMark": 465.2,
-      "barsHeld": 4,
+      "barsHeld": 8,
       "reached_tp1": true,
-      "trailed_stop": 48837.0
+      "trailed_stop": 48351.0,
+      "locked_tier2": true
     },
     "ETH": null,
     "XAUT": null
@@ -72,7 +73,7 @@
     "direction": "SHORT",
     "time": 1798136100,
     "entry": 48903.0,
-    "sl": 48837.0,
+    "sl": 48351.0,
     "tp1": 48351.0,
     "tp": 47578.0,
     "slDist": 442.0,
@@ -123,9 +124,10 @@
     "outcome": "ACTIVE",
     "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
     "optionEntryLockedMark": 465.2,
-    "barsHeld": 4,
+    "barsHeld": 8,
     "reached_tp1": true,
-    "trailed_stop": 48837.0
+    "trailed_stop": 48351.0,
+    "locked_tier2": true
   },
   "daily_counts": {
     "date": "2026-12-24",
