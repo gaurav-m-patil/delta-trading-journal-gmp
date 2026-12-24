@@ -8,7 +8,7 @@
       "direction": "LONG",
       "time": 1798089300,
       "entry": 1540.2,
-      "sl": 1533.68,
+      "sl": 1541.18,
       "tp1": 1548.03,
       "tp": 1559.77,
       "slDist": 6.52,
@@ -55,7 +55,10 @@
         "tp_bias": "Scalp Focus (TP1 priority)"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 7.0
+      "optionEntryLockedMark": 7.0,
+      "barsHeld": 5,
+      "reached_tp1": true,
+      "trailed_stop": 1541.18
     },
     "XAUT": null
   },
