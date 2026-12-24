@@ -347,23 +347,16 @@ window.DeltaDB = (function() {
   // 5. DATABASE INITIALIZATION & CONTINUOUS HYDRATION
   // -------------------------------------------------------------
   async function init() {
-    // Automatic Schema & Stale Signal Purge (v3.5.7 Clean Slate Reset)
+    // Non-destructive schema marker (never wipe user paper portfolio or locked active plan)
     const SCHEMA_VERSION_KEY = 'dtj_schema_version';
-    const CURRENT_SCHEMA_VER = '3.5.7';
+    const CURRENT_SCHEMA_VER = '4.3.0';
     if (localStorage.getItem(SCHEMA_VERSION_KEY) !== CURRENT_SCHEMA_VER) {
-      console.log("[DeltaDB] Purging legacy test records and resetting registries for v3.5.7...");
-      localStorage.removeItem('dtj_signal_trades_v1');
-      localStorage.removeItem('GP_DTJ_signal_registry');
-      localStorage.removeItem('dtj_options_trade_registry_v3');
-      localStorage.removeItem('dtj_options_trade_registry_v2');
-      localStorage.removeItem('dtj_locked_active_plan');
-      localStorage.removeItem('dtj_last_alerted_trade_id');
-      localStorage.removeItem('dtj_paper_custom_capital_v1');
-      localStorage.removeItem('dtj_paper_risk_model_v1');
-      localStorage.removeItem('dtj_paper_portfolio_v2');
-      localStorage.removeItem('dtj_paper_custom_capital');
-      localStorage.removeItem('dtj_paper_risk_model');
+      // Only remove genuinely deprecated legacy v1/v2 registry keys if present
+      ['dtj_signal_trades_v1', 'GP_DTJ_signal_registry', 'dtj_options_trade_registry_v2'].forEach(k => {
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
       localStorage.setItem(SCHEMA_VERSION_KEY, CURRENT_SCHEMA_VER);
+      if (window.DeltaLog) window.DeltaLog.info('DeltaDB', `Schema marker migrated safely to ${CURRENT_SCHEMA_VER}`);
     }
 
     await openDatabase();
@@ -396,6 +389,26 @@ window.DeltaDB = (function() {
    */
   async function syncFromRawData(forceNotify = false) {
     try {
+      // Delta-sync fast path: check lightweight manifest (~200B) before downloading 3.3MB raw_data.json
+      const HASH_KEY = 'dtj_raw_data_sha256';
+      let manifestHash = null;
+      if (!forceNotify && DeltaConfig.DATA_MANIFEST_URL) {
+        try {
+          const mRes = await fetch(DeltaConfig.DATA_MANIFEST_URL + "?t=" + Date.now(), { cache: 'no-store' });
+          if (mRes.ok) {
+            const manifest = await mRes.json();
+            manifestHash = manifest && manifest.raw_data_sha256 ? String(manifest.raw_data_sha256) : null;
+            const cachedHash = localStorage.getItem(HASH_KEY);
+            if (manifestHash && cachedHash && manifestHash === cachedHash && inMemoryTrades.length > 0) {
+              if (window.DeltaLog) window.DeltaLog.info('DeltaDB', `Manifest unchanged (${manifestHash}); skipped 3.3MB raw_data.json download`);
+              return 0;
+            }
+          }
+        } catch (mErr) {
+          if (window.DeltaLog) window.DeltaLog.warn('DeltaDB', 'Manifest check fallback to full raw_data.json', mErr && mErr.message);
+        }
+      }
+
       console.log("Checking raw_data.json for new trades...");
       const res = await fetch(DeltaConfig.RAW_DATA_URL + "?t=" + Date.now(), {
         cache: 'no-store'
@@ -403,6 +416,9 @@ window.DeltaDB = (function() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const rawDump = await res.json();
+      if (manifestHash) {
+        try { localStorage.setItem(HASH_KEY, manifestHash); } catch (_) {}
+      }
       if (rawDump.generated_at) {
         // e.g. "2026-11-25 02:39:46 UTC" -> parse to standard ISO format
         const isoSync = rawDump.generated_at.replace(" ", "T").replace(" UTC", "Z");

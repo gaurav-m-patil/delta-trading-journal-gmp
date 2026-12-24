@@ -83,6 +83,46 @@ class TestKronosEngine(unittest.TestCase):
             self.assertEqual(loaded["assets"]["BTC"]["bias"], "BULLISH")
             self.assertEqual(len(loaded["history"]["BTC"]), 1)
 
+    def test_neutral_forecast_never_inflates_directional_accuracy(self):
+        history = [
+            {
+                "origin_time": 1000,
+                "target_time": 2000,
+                "last_close": 3630.0,
+                "projected_close": 3633.0,
+                "projected_high": 3635.0,
+                "projected_low": 3629.0,
+                "projected_move_pct": 0.08,
+                "bias": "NEUTRAL",
+                "status": "PENDING",
+            },
+            {
+                "origin_time": 2000,
+                "target_time": 3000,
+                "last_close": 3633.0,
+                "projected_close": 3650.0,
+                "projected_high": 3655.0,
+                "projected_low": 3630.0,
+                "projected_move_pct": 0.47,
+                "bias": "BULLISH",
+                "status": "PENDING",
+            },
+        ]
+        actual_candles = [
+            {"time": 2000, "open": 3630, "high": 3635, "low": 3625, "close": 3628},
+            {"time": 3000, "open": 3628, "high": 3630, "low": 3610, "close": 3615},
+        ]
+        updated, acc = kronos_engine.evaluate_pending_forecasts(history, actual_candles, asset="XAUT")
+        self.assertEqual(updated[0]["verdict"], "NEUTRAL")
+        self.assertIsNone(updated[0]["direction_hit"])
+        self.assertEqual(updated[1]["verdict"], "MISS")
+        self.assertEqual(acc["total_evaluated"], 2)
+        self.assertEqual(acc["directional_total"], 1)
+        self.assertEqual(acc["neutral_count"], 1)
+        self.assertEqual(acc["direction_hits"], 0)
+        self.assertEqual(acc["direction_accuracy_pct"], 0.0)
+        self.assertEqual(acc["neutral_rate_pct"], 50.0)
+
 
 if __name__ == "__main__":
     unittest.main()

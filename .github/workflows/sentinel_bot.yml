@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: delta-sentinel-live
-  cancel-in-progress: true
+  group: delta-data-repo-sync
+  cancel-in-progress: false
 
 permissions:
   contents: write

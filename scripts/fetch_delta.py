@@ -394,6 +394,17 @@ def main():
         raw_dump["orders"] = orders
         # 2. Save local bootstrap JSON atomically only when new data arrives
         atomic_write_json(RAW_DATA_FILE, raw_dump, indent=2)
+        # 2b. Write lightweight manifest so clients skip re-downloading 3.3MB when unchanged
+        import hashlib
+        with open(RAW_DATA_FILE, "rb") as _rf:
+            digest = hashlib.sha256(_rf.read()).hexdigest()[:16]
+        manifest_payload = {
+            "generated_at": raw_dump["generated_at"],
+            "raw_data_sha256": digest,
+            "orders_count": len(orders),
+            "wallet_txs_count": len(wallet_txs),
+        }
+        atomic_write_json("data/manifest_data.json", manifest_payload, indent=2)
     else:
         print("No new Delta orders or wallet transactions; keeping existing data/raw_data.json unchanged.")
 

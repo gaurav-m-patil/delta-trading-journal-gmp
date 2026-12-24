@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidStatus(s) {
+      return s in ['Present', 'Leave', 'Exception', 'No Show', 'Weekend', 'Holiday'];
+    }
+
+    // Helper for future Firebase Auth upgrade on GP_DTJ_* (not enforced until Auth is enabled)
+    function isDtjOwner() {
+      return request.auth != null && request.auth.uid == 'REPLACE_WITH_OWNER_UID';
+    }
+
+    // =========================================================
+    // 1. Patient Tracker (PIN-gated in app; schema & ID guarded)
+    // =========================================================
+    match /GP_PT_visits/{visitId} {
+      allow read: if true;
+      allow create, update: if visitId.matches('^visit_[0-9]+$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.date is string
+        && request.resource.data.totalFee is number
+        && request.resource.data.totalFee >= 0
+        && request.resource.data.amountPaid is number
+        && request.resource.data.amountPaid >= 0;
+      allow delete: if true;
+    }
+
+    match /GP_PT_patients/{patientId} {
+      allow read: if true;
+      allow create, update: if patientId.matches('^pat_.+$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow delete: if false;
+    }
+
+    match /clinic_meta/{docId} {
+      allow read: if true;
+      allow create, update: if docId == 'security'
+        && (!('pin' in request.resource.data))
+        && request.resource.data.pinHash is string
+        && request.resource.data.pinHash.size() >= 32;
+      allow delete: if false;
+    }
+
+    // =========================================================
+    // 2. Duty Roster Traffic (requireFirebaseAuth is currently false)
+    // =========================================================
+    match /GP_TDR_roster/{docId} {
+      allow read, write: if docId.matches('^(config_master|emp_data|master_employees|roster_index|roster_\\d{4}-\\d{2}-\\d{2})$');
+    }
+
+    // =========================================================
+    // 3. Office Time Tracker
+    // =========================================================
+    match /GP_OFC_attendance_v2/{logId} {
+      allow read: if true;
+      allow create, update: if logId.matches('^gaurav_\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.username == 'gaurav'
+        && isValidDateStr(request.resource.data.date)
+        && logId == 'gaurav_' + request.resource.data.date
+        && isValidStatus(request.resource.data.status)
+        && request.resource.data.hours is number
+        && request.resource.data.hours >= 0
+        && request.resource.data.hours <= 24;
+      allow delete: if logId.matches('^gaurav_\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    match /GP_OFC_active_shifts/{userId} {
+      allow read: if userId == 'gaurav';
+      allow write: if userId == 'gaurav'
+        && request.resource.data.status in ['CLOCKED_IN', 'ON_BREAK', 'CLOCKED_OUT'];
+    }
+
+    match /GP_OFC_users/{userId} {
+      allow read: if userId == 'gaurav';
+      allow create, update: if userId == 'gaurav'
+        && !('pin' in request.resource.data && request.resource.data.pin is string);
+      allow delete: if false;
+    }
+
+    match /GP_OFC_monthly_summaries/{docId} {
+      allow read, write: if true;
+    }
+
+    match /GP_OFC_attendance_logs/{docId} {
+      allow read, write: if true;
+    }
+
+    // =========================================================
+    // 4. Finance Tracker
+    // =========================================================
+    match /GP_FCC_finance/{docId} {
+      allow read, write: if true;
+    }
+
+    // =========================================================
+    // 5. Delta Trading Journal & Cloud Sentinel (Zero-Breakage Hardened)
+    //    NOTE: Keeps current app & GitHub Actions REST sync working.
+    //    Once Firebase Auth is enabled, swap `true` -> `isDtjOwner()`.
+    // =========================================================
+    match /GP_DTJ_trades/{docId} {
+      allow read: if true;
+      allow create, update: if docId.size() > 0 && docId.size() <= 128
+        && request.resource.data.keys().size() <= 60;
+      allow delete: if false;
+    }
+
+    match /GP_DTJ_daily_metrics/{docId} {
+      allow read: if true;
+      allow create, update: if isValidDateStr(docId)
+        && request.resource.data.keys().size() <= 40;
+      allow delete: if false;
+    }
+
+    match /GP_DTJ_tags/{docId} {
+      allow read: if true;
+      allow create, update: if docId.size() > 0 && docId.size() <= 80;
+      allow delete: if true;
+    }
+
+    match /GP_DTJ_settings/{docId} {
+      // Blocks reserved server-only secret docs while keeping existing settings working
+      allow read: if docId != 'telegram_secret';
+      allow create, update: if docId != 'telegram_secret'
+        && docId.size() > 0 && docId.size() <= 64;
+      allow delete: if false;
+    }
+
+    match /GP_DTJ_signal_trades/{docId} {
+      allow read: if true;
+      allow create, update: if docId.size() > 0 && docId.size() <= 128
+        && request.resource.data.keys().size() <= 60;
+      allow delete: if false;
+    }
+
+    match /GP_DTJ_signal_registry/{docId} {
+      allow read: if true;
+      allow create, update: if docId.size() > 0 && docId.size() <= 128;
+      allow delete: if false;
+    }
+
+    // =========================================================
+    // 6. Spiti Trip Expense Tracker (GP_SPT_expenses)
+    // =========================================================
+    match /GP_SPT_expenses/{docId} {
+      allow read: if true;
+
+      allow create, update: if (
+        (
+          docId == 'trip_meta'
+          && request.resource.data.docType == 'meta'
+          && request.resource.data.members is list
+          && request.resource.data.members.size() >= 2
+          && request.resource.data.budgetPaise is int
+          && request.resource.data.budgetPaise >= 0
+        )
+        || (
+          docId.matches('^exp_[0-9]+_[a-z0-9]{4}$')
+          && request.resource.data.docType == 'expense'
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0
+        )
+        || (
+          docId.matches('^stl_[0-9]+_[a-z0-9]{4}$')
+          && request.resource.data.docType == 'settlement'
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0
+        )
+        || (
+          docId.matches('^kit_[0-9]+_[a-z0-9]{4}$')
+          && request.resource.data.docType == 'kitty'
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0
+        )
+        || (
+          docId.matches('^col_[0-9]+_[a-z0-9]{4}$')
+          && request.resource.data.docType == 'collection'
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0
+        )
+      );
+
+      allow delete: if docId.matches('^(exp|stl|kit|col)_[0-9]+_[a-z0-9]{4}$');
+    }
+  }
+}

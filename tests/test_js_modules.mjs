@@ -38,6 +38,7 @@ function loadBrowserModule(relPath, extraGlobals = {}) {
 
 // 1. Syntax check all JS files
 const jsFiles = [
+  'js/utils.js',
   'js/config.js',
   'js/db.js',
   'js/app.js',
@@ -45,9 +46,9 @@ const jsFiles = [
   'js/smc-strategy.js',
   'js/macro-sentinel.js',
   'js/paper-fund.js',
-  'js/planner.js',
   'js/quant.js',
   'js/coach.js',
+  'js/pro-features.js',
   'scripts/server.js',
   'sw.js'
 ];

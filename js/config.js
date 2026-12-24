@@ -6,10 +6,11 @@
 
 window.DeltaConfig = {
   APP_NAME: "Delta Trading Journal & AI Coach",
-  APP_VERSION: "3.6.1",
+  APP_VERSION: "4.3.0",
 
-  // Local Seed / Raw Data URL
+  // Local Seed / Raw Data URL & Delta-Sync Manifest
   RAW_DATA_URL: "./data/raw_data.json",
+  DATA_MANIFEST_URL: "./data/manifest_data.json",
 
   // Active Firebase Configuration (Spark Free-Tier Project: physio-clinic-730a1)
   // Shared across Gaurav Patil's productivity ecosystem with standardized GP_ namespaces

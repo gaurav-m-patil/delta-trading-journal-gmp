@@ -1,0 +1,633 @@
+{
+  "generated_at": "2026-12-24T09:40:49.072775+00:00",
+  "capital_per_asset_inr": 100000.0,
+  "split": "60% IS / 40% OOS (90d 15m Delta candles, conservative SL-first fills)",
+  "assets": {
+    "BTC": {
+      "screened_positive_is": 15,
+      "baseline_opt12h": {
+        "is": {
+          "trades": 6,
+          "trades_per_day": 0.12,
+          "win_rate_pct": 0.0,
+          "net_pnl_inr": -12125.0,
+          "final_equity_inr": 87875.0,
+          "roi_pct": -12.12,
+          "profit_factor": 0.0,
+          "max_dd_pct": 12.12
+        },
+        "oos": {
+          "trades": 1,
+          "trades_per_day": 0.03,
+          "win_rate_pct": 0.0,
+          "net_pnl_inr": -2028.0,
+          "final_equity_inr": 97972.0,
+          "roi_pct": -2.03,
+          "profit_factor": 0.0,
+          "max_dd_pct": 2.03
+        }
+      },
+      "top_5_overall": [
+        {
+          "combo": "RSI_MA_STOCH | NO_ASIA | NONE | NONE | SMC=OFF | SWING_4H | OPT_24H",
+          "kind": "RSI_MA_STOCH",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_24H",
+          "is": {
+            "trades": 18,
+            "trades_per_day": 0.35,
+            "win_rate_pct": 38.9,
+            "net_pnl_inr": 1776.0,
+            "final_equity_inr": 101776.0,
+            "roi_pct": 1.78,
+            "profit_factor": 1.1,
+            "max_dd_pct": 7.12
+          },
+          "oos": {
+            "trades": 15,
+            "trades_per_day": 0.42,
+            "win_rate_pct": 53.3,
+            "net_pnl_inr": 2244.0,
+            "final_equity_inr": 102244.0,
+            "roi_pct": 2.24,
+            "profit_factor": 1.15,
+            "max_dd_pct": 7.8
+          }
+        },
+        {
+          "combo": "RSI_MA_STOCH | NO_ASIA | NONE | NONE | SMC=OFF | SWING_4H | OPT_48H",
+          "kind": "RSI_MA_STOCH",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_48H",
+          "is": {
+            "trades": 18,
+            "trades_per_day": 0.35,
+            "win_rate_pct": 38.9,
+            "net_pnl_inr": 840.0,
+            "final_equity_inr": 100840.0,
+            "roi_pct": 0.84,
+            "profit_factor": 1.06,
+            "max_dd_pct": 6.06
+          },
+          "oos": {
+            "trades": 15,
+            "trades_per_day": 0.42,
+            "win_rate_pct": 53.3,
+            "net_pnl_inr": 631.0,
+            "final_equity_inr": 100631.0,
+            "roi_pct": 0.63,
+            "profit_factor": 1.04,
+            "max_dd_pct": 7.6
+          }
+        }
+      ],
+      "top_3_daily_1to3": []
+    },
+    "ETH": {
+      "screened_positive_is": 117,
+      "baseline_opt12h": {
+        "is": {
+          "trades": 94,
+          "trades_per_day": 1.81,
+          "win_rate_pct": 35.1,
+          "net_pnl_inr": -11466.0,
+          "final_equity_inr": 88534.0,
+          "roi_pct": -11.47,
+          "profit_factor": 0.88,
+          "max_dd_pct": 22.59
+        },
+        "oos": {
+          "trades": 65,
+          "trades_per_day": 1.81,
+          "win_rate_pct": 33.8,
+          "net_pnl_inr": 1014.0,
+          "final_equity_inr": 101014.0,
+          "roi_pct": 1.01,
+          "profit_factor": 1.01,
+          "max_dd_pct": 15.36
+        }
+      },
+      "top_5_overall": [
+        {
+          "combo": "MACD | LONDON_NY | NONE | RVOL12 | SMC=ON | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": true,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 39,
+            "trades_per_day": 0.75,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 6043.0,
+            "final_equity_inr": 106043.0,
+            "roi_pct": 6.04,
+            "profit_factor": 1.1,
+            "max_dd_pct": 23.68
+          },
+          "oos": {
+            "trades": 34,
+            "trades_per_day": 0.95,
+            "win_rate_pct": 41.2,
+            "net_pnl_inr": 43428.0,
+            "final_equity_inr": 143428.0,
+            "roi_pct": 43.43,
+            "profit_factor": 2.02,
+            "max_dd_pct": 13.81
+          }
+        },
+        {
+          "combo": "MACD | LONDON_NY | EMA200 | RVOL12 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "LONDON_NY",
+          "htf": "EMA200",
+          "regime": "RVOL12",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 45,
+            "trades_per_day": 0.87,
+            "win_rate_pct": 35.6,
+            "net_pnl_inr": 3545.0,
+            "final_equity_inr": 103545.0,
+            "roi_pct": 3.54,
+            "profit_factor": 1.06,
+            "max_dd_pct": 21.07
+          },
+          "oos": {
+            "trades": 33,
+            "trades_per_day": 0.92,
+            "win_rate_pct": 36.4,
+            "net_pnl_inr": 41313.0,
+            "final_equity_inr": 141313.0,
+            "roi_pct": 41.31,
+            "profit_factor": 2.0,
+            "max_dd_pct": 12.84
+          }
+        },
+        {
+          "combo": "MACD | NO_ASIA | NONE | RVOL12 | SMC=ON | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": true,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 42,
+            "trades_per_day": 0.81,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 9779.0,
+            "final_equity_inr": 109779.0,
+            "roi_pct": 9.78,
+            "profit_factor": 1.15,
+            "max_dd_pct": 25.29
+          },
+          "oos": {
+            "trades": 39,
+            "trades_per_day": 1.09,
+            "win_rate_pct": 38.5,
+            "net_pnl_inr": 39878.0,
+            "final_equity_inr": 139878.0,
+            "roi_pct": 39.88,
+            "profit_factor": 1.75,
+            "max_dd_pct": 18.02
+          }
+        },
+        {
+          "combo": "MACD | NO_ASIA | EMA200 | RVOL12 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "NO_ASIA",
+          "htf": "EMA200",
+          "regime": "RVOL12",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 49,
+            "trades_per_day": 0.95,
+            "win_rate_pct": 36.7,
+            "net_pnl_inr": 13447.0,
+            "final_equity_inr": 113447.0,
+            "roi_pct": 13.45,
+            "profit_factor": 1.2,
+            "max_dd_pct": 21.48
+          },
+          "oos": {
+            "trades": 39,
+            "trades_per_day": 1.09,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 34728.0,
+            "final_equity_inr": 134728.0,
+            "roi_pct": 34.73,
+            "profit_factor": 1.65,
+            "max_dd_pct": 12.84
+          }
+        },
+        {
+          "combo": "MACD | LONDON_NY | NONE | RVOL12 | SMC=ON | SWING_4H | OPT_24H",
+          "kind": "MACD",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": true,
+          "exit": "SWING_4H",
+          "structure": "OPT_24H",
+          "is": {
+            "trades": 39,
+            "trades_per_day": 0.75,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 3274.0,
+            "final_equity_inr": 103274.0,
+            "roi_pct": 3.27,
+            "profit_factor": 1.06,
+            "max_dd_pct": 22.37
+          },
+          "oos": {
+            "trades": 34,
+            "trades_per_day": 0.95,
+            "win_rate_pct": 44.1,
+            "net_pnl_inr": 32399.0,
+            "final_equity_inr": 132399.0,
+            "roi_pct": 32.4,
+            "profit_factor": 1.85,
+            "max_dd_pct": 13.74
+          }
+        }
+      ],
+      "top_3_daily_1to3": [
+        {
+          "combo": "MACD | LONDON_NY | NONE | RVOL12 | SMC=ON | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": true,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 39,
+            "trades_per_day": 0.75,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 6043.0,
+            "final_equity_inr": 106043.0,
+            "roi_pct": 6.04,
+            "profit_factor": 1.1,
+            "max_dd_pct": 23.68
+          },
+          "oos": {
+            "trades": 34,
+            "trades_per_day": 0.95,
+            "win_rate_pct": 41.2,
+            "net_pnl_inr": 43428.0,
+            "final_equity_inr": 143428.0,
+            "roi_pct": 43.43,
+            "profit_factor": 2.02,
+            "max_dd_pct": 13.81
+          }
+        },
+        {
+          "combo": "MACD | LONDON_NY | EMA200 | RVOL12 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "LONDON_NY",
+          "htf": "EMA200",
+          "regime": "RVOL12",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 45,
+            "trades_per_day": 0.87,
+            "win_rate_pct": 35.6,
+            "net_pnl_inr": 3545.0,
+            "final_equity_inr": 103545.0,
+            "roi_pct": 3.54,
+            "profit_factor": 1.06,
+            "max_dd_pct": 21.07
+          },
+          "oos": {
+            "trades": 33,
+            "trades_per_day": 0.92,
+            "win_rate_pct": 36.4,
+            "net_pnl_inr": 41313.0,
+            "final_equity_inr": 141313.0,
+            "roi_pct": 41.31,
+            "profit_factor": 2.0,
+            "max_dd_pct": 12.84
+          }
+        },
+        {
+          "combo": "MACD | NO_ASIA | NONE | RVOL12 | SMC=ON | SWING_4H | OPT_12H",
+          "kind": "MACD",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": true,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 42,
+            "trades_per_day": 0.81,
+            "win_rate_pct": 33.3,
+            "net_pnl_inr": 9779.0,
+            "final_equity_inr": 109779.0,
+            "roi_pct": 9.78,
+            "profit_factor": 1.15,
+            "max_dd_pct": 25.29
+          },
+          "oos": {
+            "trades": 39,
+            "trades_per_day": 1.09,
+            "win_rate_pct": 38.5,
+            "net_pnl_inr": 39878.0,
+            "final_equity_inr": 139878.0,
+            "roi_pct": 39.88,
+            "profit_factor": 1.75,
+            "max_dd_pct": 18.02
+          }
+        }
+      ]
+    },
+    "XAUT": {
+      "screened_positive_is": 55,
+      "baseline_opt12h": {
+        "is": {
+          "trades": 69,
+          "trades_per_day": 1.33,
+          "win_rate_pct": 42.0,
+          "net_pnl_inr": -6404.0,
+          "final_equity_inr": 93596.0,
+          "roi_pct": -6.4,
+          "profit_factor": 0.88,
+          "max_dd_pct": 17.96
+        },
+        "oos": {
+          "trades": 55,
+          "trades_per_day": 1.53,
+          "win_rate_pct": 25.5,
+          "net_pnl_inr": -14626.0,
+          "final_equity_inr": 85374.0,
+          "roi_pct": -14.63,
+          "profit_factor": 0.71,
+          "max_dd_pct": 23.7
+        }
+      },
+      "top_5_overall": [
+        {
+          "combo": "BB_RSI_MR | NO_ASIA | NONE | NONE | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 46,
+            "trades_per_day": 0.89,
+            "win_rate_pct": 34.8,
+            "net_pnl_inr": 13327.0,
+            "final_equity_inr": 113327.0,
+            "roi_pct": 13.33,
+            "profit_factor": 1.25,
+            "max_dd_pct": 13.7
+          },
+          "oos": {
+            "trades": 41,
+            "trades_per_day": 1.14,
+            "win_rate_pct": 29.3,
+            "net_pnl_inr": 37108.0,
+            "final_equity_inr": 137108.0,
+            "roi_pct": 37.11,
+            "profit_factor": 1.68,
+            "max_dd_pct": 13.73
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | LONDON_NY | NONE | NONE | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 40,
+            "trades_per_day": 0.77,
+            "win_rate_pct": 32.5,
+            "net_pnl_inr": 7290.0,
+            "final_equity_inr": 107290.0,
+            "roi_pct": 7.29,
+            "profit_factor": 1.15,
+            "max_dd_pct": 13.83
+          },
+          "oos": {
+            "trades": 30,
+            "trades_per_day": 0.84,
+            "win_rate_pct": 30.0,
+            "net_pnl_inr": 27569.0,
+            "final_equity_inr": 127569.0,
+            "roi_pct": 27.57,
+            "profit_factor": 1.7,
+            "max_dd_pct": 10.63
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | NO_ASIA | NONE | ADX20 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "ADX20",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 41,
+            "trades_per_day": 0.79,
+            "win_rate_pct": 34.1,
+            "net_pnl_inr": 5510.0,
+            "final_equity_inr": 105510.0,
+            "roi_pct": 5.51,
+            "profit_factor": 1.12,
+            "max_dd_pct": 13.7
+          },
+          "oos": {
+            "trades": 39,
+            "trades_per_day": 1.09,
+            "win_rate_pct": 30.8,
+            "net_pnl_inr": 27902.0,
+            "final_equity_inr": 127902.0,
+            "roi_pct": 27.9,
+            "profit_factor": 1.54,
+            "max_dd_pct": 11.97
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | LONDON_NY | NONE | RVOL12 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "RVOL12",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 27,
+            "trades_per_day": 0.52,
+            "win_rate_pct": 25.9,
+            "net_pnl_inr": 4035.0,
+            "final_equity_inr": 104035.0,
+            "roi_pct": 4.04,
+            "profit_factor": 1.12,
+            "max_dd_pct": 13.32
+          },
+          "oos": {
+            "trades": 20,
+            "trades_per_day": 0.56,
+            "win_rate_pct": 35.0,
+            "net_pnl_inr": 21797.0,
+            "final_equity_inr": 121797.0,
+            "roi_pct": 21.8,
+            "profit_factor": 1.97,
+            "max_dd_pct": 8.87
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | NO_ASIA | NONE | NONE | SMC=OFF | SWING_4H | OPT_24H",
+          "kind": "BB_RSI_MR",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_24H",
+          "is": {
+            "trades": 46,
+            "trades_per_day": 0.89,
+            "win_rate_pct": 37.0,
+            "net_pnl_inr": 6530.0,
+            "final_equity_inr": 106530.0,
+            "roi_pct": 6.53,
+            "profit_factor": 1.13,
+            "max_dd_pct": 13.45
+          },
+          "oos": {
+            "trades": 41,
+            "trades_per_day": 1.14,
+            "win_rate_pct": 29.3,
+            "net_pnl_inr": 22721.0,
+            "final_equity_inr": 122721.0,
+            "roi_pct": 22.72,
+            "profit_factor": 1.47,
+            "max_dd_pct": 12.98
+          }
+        }
+      ],
+      "top_3_daily_1to3": [
+        {
+          "combo": "BB_RSI_MR | NO_ASIA | NONE | NONE | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 46,
+            "trades_per_day": 0.89,
+            "win_rate_pct": 34.8,
+            "net_pnl_inr": 13327.0,
+            "final_equity_inr": 113327.0,
+            "roi_pct": 13.33,
+            "profit_factor": 1.25,
+            "max_dd_pct": 13.7
+          },
+          "oos": {
+            "trades": 41,
+            "trades_per_day": 1.14,
+            "win_rate_pct": 29.3,
+            "net_pnl_inr": 37108.0,
+            "final_equity_inr": 137108.0,
+            "roi_pct": 37.11,
+            "profit_factor": 1.68,
+            "max_dd_pct": 13.73
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | LONDON_NY | NONE | NONE | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "LONDON_NY",
+          "htf": "NONE",
+          "regime": "NONE",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 40,
+            "trades_per_day": 0.77,
+            "win_rate_pct": 32.5,
+            "net_pnl_inr": 7290.0,
+            "final_equity_inr": 107290.0,
+            "roi_pct": 7.29,
+            "profit_factor": 1.15,
+            "max_dd_pct": 13.83
+          },
+          "oos": {
+            "trades": 30,
+            "trades_per_day": 0.84,
+            "win_rate_pct": 30.0,
+            "net_pnl_inr": 27569.0,
+            "final_equity_inr": 127569.0,
+            "roi_pct": 27.57,
+            "profit_factor": 1.7,
+            "max_dd_pct": 10.63
+          }
+        },
+        {
+          "combo": "BB_RSI_MR | NO_ASIA | NONE | ADX20 | SMC=OFF | SWING_4H | OPT_12H",
+          "kind": "BB_RSI_MR",
+          "session": "NO_ASIA",
+          "htf": "NONE",
+          "regime": "ADX20",
+          "smc": false,
+          "exit": "SWING_4H",
+          "structure": "OPT_12H",
+          "is": {
+            "trades": 41,
+            "trades_per_day": 0.79,
+            "win_rate_pct": 34.1,
+            "net_pnl_inr": 5510.0,
+            "final_equity_inr": 105510.0,
+            "roi_pct": 5.51,
+            "profit_factor": 1.12,
+            "max_dd_pct": 13.7
+          },
+          "oos": {
+            "trades": 39,
+            "trades_per_day": 1.09,
+            "win_rate_pct": 30.8,
+            "net_pnl_inr": 27902.0,
+            "final_equity_inr": 127902.0,
+            "roi_pct": 27.9,
+            "profit_factor": 1.54,
+            "max_dd_pct": 11.97
+          }
+        }
+      ]
+    }
+  }
+}

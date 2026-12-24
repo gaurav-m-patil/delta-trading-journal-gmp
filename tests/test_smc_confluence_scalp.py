@@ -32,6 +32,50 @@ class TestSmcConfluenceScalp(unittest.TestCase):
         self.assertEqual(cs.ASSET_CHAMPION_CONFIGS["XAUT"]["max_bars"], 6)  # 90m max
         self.assertTrue(cs.ASSET_CHAMPION_CONFIGS["XAUT"]["ema50_only"])
 
+    def test_ensemble_configs_and_no_asia_guard(self):
+        self.assertTrue(cs.ENABLE_ENSEMBLE_MODE)
+        self.assertEqual(cs.ENSEMBLE_RISK_PCT, 0.02)
+        self.assertEqual(cs.ENSEMBLE_MAX_ALLOC_PCT, 0.30)
+        for asset in ("BTC", "ETH", "XAUT"):
+            cfgs = cs.ASSET_ENSEMBLE_CONFIGS[asset]
+            self.assertEqual(len(cfgs), 2)
+            for c in cfgs:
+                self.assertEqual(c["session"], "NO_ASIA")
+                self.assertEqual(c["hrs_exp"], 12.0)
+        # 2026-12-20 04:00 UTC = 09:30 IST (inside Asia chop 05:30-13:30 IST) -> blocked
+        self.assertTrue(cs._is_in_no_asia_window(1797739200))
+        # 2026-12-20 10:00 UTC = 15:30 IST (London session) -> allowed
+        self.assertFalse(cs._is_in_no_asia_window(1797760800))
+
+    def test_evaluate_ensemble_setup_rejects_short_history(self):
+        short_candles = [_make_candle(1700000000 + i * 900, 100, 101, 99, 100) for i in range(50)]
+        for asset in ("BTC", "ETH", "XAUT"):
+            self.assertIsNone(cs.evaluate_ensemble_setup(short_candles, asset=asset))
+
+    def test_real_90d_cache_emits_valid_ensemble_signals(self):
+        cache_path = os.path.join(
+            os.path.expanduser("~"), ".gemini", "antigravity", "brain",
+            "ad023c37-7882-4930-9379-248fd58321ed", "scratch", "candles_90d_cache.json"
+        )
+        if not os.path.exists(cache_path):
+            self.skipTest("90d scratch cache not present")
+        with open(cache_path, "r") as f:
+            raw = json.load(f)
+        for asset in ("BTC", "ETH", "XAUT"):
+            arr = raw[asset]
+            candles = [_make_candle(r[0], r[1], r[2], r[3], r[4], r[5]) for r in arr[:2500]]
+            found = 0
+            for i in range(220, len(candles) - 2):
+                setup = cs.evaluate_ensemble_setup(candles[i - 220:i + 2], asset=asset)
+                if setup:
+                    self.assertTrue(setup["ensemble"])
+                    self.assertEqual(setup["risk_pct"], 0.02)
+                    self.assertFalse(setup["use_breakeven"])
+                    self.assertFalse(cs._is_in_no_asia_window(setup["time"]))
+                    found += 1
+                    break
+            self.assertGreaterEqual(found, 1, f"Expected at least 1 valid ensemble signal for {asset}")
+
     def test_is_clean_candle_long_and_short(self):
         # Clean bullish body, small upper wick
         self.assertTrue(cs._is_clean_candle(100, 106, 99, 105, "LONG"))

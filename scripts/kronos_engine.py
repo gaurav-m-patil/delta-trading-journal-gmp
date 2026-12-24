@@ -219,9 +219,12 @@ def evaluate_pending_forecasts(history_list, actual_candles, asset="BTC"):
         pred_bias = rec.get("bias", "NEUTRAL")
         pred_move = float(rec.get("projected_move_pct") or 0.0)
         if pred_bias == "NEUTRAL":
-            dir_hit = abs(actual_move_pct) <= 0.60
+            # Never inflate directional accuracy by grading NEUTRAL abstentions as HITs
+            dir_hit = None
+            verdict = "NEUTRAL"
         else:
             dir_hit = (pred_move > 0 and actual_move_pct > 0) or (pred_move < 0 and actual_move_pct < 0)
+            verdict = "HIT" if dir_hit else "MISS"
 
         proj_low = float(rec.get("projected_low") or 0.0)
         proj_high = float(rec.get("projected_high") or 0.0)
@@ -239,20 +242,26 @@ def evaluate_pending_forecasts(history_list, actual_candles, asset="BTC"):
         rec["direction_hit"] = dir_hit
         rec["range_hit"] = range_hit
         rec["error_pct"] = err_pct
-        rec["verdict"] = "HIT" if dir_hit else "MISS"
+        rec["verdict"] = verdict
         rec["evaluated_at"] = datetime.now(timezone.utc).isoformat()
 
     evaluated = [r for r in history_list if r.get("status") == "EVALUATED"]
     total = len(evaluated)
-    dir_hits = sum(1 for r in evaluated if r.get("direction_hit"))
+    directional_eval = [r for r in evaluated if r.get("bias", "NEUTRAL") != "NEUTRAL"]
+    dir_total = len(directional_eval)
+    dir_hits = sum(1 for r in directional_eval if r.get("direction_hit") is True)
+    neutral_cnt = total - dir_total
     rng_hits = sum(1 for r in evaluated if r.get("range_hit"))
     avg_err = round(sum(float(r.get("error_pct") or 0.0) for r in evaluated) / total, 2) if total > 0 else 0.0
 
     summary = {
         "total_evaluated": total,
+        "directional_total": dir_total,
+        "neutral_count": neutral_cnt,
+        "neutral_rate_pct": round((neutral_cnt / total) * 100.0, 1) if total > 0 else 0.0,
         "pending_count": sum(1 for r in history_list if r.get("status") == "PENDING"),
         "direction_hits": dir_hits,
-        "direction_accuracy_pct": round((dir_hits / total) * 100.0, 1) if total > 0 else 0.0,
+        "direction_accuracy_pct": round((dir_hits / dir_total) * 100.0, 1) if dir_total > 0 else 0.0,
         "range_hits": rng_hits,
         "range_accuracy_pct": round((rng_hits / total) * 100.0, 1) if total > 0 else 0.0,
         "avg_error_pct": avg_err,

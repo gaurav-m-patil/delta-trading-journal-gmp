@@ -1,0 +1,29 @@
+name: Local & PR Quality Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data/**'
+      - 'README.md'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Python test deps
+        run: pip install requests
+      - name: JS module & syntax checks
+        run: node tests/test_js_modules.mjs
+      - name: Asset wiring & version consistency check
+        run: node tests/check_asset_wiring.mjs
+      - name: Python unit & parity tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v

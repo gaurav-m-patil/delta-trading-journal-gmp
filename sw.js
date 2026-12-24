@@ -1,10 +1,11 @@
-const CACHE_NAME = 'delta-journal-v4.2.0';
+const CACHE_NAME = 'delta-journal-v4.3.0';
 const APP_SHELL = [
   './',
   './index.html',
   './chart.html',
   './manifest.json',
   './css/app.css',
+  './js/utils.js',
   './js/config.js',
   './js/db.js',
   './js/app.js',
@@ -13,7 +14,8 @@ const APP_SHELL = [
   './js/macro-sentinel.js',
   './js/paper-fund.js',
   './js/quant.js',
-  './js/coach.js'
+  './js/coach.js',
+  './js/pro-features.js'
 ];
 
 self.addEventListener('install', (e) => {
@@ -43,7 +45,16 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('raw_data.json') || url.pathname.includes('sentinel_state.json') || url.pathname.includes('macro_feed.json') || url.pathname.includes('adaptive_engine.json')) return;
+  if (
+    url.pathname.includes('raw_data.json') ||
+    url.pathname.includes('sentinel_state.json') ||
+    url.pathname.includes('macro_feed.json') ||
+    url.pathname.includes('adaptive_engine.json') ||
+    url.pathname.includes('kronos_forecast.json') ||
+    url.pathname.includes('paper_fund_state.json') ||
+    url.pathname.includes('manifest_data.json') ||
+    url.pathname.includes('tournament_results.json')
+  ) return;
 
   e.respondWith(
     fetch(req)
