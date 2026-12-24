@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 33,
+    "total_reviewed": 34,
     "wins": 9,
-    "losses": 13,
+    "losses": 14,
     "timeouts": 11,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 2,
-      "losses": 5,
+      "losses": 6,
       "timeouts": 7
     },
     "TL_BOUNCE": {
@@ -74,7 +74,7 @@
     },
     "Asia Session (05:30 - 13:30 IST)": {
       "wins": 2,
-      "losses": 5,
+      "losses": 6,
       "timeouts": 6
     },
     "London Session (13:30 - 19:00 IST)": {
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "06:24 AM \u00b7 24 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_long_1798071300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "EMA21_PB stopped in Asia Session (05:30 - 13:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 30.4,
+      "rvol": 0.89
+    },
     {
       "time_ist": "04:10 AM \u00b7 24 Dec 2026 IST",
       "trade_id": "champ_eth_kelt_1.5_long_1798063200",
@@ -494,21 +508,7 @@
       "param_change": "MC 25.0%->26.0%",
       "adx": 30.5,
       "rvol": 0.96
-    },
-    {
-      "time_ist": "05:00 PM \u00b7 16 Dec 2026 IST",
-      "trade_id": "cloud_eth_v22_fvg_short_1797407100",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "FVG_MIT",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
-      "param_change": "Hold current gates",
-      "adx": 20.9,
-      "rvol": 0.94
     }
   ],
-  "updated_at": "2026-12-23T22:40:49.285688+00:00"
+  "updated_at": "2026-12-24T00:54:41.869873+00:00"
 }
