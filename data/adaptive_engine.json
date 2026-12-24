@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 36,
-    "wins": 10,
+    "total_reviewed": 37,
+    "wins": 11,
     "losses": 14,
     "timeouts": 12,
-    "streak": 0
+    "streak": 1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -41,7 +41,7 @@
       "timeouts": 1
     },
     "EMA21_PB": {
-      "wins": 3,
+      "wins": 4,
       "losses": 6,
       "timeouts": 8
     },
@@ -73,7 +73,7 @@
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
-      "wins": 2,
+      "wins": 3,
       "losses": 6,
       "timeouts": 7
     },
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "11:54 AM \u00b7 24 Dec 2026 IST",
+      "trade_id": "champ_eth_kelt_1.5_long_1798089300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Asia Session (05:30 - 13:30 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 31.2,
+      "rvol": 2.77
+    },
     {
       "time_ist": "08:46 AM \u00b7 24 Dec 2026 IST",
       "trade_id": "champ_eth_kelt_1.5_long_1798077600",
@@ -494,21 +508,7 @@
       "param_change": "MC 24.5%->25.5%",
       "adx": 43.0,
       "rvol": 0.44
-    },
-    {
-      "time_ist": "12:18 AM \u00b7 17 Dec 2026 IST",
-      "trade_id": "cloud_eth_v22_fvg_short_1797422400",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "FVG_MIT",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "WIN",
-      "root_cause": "CLEAN_TREND_CAPTURE",
-      "lesson": "Clean FVG_MIT win (2W streak); gently relaxed ETH gates.",
-      "param_change": "ADX 18.75->18.5, RVOL 3.2->3.25, MC 25.0%->24.5%",
-      "adx": 31.6,
-      "rvol": 0.65
     }
   ],
-  "updated_at": "2026-12-24T03:16:45.450168+00:00"
+  "updated_at": "2026-12-24T06:24:44.202009+00:00"
 }
