@@ -7,7 +7,7 @@
       "direction": "LONG",
       "time": 1798233300,
       "entry": 49708.0,
-      "sl": 49519.0,
+      "sl": 49736.0,
       "tp1": 49944.0,
       "tp": 50275.0,
       "slDist": 189.0,
@@ -56,7 +56,10 @@
         "tp_bias": "Strict Scalp Derisk"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 243.5
+      "optionEntryLockedMark": 243.5,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 49736.0
     },
     "ETH": {
       "id": "ens_eth_atr_thrust_long_1798233300",
@@ -65,7 +68,7 @@
       "direction": "LONG",
       "time": 1798233300,
       "entry": 1584.05,
-      "sl": 1577.76,
+      "sl": 1584.99,
       "tp1": 1591.91,
       "tp": 1602.92,
       "slDist": 6.29,
@@ -114,7 +117,10 @@
         "tp_bias": "Strict Scalp Derisk"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 7.9
+      "optionEntryLockedMark": 7.9,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 1584.99
     },
     "XAUT": null
   },
@@ -125,7 +131,7 @@
     "direction": "LONG",
     "time": 1798233300,
     "entry": 49708.0,
-    "sl": 49519.0,
+    "sl": 49736.0,
     "tp1": 49944.0,
     "tp": 50275.0,
     "slDist": 189.0,
@@ -174,7 +180,10 @@
       "tp_bias": "Strict Scalp Derisk"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 243.5
+    "optionEntryLockedMark": 243.5,
+    "barsHeld": 2,
+    "reached_tp1": true,
+    "trailed_stop": 49736.0
   },
   "daily_counts": {
     "date": "2026-12-25",
