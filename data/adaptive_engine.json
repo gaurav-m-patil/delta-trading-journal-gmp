@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 45,
+    "total_reviewed": 47,
     "wins": 18,
-    "losses": 15,
+    "losses": 17,
     "timeouts": 12,
-    "streak": 6
+    "streak": -2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 11,
-      "losses": 7,
+      "losses": 9,
       "timeouts": 8
     },
     "TL_BOUNCE": {
@@ -69,7 +69,7 @@
   "session_stats": {
     "Off-Hours Drift (02:30 - 05:30 IST)": {
       "wins": 5,
-      "losses": 1,
+      "losses": 3,
       "timeouts": 1
     },
     "Asia Session (05:30 - 13:30 IST)": {
@@ -89,6 +89,34 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:01 AM \u00b7 26 Dec 2026 IST",
+      "trade_id": "ens_eth_atr_thrust_long_1798236000",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CHOP_LOW_ADX",
+      "lesson": "Choppy entry (ADX 23.2) in Off-Hours Drift (02:30 - 05:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 23.2,
+      "rvol": 2.43
+    },
+    {
+      "time_ist": "04:01 AM \u00b7 26 Dec 2026 IST",
+      "trade_id": "ens_btc_atr_thrust_long_1798236000",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "EMA21_PB stopped in Off-Hours Drift (02:30 - 05:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 28.7,
+      "rvol": 1.73
+    },
     {
       "time_ist": "03:10 AM \u00b7 26 Dec 2026 IST",
       "trade_id": "ens_eth_atr_thrust_long_1798233300",
@@ -480,35 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 25.3,
       "rvol": 0.84
-    },
-    {
-      "time_ist": "08:17 PM \u00b7 19 Dec 2026 IST",
-      "trade_id": "cloud_xaut_v25_gold_bb_short_1797680700",
-      "asset": "XAUT",
-      "engine": "V20-A 15m",
-      "setup": "GOLD_BB_MR",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "TIMEOUT",
-      "root_cause": "THETA_CONSOLIDATION",
-      "lesson": "Stalled in London Session (13:30 - 19:00 IST) (ADX 22.8, MC 0.0%); gates held at backtested defaults.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 22.8,
-      "rvol": 0.99
-    },
-    {
-      "time_ist": "06:12 PM \u00b7 19 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_tl_long_1797673500",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "TL_BOUNCE",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "LOSS",
-      "root_cause": "STOP_SWEPT_OR_REVERSAL",
-      "lesson": "TL_BOUNCE stopped in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 44.1,
-      "rvol": 0.47
     }
   ],
-  "updated_at": "2026-12-25T21:40:53.567659+00:00"
+  "updated_at": "2026-12-25T22:31:21.824202+00:00"
 }
