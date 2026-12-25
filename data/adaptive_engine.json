@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 40,
-    "wins": 13,
+    "total_reviewed": 41,
+    "wins": 14,
     "losses": 15,
     "timeouts": 12,
-    "streak": 1
+    "streak": 2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -41,7 +41,7 @@
       "timeouts": 1
     },
     "EMA21_PB": {
-      "wins": 6,
+      "wins": 7,
       "losses": 7,
       "timeouts": 8
     },
@@ -78,7 +78,7 @@
       "timeouts": 7
     },
     "London Session (13:30 - 19:00 IST)": {
-      "wins": 5,
+      "wins": 6,
       "losses": 4,
       "timeouts": 3
     },
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "04:10 PM \u00b7 25 Dec 2026 IST",
+      "trade_id": "ens_eth_atr_thrust_long_1798193700",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 42.0,
+      "rvol": 1.49
+    },
     {
       "time_ist": "02:28 PM \u00b7 25 Dec 2026 IST",
       "trade_id": "ens_eth_macd_long_1798185600",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 31.5,
       "rvol": 1.0
-    },
-    {
-      "time_ist": "07:48 AM \u00b7 18 Dec 2026 IST",
-      "trade_id": "cloud_eth_v24_tl_long_1797552000",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "TL_BOUNCE",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "WEAK_MC_ODDS",
-      "lesson": "Low MC touch odds (11.5%) in Asia Session (05:30 - 13:30 IST); logged for review (gates frozen).",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 37.7,
-      "rvol": 1.94
     }
   ],
-  "updated_at": "2026-12-25T08:58:58.969445+00:00"
+  "updated_at": "2026-12-25T10:40:51.476793+00:00"
 }
