@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 39,
-    "wins": 12,
+    "total_reviewed": 40,
+    "wins": 13,
     "losses": 15,
     "timeouts": 12,
-    "streak": -1
+    "streak": 1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -41,7 +41,7 @@
       "timeouts": 1
     },
     "EMA21_PB": {
-      "wins": 5,
+      "wins": 6,
       "losses": 7,
       "timeouts": 8
     },
@@ -78,7 +78,7 @@
       "timeouts": 7
     },
     "London Session (13:30 - 19:00 IST)": {
-      "wins": 4,
+      "wins": 5,
       "losses": 4,
       "timeouts": 3
     },
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "02:28 PM \u00b7 25 Dec 2026 IST",
+      "trade_id": "ens_eth_macd_long_1798185600",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 25.4,
+      "rvol": 1.61
+    },
     {
       "time_ist": "08:04 PM \u00b7 24 Dec 2026 IST",
       "trade_id": "ens_xaut_liq_sweep_rev_long_1798117200",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 37.7,
       "rvol": 1.94
-    },
-    {
-      "time_ist": "06:06 AM \u00b7 17 Dec 2026 IST",
-      "trade_id": "cloud_eth_v23_liqsweep_short_1797465600",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "LIQ_SWEEP",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "WEAK_MC_ODDS",
-      "lesson": "Marginal MC odds (2.9%); raised ETH MC floor to 26.5%.",
-      "param_change": "MC 25.5%->26.5%",
-      "adx": 31.5,
-      "rvol": 0.59
     }
   ],
-  "updated_at": "2026-12-24T14:34:36.911170+00:00"
+  "updated_at": "2026-12-25T08:58:58.969445+00:00"
 }
