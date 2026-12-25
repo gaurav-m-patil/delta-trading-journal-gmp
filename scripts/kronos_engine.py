@@ -307,9 +307,11 @@ def score_smc_confluence(direction, forecast, accuracy_summary=None):
     move_pct = float(forecast.get("projected_move_pct", 0.0))
     acc_str = ""
     dir_acc = None
-    if accuracy_summary and int(accuracy_summary.get("total_evaluated", 0)) >= 3:
-        dir_acc = float(accuracy_summary.get("direction_accuracy_pct", 0.0))
-        acc_str = f" · {dir_acc:.0f}% acc"
+    if accuracy_summary:
+        dir_n = int(accuracy_summary["directional_total"]) if "directional_total" in accuracy_summary else int(accuracy_summary.get("total_evaluated", 0))
+        if dir_n >= 3:
+            dir_acc = float(accuracy_summary.get("direction_accuracy_pct", 0.0))
+            acc_str = f" · {dir_acc:.0f}% acc"
 
     if direction == "LONG":
         if bias == "BULLISH":

@@ -118,8 +118,17 @@ def sync_delta_account_trades_if_new(state):
         known_raw["orders"] = all_orders
         known_raw["generated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-        # Save to raw_data.json atomically
+        # Save to raw_data.json atomically and refresh manifest_data.json
         _atomic_write_json(RAW_DATA_PATH, known_raw, indent=2)
+        try:
+            import sys
+            _scripts_dir = os.path.dirname(os.path.abspath(__file__))
+            if _scripts_dir not in sys.path:
+                sys.path.insert(0, _scripts_dir)
+            from fetch_delta import write_data_manifest
+            write_data_manifest(RAW_DATA_PATH)
+        except Exception as me:
+            print(f"[Sentinel Sync] Manifest refresh notice: {me}")
 
         # Sync trades to Firestore GP_DTJ_trades collection
         try:

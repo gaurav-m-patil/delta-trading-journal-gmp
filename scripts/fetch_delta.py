@@ -352,6 +352,28 @@ def sync_trades_to_firestore(orders, force_full=False, window_days=4):
         except Exception as e:
             print(f"Daily metrics sync notice: {e}")
 
+def write_data_manifest(raw_data_path=RAW_DATA_FILE, manifest_path=None):
+    """Write a lightweight SHA-256 manifest so clients skip re-downloading 3.3MB when unchanged."""
+    import hashlib
+    if manifest_path is None:
+        manifest_path = os.path.join(os.path.dirname(os.path.abspath(raw_data_path)), "manifest_data.json")
+    with open(raw_data_path, "rb") as _rf:
+        raw_bytes = _rf.read()
+    digest = hashlib.sha256(raw_bytes).hexdigest()[:16]
+    try:
+        parsed = json.loads(raw_bytes)
+    except Exception:
+        parsed = {}
+    manifest_payload = {
+        "generated_at": parsed.get("generated_at") or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "raw_data_sha256": digest,
+        "orders_count": len(parsed.get("orders", [])),
+        "wallet_txs_count": len(parsed.get("wallet_txs", [])),
+    }
+    atomic_write_json(manifest_path, manifest_payload, indent=2)
+    return manifest_payload
+
+
 def main():
     os.makedirs("data", exist_ok=True)
     
@@ -395,16 +417,7 @@ def main():
         # 2. Save local bootstrap JSON atomically only when new data arrives
         atomic_write_json(RAW_DATA_FILE, raw_dump, indent=2)
         # 2b. Write lightweight manifest so clients skip re-downloading 3.3MB when unchanged
-        import hashlib
-        with open(RAW_DATA_FILE, "rb") as _rf:
-            digest = hashlib.sha256(_rf.read()).hexdigest()[:16]
-        manifest_payload = {
-            "generated_at": raw_dump["generated_at"],
-            "raw_data_sha256": digest,
-            "orders_count": len(orders),
-            "wallet_txs_count": len(wallet_txs),
-        }
-        atomic_write_json("data/manifest_data.json", manifest_payload, indent=2)
+        write_data_manifest(RAW_DATA_FILE)
     else:
         print("No new Delta orders or wallet transactions; keeping existing data/raw_data.json unchanged.")
 

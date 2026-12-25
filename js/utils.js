@@ -105,13 +105,25 @@
     const runOnVisible = options.runOnVisible === true;
     let timer = null;
     let disposed = false;
+    let inFlight = false;
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || inFlight) return;
       if (typeof document !== 'undefined' && document.hidden) return;
+      inFlight = true;
       try {
-        fn();
+        const res = fn();
+        if (res && typeof res.then === 'function') {
+          res.catch((err) => {
+            record('error', options.name || 'smartInterval', err && err.message ? err.message : String(err));
+          }).finally(() => {
+            inFlight = false;
+          });
+        } else {
+          inFlight = false;
+        }
       } catch (err) {
+        inFlight = false;
         record('error', options.name || 'smartInterval', err && err.message ? err.message : String(err));
       }
     };

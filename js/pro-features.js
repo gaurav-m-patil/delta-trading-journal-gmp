@@ -59,11 +59,13 @@
       }
     }
     const errs = window.DeltaLog ? window.DeltaLog.getLogs(200).filter((l) => l.level === 'error').length : 0;
+    const failedCount = details.filter((d) => !d.ok).length;
     lastHealth = {
-      ok: oldestAgeMin !== null && oldestAgeMin < 180,
+      ok: failedCount === 0 && oldestAgeMin !== null && oldestAgeMin < 180,
       ageMin: oldestAgeMin,
       details,
       errors: errs,
+      failedCount,
     };
     renderStatusPill();
   }
@@ -82,7 +84,10 @@
     const a = lastHealth.ageMin;
     let dot = 'bg-slate-400';
     let txt = 'PRO · ⌘K';
-    if (a !== null) {
+    if (lastHealth.failedCount > 0) {
+      dot = 'bg-rose-500';
+      txt = `DEGRADED (${lastHealth.failedCount}) · ⌘K`;
+    } else if (a !== null) {
       if (a <= 15) {
         dot = 'bg-emerald-400';
         txt = `LIVE ${Math.round(a)}m · ⌘K`;
@@ -175,16 +180,23 @@
     leakTags.forEach((t) => (buckets[t] = { count: 0, pnl: 0 }));
     let chopCount = 0;
     let chopPnl = 0;
+    let totalLeakLoss = 0;
 
     trades.forEach((tr) => {
-      const net = Number(tr.netPnlInr ?? tr.net_pnl_inr ?? tr.netPnl ?? 0) || 0;
+      const net = Number(tr.net_pnl ?? tr.netPnlInr ?? tr.net_pnl_inr ?? tr.netPnl ?? 0) || 0;
       const tags = Array.isArray(tr.tags) ? tr.tags : [];
+      let matchedLeak = false;
       tags.forEach((tg) => {
         if (buckets[tg]) {
           buckets[tg].count += 1;
           buckets[tg].pnl += net;
+          matchedLeak = true;
         }
       });
+      // Count each trade at most once in total leak cost (even if tagged with multiple leaks)
+      if (matchedLeak && net < 0) {
+        totalLeakLoss += net;
+      }
       const dt = new Date(tr.sortTime || tr.entryTime || tr.closedAt || 0);
       if (!Number.isNaN(dt.getTime())) {
         const istHr = (dt.getUTCHours() + 5 + (dt.getUTCMinutes() + 30) / 60) % 24;
@@ -194,8 +206,6 @@
         }
       }
     });
-
-    const totalLeakLoss = Object.values(buckets).reduce((acc, b) => acc + (b.pnl < 0 ? b.pnl : 0), 0);
     const rows = leakTags
       .map((t) => {
         const b = buckets[t];
@@ -230,13 +240,14 @@
     } catch (err) {
       if (window.DeltaLog) window.DeltaLog.warn('DriftMonitor', 'Failed to load adaptive_engine.json', err && err.message);
     }
+    const unavailable = !adapt || !adapt.stats;
     const stats = (adapt && adapt.stats) || {};
     const tot = Number(stats.total_reviewed || 0);
     const wins = Number(stats.wins || 0);
     const losses = Number(stats.losses || 0);
     const timeouts = Number(stats.timeouts || 0);
     const liveWr = tot > 0 ? ((wins / tot) * 100).toFixed(1) : '0.0';
-    const decay = tot >= 15 && Number(liveWr) < 28.0;
+    const decay = !unavailable && tot >= 15 && Number(liveWr) < 28.0;
 
     const rows = Object.entries(ENSEMBLE_EXPECT)
       .map(
@@ -254,10 +265,24 @@
       )
       .join('');
 
+    const statusCls = unavailable
+      ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+      : decay
+      ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+      : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
+    const statusTitle = unavailable
+      ? '⚠️ Drift Data Unavailable'
+      : decay
+      ? '⚠️ Edge Decay Alert'
+      : '✅ Tracking Within Expected Bounds';
+    const statusBody = unavailable
+      ? 'Could not load data/adaptive_engine.json. Retry when online.'
+      : `Live Reviewed: ${tot} (W:${wins} / L:${losses} / T:${timeouts}) · Win Rate: ${liveWr}%`;
+
     const html = `
-      <div class="p-3 rounded-xl border ${decay ? 'bg-rose-500/15 border-rose-500/40 text-rose-200' : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'}">
-        <div class="font-bold">${decay ? '⚠️ Edge Decay Alert' : '✅ Tracking Within Expected Bounds'}</div>
-        <div class="font-mono text-[11px] mt-0.5">Live Reviewed: ${tot} (W:${wins} / L:${losses} / T:${timeouts}) · Win Rate: ${liveWr}%</div>
+      <div class="p-3 rounded-xl border ${statusCls}">
+        <div class="font-bold">${statusTitle}</div>
+        <div class="font-mono text-[11px] mt-0.5">${statusBody}</div>
       </div>
       <div class="space-y-2">${rows}</div>
       <p class="text-[11px] text-slate-400">Benchmark: 90d walk-forward 6-strategy ensemble (+₹5,16,721 vs −₹66,410 old baseline on ₹3L pool).</p>

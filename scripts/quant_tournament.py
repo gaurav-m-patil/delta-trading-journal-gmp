@@ -455,7 +455,8 @@ def _simulate_slice(f, sig, start_idx, end_idx, asset, session_mode, htf_mode, r
     gross_loss = 0.0
     day_counts = {}
     i = max(210, start_idx)
-    limit = min(end_idx, f["n"] - max_bars - 2)
+    # Keep trade exits strictly inside [start_idx, end_idx) so IS trades never peek at OOS bars
+    limit = min(end_idx - max_bars - 1, f["n"] - max_bars - 2)
     num_days = max(1.0, (f["times"][max(i, limit)] - f["times"][i]) / 86400.0) if limit > i else 1.0
     if struct_name == "DEBIT_SPREAD_1DTE":
         # Spread has 2 legs (slightly higher absolute spread drag, much lower theta/IV)
@@ -661,8 +662,8 @@ def run_tournament(cache_path=DEFAULT_CACHE):
                                     "structure": "OPT_24H", "is": is_r, "oos": oos_r,
                                 })
 
-        # Take top 25 screened combos per asset and compete ALL 4 option structures head-to-head
-        candidates.sort(key=lambda x: (x["oos"]["net_pnl_inr"], -x["oos"]["max_dd_pct"]), reverse=True)
+        # Select top 25 screened combos strictly by IN-SAMPLE performance (never peeking at OOS)
+        candidates.sort(key=lambda x: (x["is"]["net_pnl_inr"] - 400.0 * x["is"]["max_dd_pct"], x["is"]["profit_factor"]), reverse=True)
         expanded = []
         seen = set()
         for c_item in candidates[:25]:
@@ -690,7 +691,7 @@ def run_tournament(cache_path=DEFAULT_CACHE):
         # Separate best strictly inside 0.8 - 3.0 trades/day target
         daily_target = [x for x in ranked_pool if 0.8 <= x["oos"]["trades_per_day"] <= 3.0]
 
-        # Also score current live champion baseline on OPT_12H
+        # Proxy baseline benchmark on OPT_12H (simplified approximation of pre-ensemble configs)
         if asset == "BTC":
             base_cfg = ("RSI_MA_STOCH", "ALL", "NONE", "NONE", True, exits["SWING_4H"])
         elif asset == "ETH":
@@ -702,14 +703,14 @@ def run_tournament(cache_path=DEFAULT_CACHE):
 
         report["assets"][asset] = {
             "screened_positive_is": len(candidates),
-            "baseline_opt12h": {"is": base_is, "oos": base_oos},
+            "proxy_baseline_opt12h": {"is": base_is, "oos": base_oos},
             "top_5_overall": ranked_pool[:5],
             "top_3_daily_1to3": daily_target[:3],
         }
 
         print(f"\n================ {asset} (Capital: Rs 1,00,000) ================")
         print(f"Screened IS-profitable combos: {len(candidates)}")
-        print(f"CURRENT LIVE BASELINE (OPT_12H): IS={base_is['net_pnl_inr']:+.0f} ({base_is['trades']}t, DD {base_is['max_dd_pct']}%) | OOS={base_oos['net_pnl_inr']:+.0f} ({base_oos['trades']}t, {base_oos['trades_per_day']}/d, WR {base_oos['win_rate_pct']}%, PF {base_oos['profit_factor']}, DD {base_oos['max_dd_pct']}%)")
+        print(f"PROXY BASELINE (OPT_12H): IS={base_is['net_pnl_inr']:+.0f} ({base_is['trades']}t, DD {base_is['max_dd_pct']}%) | OOS={base_oos['net_pnl_inr']:+.0f} ({base_oos['trades']}t, {base_oos['trades_per_day']}/d, WR {base_oos['win_rate_pct']}%, PF {base_oos['profit_factor']}, DD {base_oos['max_dd_pct']}%)")
         print("--- TOP 5 OVERALL (IS+OOS Positive, Risk-Adjusted) ---")
         for rank, row in enumerate(ranked_pool[:5], 1):
             print(f"  #{rank} {row['combo']}")

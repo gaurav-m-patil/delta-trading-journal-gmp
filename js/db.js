@@ -416,9 +416,6 @@ window.DeltaDB = (function() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const rawDump = await res.json();
-      if (manifestHash) {
-        try { localStorage.setItem(HASH_KEY, manifestHash); } catch (_) {}
-      }
       if (rawDump.generated_at) {
         // e.g. "2026-11-25 02:39:46 UTC" -> parse to standard ISO format
         const isoSync = rawDump.generated_at.replace(" ", "T").replace(" UTC", "Z");
@@ -479,6 +476,11 @@ window.DeltaDB = (function() {
 
       if (toPersist.length > 0 || dedupedLegacyCount > 0) {
         await clearAndBulkInsertTrades(Array.from(localMap.values()));
+      }
+
+      // Persist manifest hash only AFTER IndexedDB write succeeds so failed syncs retry next boot
+      if (manifestHash) {
+        try { localStorage.setItem(HASH_KEY, manifestHash); } catch (_) {}
       }
 
       if (newlyAdded > 0 || updatedCount > 0 || dedupedLegacyCount > 0 || forceNotify || inMemoryTrades.length === 0) {
