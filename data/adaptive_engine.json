@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 51,
+    "total_reviewed": 52,
     "wins": 18,
-    "losses": 18,
+    "losses": 19,
     "timeouts": 15,
-    "streak": 0
+    "streak": -1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 11,
-      "losses": 10,
+      "losses": 11,
       "timeouts": 11
     },
     "TL_BOUNCE": {
@@ -84,11 +84,25 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 1,
-      "losses": 4,
+      "losses": 5,
       "timeouts": 1
     }
   },
   "learning_log": [
+    {
+      "time_ist": "12:34 AM \u00b7 27 Dec 2026 IST",
+      "trade_id": "ens_eth_macd_long_1798308000",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (3.10x RVOL) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 27.3,
+      "rvol": 3.1
+    },
     {
       "time_ist": "07:01 PM \u00b7 26 Dec 2026 IST",
       "trade_id": "ens_eth_atr_thrust_long_1798281900",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 28.0,
       "rvol": 1.65
-    },
-    {
-      "time_ist": "10:15 AM \u00b7 21 Dec 2026 IST",
-      "trade_id": "champ_eth_kelt_1.5_short_1797823800",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "TIMEOUT",
-      "root_cause": "THETA_CONSOLIDATION",
-      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 41.1, MC 0.0%); gates held at backtested defaults.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 41.1,
-      "rvol": 1.28
     }
   ],
-  "updated_at": "2026-12-26T13:31:09.126653+00:00"
+  "updated_at": "2026-12-26T19:04:39.333328+00:00"
 }
