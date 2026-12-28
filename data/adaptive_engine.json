@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 57,
+    "total_reviewed": 58,
     "wins": 19,
-    "losses": 22,
+    "losses": 23,
     "timeouts": 16,
-    "streak": 1
+    "streak": -1
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 12,
-      "losses": 14,
+      "losses": 15,
       "timeouts": 12
     },
     "TL_BOUNCE": {
@@ -84,11 +84,25 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 2,
-      "losses": 7,
+      "losses": 8,
       "timeouts": 2
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:18 PM \u00b7 28 Dec 2026 IST",
+      "trade_id": "ens_eth_atr_thrust_long_1798464600",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (3.03x RVOL) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 30.2,
+      "rvol": 3.03
+    },
     {
       "time_ist": "07:12 PM \u00b7 28 Dec 2026 IST",
       "trade_id": "ens_btc_supertrend_long_1798463700",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 26.7,
       "rvol": 3.06
-    },
-    {
-      "time_ist": "08:32 PM \u00b7 21 Dec 2026 IST",
-      "trade_id": "champ_eth_kelt_1.5_short_1797863400",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CLIMAX_SPIKE_REVERSAL",
-      "lesson": "Exhaustion spike (2.88x RVOL) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 38.3,
-      "rvol": 2.88
     }
   ],
-  "updated_at": "2026-12-28T13:42:38.195679+00:00"
+  "updated_at": "2026-12-28T13:48:37.011152+00:00"
 }
