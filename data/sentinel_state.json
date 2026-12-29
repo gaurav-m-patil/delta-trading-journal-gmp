@@ -2,71 +2,14 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": {
-      "id": "ens_xaut_liq_sweep_rev_long_1798549200",
-      "name": "XAUT Ensemble LiqSweepRev+ADX20",
-      "asset": "XAUT",
-      "direction": "LONG",
-      "time": 1798549200,
-      "entry": 3584.09,
-      "sl": 3575.49,
-      "tp1": 3594.84,
-      "tp": 3609.9,
-      "slDist": 8.6,
-      "targetDist": 25.81,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 12,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 37.4,
-      "rvol": 2.01,
-      "smc_tags": [],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "ensemble": true,
-      "risk_pct": 0.02,
-      "max_alloc_pct": 0.3,
-      "use_breakeven": false,
-      "expiry_ts": 1798646400,
-      "option": {
-        "symbol": "C-XAUT-3590-301226",
-        "strike": 3590.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.42)",
-        "mark_price": 13.2,
-        "buy_zone": "$12.9 - $13.5",
-        "tp1_price": 18.3,
-        "tp1_pct": "+38.6%",
-        "tp1_pct_val": 38.6,
-        "target_price": 27.3,
-        "target_pct": "+106.8%",
-        "stop_price": 9.4,
-        "stop_pct": "-28.8%",
-        "stop_pct_val": -28.8,
-        "eff_delta": 0.42,
-        "mark_iv": 21.8,
-        "iv_rating": "CHEAP (IV 21.8% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP",
-        "hours_to_expiry": 26.72,
-        "expiry_ts": 1798646400
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 13.2
-    }
+    "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-29",
     "trades_given": 3,
     "wins": 0,
-    "losses": 1
+    "losses": 2
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -88,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 60,
+      "total_reviewed": 61,
       "wins": 19,
-      "losses": 24,
+      "losses": 25,
       "timeouts": 17,
-      "streak": -1
+      "streak": -2
     },
     "setup_stats": {
       "DISP_OB": {
@@ -112,7 +55,7 @@
       },
       "EMA21_PB": {
         "wins": 12,
-        "losses": 16,
+        "losses": 17,
         "timeouts": 13
       },
       "TL_BOUNCE": {
@@ -149,7 +92,7 @@
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 8,
-        "losses": 6,
+        "losses": 7,
         "timeouts": 7
       },
       "New York Session (19:00 - 02:30 IST)": {
@@ -159,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "08:08 PM \u00b7 29 Dec 2026 IST",
+        "trade_id": "ens_xaut_liq_sweep_rev_long_1798549200",
+        "asset": "XAUT",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "LOSS",
+        "root_cause": "STOP_SWEPT_OR_REVERSAL",
+        "lesson": "EMA21_PB stopped in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 37.4,
+        "rvol": 2.01
+      },
       {
         "time_ist": "07:58 PM \u00b7 29 Dec 2026 IST",
         "trade_id": "ens_eth_macd_short_1798551000",
@@ -564,23 +521,9 @@
         "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
         "adx": 17.7,
         "rvol": 1.08
-      },
-      {
-        "time_ist": "02:42 AM \u00b7 24 Dec 2026 IST",
-        "trade_id": "champ_eth_kelt_1.5_long_1798057800",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "EMA21_PB",
-        "session": "New York Session (19:00 - 02:30 IST)",
-        "outcome": "LOSS",
-        "root_cause": "CHOP_LOW_ADX",
-        "lesson": "Choppy entry (ADX 22.4) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
-        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-        "adx": 22.4,
-        "rvol": 0.73
       }
     ],
-    "updated_at": "2026-12-29T14:28:36.759772+00:00"
+    "updated_at": "2026-12-29T14:38:38.575760+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "ens_eth_macd_short_1798551000",
@@ -593,6 +536,6 @@
   "last_trade_time_BTC": 1798550222,
   "last_trade_direction_BTC": "SHORT",
   "last_alerted_trade_id_XAUT": "ens_xaut_liq_sweep_rev_long_1798549200",
-  "last_trade_time_XAUT": 1798550224,
+  "last_trade_time_XAUT": 1798555118,
   "last_trade_direction_XAUT": "LONG"
 }

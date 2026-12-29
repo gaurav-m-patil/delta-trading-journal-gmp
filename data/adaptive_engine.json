@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 60,
+    "total_reviewed": 61,
     "wins": 19,
-    "losses": 24,
+    "losses": 25,
     "timeouts": 17,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 12,
-      "losses": 16,
+      "losses": 17,
       "timeouts": 13
     },
     "TL_BOUNCE": {
@@ -79,7 +79,7 @@
     },
     "London Session (13:30 - 19:00 IST)": {
       "wins": 8,
-      "losses": 6,
+      "losses": 7,
       "timeouts": 7
     },
     "New York Session (19:00 - 02:30 IST)": {
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "08:08 PM \u00b7 29 Dec 2026 IST",
+      "trade_id": "ens_xaut_liq_sweep_rev_long_1798549200",
+      "asset": "XAUT",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "EMA21_PB stopped in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 37.4,
+      "rvol": 2.01
+    },
     {
       "time_ist": "07:58 PM \u00b7 29 Dec 2026 IST",
       "trade_id": "ens_eth_macd_short_1798551000",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 17.7,
       "rvol": 1.08
-    },
-    {
-      "time_ist": "02:42 AM \u00b7 24 Dec 2026 IST",
-      "trade_id": "champ_eth_kelt_1.5_long_1798057800",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "New York Session (19:00 - 02:30 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 22.4) in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 22.4,
-      "rvol": 0.73
     }
   ],
-  "updated_at": "2026-12-29T14:28:36.759772+00:00"
+  "updated_at": "2026-12-29T14:38:38.575760+00:00"
 }
