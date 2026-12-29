@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 58,
+    "total_reviewed": 59,
     "wins": 19,
     "losses": 23,
-    "timeouts": 16,
-    "streak": -1
+    "timeouts": 17,
+    "streak": 0
   },
   "setup_stats": {
     "DISP_OB": {
@@ -43,7 +43,7 @@
     "EMA21_PB": {
       "wins": 12,
       "losses": 15,
-      "timeouts": 12
+      "timeouts": 13
     },
     "TL_BOUNCE": {
       "wins": 1,
@@ -80,7 +80,7 @@
     "London Session (13:30 - 19:00 IST)": {
       "wins": 8,
       "losses": 6,
-      "timeouts": 6
+      "timeouts": 7
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 2,
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "06:47 PM \u00b7 29 Dec 2026 IST",
+      "trade_id": "ens_btc_atr_thrust_short_1798540200",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in London Session (13:30 - 19:00 IST) (ADX 27.3, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 27.3,
+      "rvol": 1.33
+    },
     {
       "time_ist": "07:18 PM \u00b7 28 Dec 2026 IST",
       "trade_id": "ens_eth_atr_thrust_long_1798464600",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 23.9,
       "rvol": 0.8
-    },
-    {
-      "time_ist": "12:01 PM \u00b7 22 Dec 2026 IST",
-      "trade_id": "champ_eth_kelt_1.5_short_1797916500",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "TIMEOUT",
-      "root_cause": "THETA_CONSOLIDATION",
-      "lesson": "Stalled in Asia Session (05:30 - 13:30 IST) (ADX 26.7, MC 0.0%); gates held at backtested defaults.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 26.7,
-      "rvol": 3.06
     }
   ],
-  "updated_at": "2026-12-28T13:48:37.011152+00:00"
+  "updated_at": "2026-12-29T13:17:02.180767+00:00"
 }
