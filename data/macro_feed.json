@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T15:01:26.047843+00:00",
-  "generated_ts": 1798556485,
+  "generated_at": "2026-12-29T15:16:51.629753+00:00",
+  "generated_ts": 1798557410,
   "upcoming": [
     {
       "title": "FOMC Meeting Minutes",
@@ -27,8 +27,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": 124.9,
+      "xaut15m": -7.25
     }
   ],
   "wire": {
@@ -92,6 +92,13 @@
     ],
     "macro": [
       {
+        "title": "Case Schiller home price index +0.2% vs 0.1% estimate. YoY 2.4% vs 2.6% last month.",
+        "url": "https://investinglive.com/news/case-schiller-home-price-index-0-2-vs-0-1-estimate-yoy-2-4-vs-2-6-last-month/",
+        "source": "ForexLive",
+        "category": "MACRO",
+        "ts": 1798554450
+      },
+      {
         "title": "Kickstarting the NA session: Yields move higher as the markets face a growing wall of worry",
         "url": "https://investinglive.com/news/kickstarting-the-na-session-yields-move-higher-as-the-markets-face-a-growing-wall-of-worry/",
         "source": "ForexLive",
@@ -153,13 +160,6 @@
         "source": "ForexLive",
         "category": "MACRO",
         "ts": 1798443274
-      },
-      {
-        "title": "Japan factory output rises just 0.2% in November, missing forecasts as retail sales lag",
-        "url": "https://investinglive.com/news/japan-factory-output-rises-just-0-2-in-november-missing-forecasts-as-retail-sales-lag/",
-        "source": "ForexLive",
-        "category": "MACRO",
-        "ts": 1798415672
       }
     ]
   }
