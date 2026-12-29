@@ -8,7 +8,7 @@
       "direction": "LONG",
       "time": 1798500600,
       "entry": 1574.5,
-      "sl": 1566.28,
+      "sl": 1575.73,
       "tp1": 1584.77,
       "tp": 1599.15,
       "slDist": 8.22,
@@ -58,7 +58,10 @@
       },
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 12.9
+      "optionEntryLockedMark": 12.9,
+      "barsHeld": 7,
+      "reached_tp1": true,
+      "trailed_stop": 1575.73
     },
     "XAUT": null
   },
