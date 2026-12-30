@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-30T19:01:20.297671+00:00",
-  "generated_ts": 1798657279,
-  "upcoming": [
+  "generated_at": "2026-12-30T19:08:38.230904+00:00",
+  "generated_ts": 1798657716,
+  "upcoming": [],
+  "past": [
     {
       "title": "FOMC Meeting Minutes",
       "impact": "HIGH",
@@ -12,10 +13,10 @@
       "previous": "",
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
-      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP"
-    }
-  ],
-  "past": [
+      "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
+      "btc15m": -3.25,
+      "xaut15m": 4.44
+    },
     {
       "title": "President Trump Speaks",
       "impact": "MEDIUM",
@@ -27,8 +28,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": 124.9,
+      "xaut15m": -7.25
     }
   ],
   "wire": {
