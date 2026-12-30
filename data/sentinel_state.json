@@ -9,7 +9,7 @@
       "direction": "LONG",
       "time": 1798633800,
       "entry": 3529.09,
-      "sl": 3520.62,
+      "sl": 3530.36,
       "tp1": 3539.68,
       "tp": 3554.5,
       "slDist": 8.47,
@@ -58,7 +58,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 15.2
+      "optionEntryLockedMark": 15.2,
+      "barsHeld": 6,
+      "reached_tp1": true,
+      "trailed_stop": 3530.36
     }
   },
   "active_trade": null,
