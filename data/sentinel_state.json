@@ -2,12 +2,69 @@
   "active_trades": {
     "BTC": null,
     "ETH": null,
-    "XAUT": null
+    "XAUT": {
+      "id": "ens_xaut_liq_sweep_rev_long_1798650000",
+      "name": "XAUT Ensemble LiqSweepRev+ADX20",
+      "asset": "XAUT",
+      "direction": "LONG",
+      "time": 1798650000,
+      "entry": 3520.78,
+      "sl": 3512.26,
+      "tp1": 3531.43,
+      "tp": 3546.34,
+      "slDist": 8.52,
+      "targetDist": 25.56,
+      "rr": "1:3.00",
+      "rrRatio": 3.0,
+      "max_hold_bars": 12,
+      "recommended_expiry_hrs": 12.0,
+      "adx": 29.2,
+      "rvol": 1.09,
+      "smc_tags": [],
+      "skipped": false,
+      "isEstimation": false,
+      "champion": true,
+      "ensemble": true,
+      "risk_pct": 0.02,
+      "max_alloc_pct": 0.3,
+      "use_breakeven": false,
+      "expiry_ts": 1798732800,
+      "option": {
+        "symbol": "C-XAUT-3520-311226",
+        "strike": 3520.0,
+        "strike_tier": "OTM-1 Next Strike (Delta ~0.46)",
+        "mark_price": 16.0,
+        "buy_zone": "$16.0 - $16.4",
+        "tp1_price": 21.4,
+        "tp1_pct": "+33.8%",
+        "tp1_pct_val": 33.8,
+        "target_price": 30.7,
+        "target_pct": "+91.9%",
+        "stop_price": 11.7,
+        "stop_pct": "-26.9%",
+        "stop_pct_val": -26.9,
+        "eff_delta": 0.46,
+        "mark_iv": 25.5,
+        "iv_rating": "FAIR (IV 25.5% \u00b7 Calibrated)",
+        "iv_badge": "\ud83d\udfe1 FAIR",
+        "hours_to_expiry": 22.72,
+        "expiry_ts": 1798732800
+      },
+      "session": {
+        "name": "New York Session (19:00 - 02:30 IST)",
+        "code": "NEW_YORK",
+        "flag": "\ud83d\udd25",
+        "volatility": "Peak Liquidity (Gamma Spikes & Momentum)",
+        "tp_bias": "Maximum DOEV Runner Potential"
+      },
+      "outcome": "ACTIVE",
+      "optionEntryLockedMark": 16.0
+    }
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2026-12-30",
-    "trades_given": 3,
+    "trades_given": 4,
     "wins": 2,
     "losses": 1
   },
@@ -535,7 +592,7 @@
   "last_trade_direction": "SHORT",
   "last_trade_time_BTC": 1798550222,
   "last_trade_direction_BTC": "SHORT",
-  "last_alerted_trade_id_XAUT": "ens_xaut_liq_sweep_rev_short_1798642800",
-  "last_trade_time_XAUT": 1798646804,
-  "last_trade_direction_XAUT": "SHORT"
+  "last_alerted_trade_id_XAUT": "ens_xaut_liq_sweep_rev_long_1798650000",
+  "last_trade_time_XAUT": 1798651014,
+  "last_trade_direction_XAUT": "LONG"
 }
