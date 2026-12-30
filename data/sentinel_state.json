@@ -7,7 +7,7 @@
       "direction": "LONG",
       "time": 1798665300,
       "entry": 48696.0,
-      "sl": 48469.0,
+      "sl": 48730.0,
       "tp1": 48980.0,
       "tp": 49377.0,
       "slDist": 227.0,
@@ -56,7 +56,10 @@
         "tp_bias": "Strict Scalp Derisk"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 315.9
+      "optionEntryLockedMark": 315.9,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 48730.0
     },
     "ETH": null,
     "XAUT": null
@@ -68,7 +71,7 @@
     "direction": "LONG",
     "time": 1798665300,
     "entry": 48696.0,
-    "sl": 48469.0,
+    "sl": 48730.0,
     "tp1": 48980.0,
     "tp": 49377.0,
     "slDist": 227.0,
@@ -117,7 +120,10 @@
       "tp_bias": "Strict Scalp Derisk"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 315.9
+    "optionEntryLockedMark": 315.9,
+    "barsHeld": 2,
+    "reached_tp1": true,
+    "trailed_stop": 48730.0
   },
   "daily_counts": {
     "date": "2026-12-30",
