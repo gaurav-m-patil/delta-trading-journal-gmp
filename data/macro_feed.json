@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T06:01:06.723240+00:00",
-  "generated_ts": 1798610465,
+  "generated_at": "2026-12-30T06:16:49.659975+00:00",
+  "generated_ts": 1798611408,
   "upcoming": [
     {
       "title": "FOMC Meeting Minutes",
@@ -27,12 +27,19 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": null,
-      "xaut15m": null
+      "btc15m": 124.9,
+      "xaut15m": -7.25
     }
   ],
   "wire": {
     "crypto": [
+      {
+        "title": "India names CoinSwitch in $5 billion crypto foreign exchange investigation",
+        "url": "https://www.coindesk.com/policy/2026/12/30/india-names-coinswitch-in-usd5-billion-crypto-foreign-exchange-investigation",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1798610460
+      },
       {
         "title": "Here's how bitcoin and XRP bear markets keep getting deeper",
         "url": "https://www.coindesk.com/markets/2026/12/30/here-s-how-bitcoin-and-xrp-bear-markets-have-become-progressively-worse",
@@ -81,13 +88,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1798542928
-      },
-      {
-        "title": "Crypto mining campaign that fooled ChatGPT now targets Claude Code and Cursor logins",
-        "url": "https://www.coindesk.com/tech/2026/12/29/crypto-mining-campaign-that-fooled-chatgpt-now-targets-claude-code-and-cursor-logins",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1798527923
       }
     ],
     "macro": [
