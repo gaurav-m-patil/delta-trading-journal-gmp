@@ -1,64 +1,7 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "ens_eth_atr_thrust_long_1798666200",
-      "name": "ETH Ensemble ATR-Thrust+RVOL",
-      "asset": "ETH",
-      "direction": "LONG",
-      "time": 1798666200,
-      "entry": 1575.05,
-      "sl": 1566.47,
-      "tp1": 1585.77,
-      "tp": 1600.78,
-      "slDist": 8.58,
-      "targetDist": 25.73,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 12,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 25.2,
-      "rvol": 1.22,
-      "smc_tags": [],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "ensemble": true,
-      "risk_pct": 0.02,
-      "max_alloc_pct": 0.3,
-      "use_breakeven": false,
-      "expiry_ts": 1798718400,
-      "option": {
-        "symbol": "C-ETH-1580-311226",
-        "strike": 1580.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.44)",
-        "mark_price": 11.4,
-        "buy_zone": "$11.2 - $11.6",
-        "tp1_price": 16.2,
-        "tp1_pct": "+42.1%",
-        "tp1_pct_val": 42.1,
-        "target_price": 25.3,
-        "target_pct": "+121.9%",
-        "stop_price": 7.7,
-        "stop_pct": "-32.5%",
-        "stop_pct_val": -32.5,
-        "eff_delta": 0.44,
-        "mark_iv": 54.7,
-        "iv_rating": "CHEAP (IV 54.7% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP",
-        "hours_to_expiry": 14.22,
-        "expiry_ts": 1798718400
-      },
-      "session": {
-        "name": "Off-Hours Drift (02:30 - 05:30 IST)",
-        "code": "DRIFT",
-        "flag": "\ud83c\udf19",
-        "volatility": "Low (Consolidation Range)",
-        "tp_bias": "Strict Scalp Derisk"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 11.4
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
@@ -66,7 +9,7 @@
     "date": "2026-12-30",
     "trades_given": 6,
     "wins": 4,
-    "losses": 1
+    "losses": 2
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -88,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 66,
+      "total_reviewed": 67,
       "wins": 23,
-      "losses": 26,
+      "losses": 27,
       "timeouts": 17,
-      "streak": 3
+      "streak": -1
     },
     "setup_stats": {
       "DISP_OB": {
@@ -112,7 +55,7 @@
       },
       "EMA21_PB": {
         "wins": 16,
-        "losses": 18,
+        "losses": 19,
         "timeouts": 13
       },
       "TL_BOUNCE": {
@@ -139,7 +82,7 @@
     "session_stats": {
       "Off-Hours Drift (02:30 - 05:30 IST)": {
         "wins": 6,
-        "losses": 3,
+        "losses": 4,
         "timeouts": 1
       },
       "Asia Session (05:30 - 13:30 IST)": {
@@ -159,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "03:26 AM \u00b7 31 Dec 2026 IST",
+        "trade_id": "ens_eth_atr_thrust_long_1798666200",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "Off-Hours Drift (02:30 - 05:30 IST)",
+        "outcome": "LOSS",
+        "root_cause": "STOP_SWEPT_OR_REVERSAL",
+        "lesson": "EMA21_PB stopped in Off-Hours Drift (02:30 - 05:30 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 25.2,
+        "rvol": 1.22
+      },
       {
         "time_ist": "03:08 AM \u00b7 31 Dec 2026 IST",
         "trade_id": "ens_btc_supertrend_long_1798665300",
@@ -564,27 +521,13 @@
         "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
         "adx": 38.9,
         "rvol": 1.68
-      },
-      {
-        "time_ist": "11:54 AM \u00b7 24 Dec 2026 IST",
-        "trade_id": "champ_eth_kelt_1.5_long_1798089300",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "EMA21_PB",
-        "session": "Asia Session (05:30 - 13:30 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
-        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-        "adx": 31.2,
-        "rvol": 2.77
       }
     ],
-    "updated_at": "2026-12-30T21:38:36.046760+00:00"
+    "updated_at": "2026-12-30T21:56:41.062471+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "ens_eth_atr_thrust_long_1798666200",
-  "last_trade_time_ETH": 1798667213,
+  "last_trade_time_ETH": 1798667801,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "ens_btc_supertrend_long_1798665300",
   "last_alerted_trade_id": "ens_btc_supertrend_long_1798665300",
