@@ -57,7 +57,8 @@
       },
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 399.4
+      "optionEntryLockedMark": 399.4,
+      "barsHeld": 3
     },
     "ETH": {
       "id": "ens_eth_atr_thrust_short_1798731900",
@@ -66,7 +67,7 @@
       "direction": "SHORT",
       "time": 1798731900,
       "entry": 1608.8,
-      "sl": 1621.43,
+      "sl": 1606.91,
       "tp1": 1593.01,
       "tp": 1570.91,
       "slDist": 12.63,
@@ -116,7 +117,10 @@
       },
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 13.8
+      "optionEntryLockedMark": 13.8,
+      "barsHeld": 3,
+      "reached_tp1": true,
+      "trailed_stop": 1606.91
     },
     "XAUT": null
   },
