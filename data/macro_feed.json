@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T14:48:34.080150+00:00",
-  "generated_ts": 1798728512,
+  "generated_at": "2026-12-31T15:01:11.246002+00:00",
+  "generated_ts": 1798729270,
   "upcoming": [],
   "past": [
     {
@@ -14,8 +14,8 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": -2.72,
-      "xaut15m": 7.79
+      "btc15m": null,
+      "xaut15m": null
     },
     {
       "title": "President Trump Speaks",
@@ -28,12 +28,19 @@
       "actual": "",
       "higherRule": "Higher than forecast -> USD up -> BTC & Gold DOWN",
       "lowerRule": "Lower than forecast -> USD down -> BTC & Gold UP",
-      "btc15m": 124.9,
-      "xaut15m": -7.25
+      "btc15m": null,
+      "xaut15m": null
     }
   ],
   "wire": {
     "crypto": [
+      {
+        "title": "Crypto's center of gravity moves to New York",
+        "url": "https://www.coindesk.com/tokenization/2026/12/30/crypto-s-center-of-gravity-moves-to-new-york",
+        "source": "CoinDesk",
+        "category": "CRYPTO",
+        "ts": 1798729200
+      },
       {
         "title": "U.S. agencies, led by NSA, call for urgent post-quantum upgrade as older encryption faces faster phase-out",
         "url": "https://www.coindesk.com/markets/2026/12/31/u-s-agencies-led-by-nsa-call-for-urgent-post-quantum-upgrade-as-older-encryption-faces-faster-phase-out",
@@ -82,13 +89,6 @@
         "source": "CoinDesk",
         "category": "CRYPTO",
         "ts": 1798642853
-      },
-      {
-        "title": "Bittensor founder pledges to repay users after reported $36 million TAO hack",
-        "url": "https://www.coindesk.com/tech/2026/12/30/bittensor-founder-pledges-to-repay-users-after-reported-usd36-million-tao-hack",
-        "source": "CoinDesk",
-        "category": "CRYPTO",
-        "ts": 1798635661
       }
     ],
     "macro": [
