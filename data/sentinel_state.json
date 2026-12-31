@@ -56,66 +56,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 546.9
+      "optionEntryLockedMark": 546.9,
+      "barsHeld": 3
     },
-    "ETH": {
-      "id": "ens_eth_atr_thrust_short_1798708500",
-      "name": "ETH Ensemble ATR-Thrust+RVOL",
-      "asset": "ETH",
-      "direction": "SHORT",
-      "time": 1798708500,
-      "entry": 1628.3,
-      "sl": 1636.86,
-      "tp1": 1617.6,
-      "tp": 1602.62,
-      "slDist": 8.56,
-      "targetDist": 25.68,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 12,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 25.2,
-      "rvol": 2.65,
-      "smc_tags": [],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "ensemble": true,
-      "risk_pct": 0.02,
-      "max_alloc_pct": 0.3,
-      "use_breakeven": false,
-      "expiry_ts": 1798804800,
-      "option": {
-        "symbol": "P-ETH-1620-010127",
-        "strike": 1620.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.42)",
-        "mark_price": 15.9,
-        "buy_zone": "$15.9 - $16.3",
-        "tp1_price": 20.5,
-        "tp1_pct": "+28.9%",
-        "tp1_pct_val": 28.9,
-        "target_price": 28.6,
-        "target_pct": "+79.9%",
-        "stop_price": 12.2,
-        "stop_pct": "-23.3%",
-        "stop_pct_val": -23.3,
-        "eff_delta": 0.42,
-        "mark_iv": 56.6,
-        "iv_rating": "FAIR (IV 56.6% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 26.48,
-        "expiry_ts": 1798804800
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 15.9
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": {
@@ -180,7 +124,7 @@
     "date": "2026-12-31",
     "trades_given": 2,
     "wins": 0,
-    "losses": 0
+    "losses": 1
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -202,11 +146,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 67,
+      "total_reviewed": 68,
       "wins": 23,
-      "losses": 27,
+      "losses": 28,
       "timeouts": 17,
-      "streak": -1
+      "streak": -2
     },
     "setup_stats": {
       "DISP_OB": {
@@ -226,7 +170,7 @@
       },
       "EMA21_PB": {
         "wins": 16,
-        "losses": 19,
+        "losses": 20,
         "timeouts": 13
       },
       "TL_BOUNCE": {
@@ -263,7 +207,7 @@
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 9,
-        "losses": 7,
+        "losses": 8,
         "timeouts": 7
       },
       "New York Session (19:00 - 02:30 IST)": {
@@ -273,6 +217,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "03:24 PM \u00b7 31 Dec 2026 IST",
+        "trade_id": "ens_eth_atr_thrust_short_1798708500",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "LOSS",
+        "root_cause": "CLIMAX_SPIKE_REVERSAL",
+        "lesson": "Exhaustion spike (2.65x RVOL) in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 25.2,
+        "rvol": 2.65
+      },
       {
         "time_ist": "03:26 AM \u00b7 31 Dec 2026 IST",
         "trade_id": "ens_eth_atr_thrust_long_1798666200",
@@ -678,27 +636,13 @@
         "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
         "adx": 26.0,
         "rvol": 2.61
-      },
-      {
-        "time_ist": "01:40 PM \u00b7 24 Dec 2026 IST",
-        "trade_id": "champ_eth_kelt_1.5_long_1798096500",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "EMA21_PB",
-        "session": "Asia Session (05:30 - 13:30 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
-        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-        "adx": 38.9,
-        "rvol": 1.68
       }
     ],
-    "updated_at": "2026-12-30T21:56:41.062471+00:00"
+    "updated_at": "2026-12-31T09:54:34.422665+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "ens_eth_atr_thrust_short_1798708500",
-  "last_trade_time_ETH": 1798709470,
+  "last_trade_time_ETH": 1798710874,
   "last_trade_direction_ETH": "SHORT",
   "last_alerted_trade_id_BTC": "ens_btc_supertrend_short_1798708500",
   "last_alerted_trade_id": "ens_btc_supertrend_short_1798708500",

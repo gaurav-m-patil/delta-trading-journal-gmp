@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 67,
+    "total_reviewed": 68,
     "wins": 23,
-    "losses": 27,
+    "losses": 28,
     "timeouts": 17,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 16,
-      "losses": 19,
+      "losses": 20,
       "timeouts": 13
     },
     "TL_BOUNCE": {
@@ -79,7 +79,7 @@
     },
     "London Session (13:30 - 19:00 IST)": {
       "wins": 9,
-      "losses": 7,
+      "losses": 8,
       "timeouts": 7
     },
     "New York Session (19:00 - 02:30 IST)": {
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "03:24 PM \u00b7 31 Dec 2026 IST",
+      "trade_id": "ens_eth_atr_thrust_short_1798708500",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "LOSS",
+      "root_cause": "CLIMAX_SPIKE_REVERSAL",
+      "lesson": "Exhaustion spike (2.65x RVOL) in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 25.2,
+      "rvol": 2.65
+    },
     {
       "time_ist": "03:26 AM \u00b7 31 Dec 2026 IST",
       "trade_id": "ens_eth_atr_thrust_long_1798666200",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 26.0,
       "rvol": 2.61
-    },
-    {
-      "time_ist": "01:40 PM \u00b7 24 Dec 2026 IST",
-      "trade_id": "champ_eth_kelt_1.5_long_1798096500",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "Asia Session (05:30 - 13:30 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when Asia Session (05:30 - 13:30 IST) reversed; BE lock validated.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 38.9,
-      "rvol": 1.68
     }
   ],
-  "updated_at": "2026-12-30T21:56:41.062471+00:00"
+  "updated_at": "2026-12-31T09:54:34.422665+00:00"
 }
