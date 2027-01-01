@@ -7,7 +7,7 @@
       "direction": "SHORT",
       "time": 1798805700,
       "entry": 49393.0,
-      "sl": 49512.0,
+      "sl": 49375.0,
       "tp1": 49245.0,
       "tp": 49037.0,
       "slDist": 119.0,
@@ -56,7 +56,10 @@
         "tp_bias": "Structural Runner Expansion"
       },
       "outcome": "ACTIVE",
-      "optionEntryLockedMark": 385.4
+      "optionEntryLockedMark": 385.4,
+      "barsHeld": 3,
+      "reached_tp1": true,
+      "trailed_stop": 49375.0
     },
     "ETH": null,
     "XAUT": null
@@ -68,7 +71,7 @@
     "direction": "SHORT",
     "time": 1798805700,
     "entry": 49393.0,
-    "sl": 49512.0,
+    "sl": 49375.0,
     "tp1": 49245.0,
     "tp": 49037.0,
     "slDist": 119.0,
@@ -117,7 +120,10 @@
       "tp_bias": "Structural Runner Expansion"
     },
     "outcome": "ACTIVE",
-    "optionEntryLockedMark": 385.4
+    "optionEntryLockedMark": 385.4,
+    "barsHeld": 3,
+    "reached_tp1": true,
+    "trailed_stop": 49375.0
   },
   "daily_counts": {
     "date": "2027-01-01",
