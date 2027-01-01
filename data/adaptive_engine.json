@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 70,
-    "wins": 24,
+    "total_reviewed": 71,
+    "wins": 25,
     "losses": 29,
     "timeouts": 17,
-    "streak": 1
+    "streak": 2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -41,7 +41,7 @@
       "timeouts": 1
     },
     "EMA21_PB": {
-      "wins": 17,
+      "wins": 18,
       "losses": 21,
       "timeouts": 13
     },
@@ -78,7 +78,7 @@
       "timeouts": 7
     },
     "London Session (13:30 - 19:00 IST)": {
-      "wins": 10,
+      "wins": 11,
       "losses": 9,
       "timeouts": 7
     },
@@ -89,6 +89,20 @@
     }
   },
   "learning_log": [
+    {
+      "time_ist": "06:21 PM \u00b7 01 Jan 2027 IST",
+      "trade_id": "ens_btc_supertrend_short_1798805700",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "London Session (13:30 - 19:00 IST)",
+      "outcome": "BE_WIN",
+      "root_cause": "TP1_DERISK_SAVED_BE",
+      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 23.7,
+      "rvol": 1.88
+    },
     {
       "time_ist": "03:22 PM \u00b7 01 Jan 2027 IST",
       "trade_id": "ens_eth_atr_thrust_long_1798794000",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 49.4,
       "rvol": 2.88
-    },
-    {
-      "time_ist": "04:10 PM \u00b7 25 Dec 2026 IST",
-      "trade_id": "ens_eth_atr_thrust_long_1798193700",
-      "asset": "ETH",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 42.0,
-      "rvol": 1.49
     }
   ],
-  "updated_at": "2027-01-01T09:52:34.424172+00:00"
+  "updated_at": "2027-01-01T12:51:07.128973+00:00"
 }
