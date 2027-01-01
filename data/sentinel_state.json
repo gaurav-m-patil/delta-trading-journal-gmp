@@ -1,75 +1,14 @@
 {
   "active_trades": {
     "BTC": null,
-    "ETH": {
-      "id": "ens_eth_atr_thrust_long_1798794000",
-      "name": "ETH Ensemble ATR-Thrust+RVOL",
-      "asset": "ETH",
-      "direction": "LONG",
-      "time": 1798794000,
-      "entry": 1605.45,
-      "sl": 1611.18,
-      "tp1": 1611.18,
-      "tp": 1619.2,
-      "slDist": 4.58,
-      "targetDist": 13.75,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 12,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 19.2,
-      "rvol": 2.42,
-      "smc_tags": [],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "ensemble": true,
-      "risk_pct": 0.02,
-      "max_alloc_pct": 0.3,
-      "use_breakeven": false,
-      "expiry_ts": 1798891200,
-      "option": {
-        "symbol": "C-ETH-1620-020127",
-        "strike": 1620.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.37)",
-        "mark_price": 10.1,
-        "buy_zone": "$9.9 - $10.1",
-        "tp1_price": 12.1,
-        "tp1_pct": "+19.8%",
-        "tp1_pct_val": 19.8,
-        "target_price": 15.3,
-        "target_pct": "+51.5%",
-        "stop_price": 8.3,
-        "stop_pct": "-17.8%",
-        "stop_pct_val": -17.8,
-        "eff_delta": 0.37,
-        "mark_iv": 45.5,
-        "iv_rating": "CHEAP (IV 45.5% \u00b7 High Gamma Edge)",
-        "iv_badge": "\ud83d\udfe2 CHEAP",
-        "hours_to_expiry": 26.72,
-        "expiry_ts": 1798891200
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 10.1,
-      "barsHeld": 4,
-      "reached_tp1": true,
-      "trailed_stop": 1611.18,
-      "locked_tier2": true
-    },
+    "ETH": null,
     "XAUT": null
   },
   "active_trade": null,
   "daily_counts": {
     "date": "2027-01-01",
     "trades_given": 1,
-    "wins": 0,
+    "wins": 1,
     "losses": 0
   },
   "adaptive_engine": {
@@ -92,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 69,
-      "wins": 23,
+      "total_reviewed": 70,
+      "wins": 24,
       "losses": 29,
       "timeouts": 17,
-      "streak": -3
+      "streak": 1
     },
     "setup_stats": {
       "DISP_OB": {
@@ -115,7 +54,7 @@
         "timeouts": 1
       },
       "EMA21_PB": {
-        "wins": 16,
+        "wins": 17,
         "losses": 21,
         "timeouts": 13
       },
@@ -152,7 +91,7 @@
         "timeouts": 7
       },
       "London Session (13:30 - 19:00 IST)": {
-        "wins": 9,
+        "wins": 10,
         "losses": 9,
         "timeouts": 7
       },
@@ -163,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "03:22 PM \u00b7 01 Jan 2027 IST",
+        "trade_id": "ens_eth_atr_thrust_long_1798794000",
+        "asset": "ETH",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "BE_WIN",
+        "root_cause": "TP1_DERISK_SAVED_BE",
+        "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 19.2,
+        "rvol": 2.42
+      },
       {
         "time_ist": "04:10 PM \u00b7 31 Dec 2026 IST",
         "trade_id": "ens_btc_supertrend_short_1798708500",
@@ -568,27 +521,13 @@
         "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
         "adx": 42.0,
         "rvol": 1.49
-      },
-      {
-        "time_ist": "02:28 PM \u00b7 25 Dec 2026 IST",
-        "trade_id": "ens_eth_macd_long_1798185600",
-        "asset": "ETH",
-        "engine": "V20-A 15m",
-        "setup": "EMA21_PB",
-        "session": "London Session (13:30 - 19:00 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
-        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-        "adx": 25.4,
-        "rvol": 1.61
       }
     ],
-    "updated_at": "2026-12-31T10:40:40.839992+00:00"
+    "updated_at": "2027-01-01T09:52:34.424172+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "ens_eth_atr_thrust_long_1798794000",
-  "last_trade_time_ETH": 1798795012,
+  "last_trade_time_ETH": 1798797154,
   "last_trade_direction_ETH": "LONG",
   "last_alerted_trade_id_BTC": "ens_btc_atr_thrust_short_1798758000",
   "last_alerted_trade_id": "ens_btc_atr_thrust_short_1798758000",
