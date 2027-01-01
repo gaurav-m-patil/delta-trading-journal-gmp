@@ -18,11 +18,11 @@
     }
   },
   "stats": {
-    "total_reviewed": 72,
+    "total_reviewed": 73,
     "wins": 25,
-    "losses": 30,
+    "losses": 31,
     "timeouts": 17,
-    "streak": -1
+    "streak": -2
   },
   "setup_stats": {
     "DISP_OB": {
@@ -42,7 +42,7 @@
     },
     "EMA21_PB": {
       "wins": 18,
-      "losses": 22,
+      "losses": 23,
       "timeouts": 13
     },
     "TL_BOUNCE": {
@@ -84,11 +84,25 @@
     },
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 4,
-      "losses": 10,
+      "losses": 11,
       "timeouts": 2
     }
   },
   "learning_log": [
+    {
+      "time_ist": "07:48 PM \u00b7 01 Jan 2027 IST",
+      "trade_id": "ens_eth_macd_long_1798809300",
+      "asset": "ETH",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "LOSS",
+      "root_cause": "STOP_SWEPT_OR_REVERSAL",
+      "lesson": "EMA21_PB stopped in New York Session (19:00 - 02:30 IST); logged for review (gates frozen).",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 33.7,
+      "rvol": 1.63
+    },
     {
       "time_ist": "07:40 PM \u00b7 01 Jan 2027 IST",
       "trade_id": "ens_btc_atr_thrust_long_1798808400",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 26.0,
       "rvol": 1.57
-    },
-    {
-      "time_ist": "08:46 PM \u00b7 25 Dec 2026 IST",
-      "trade_id": "ens_btc_supertrend_short_1798203600",
-      "asset": "BTC",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "BE_WIN",
-      "root_cause": "TP1_DERISK_SAVED_BE",
-      "lesson": "TP1 derisk protected capital when London Session (13:30 - 19:00 IST) reversed; BE lock validated.",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 34.6,
-      "rvol": 2.98
     }
   ],
-  "updated_at": "2027-01-01T14:10:40.141708+00:00"
+  "updated_at": "2027-01-01T14:18:31.603231+00:00"
 }
