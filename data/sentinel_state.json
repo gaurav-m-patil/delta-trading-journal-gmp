@@ -7,7 +7,7 @@
       "direction": "SHORT",
       "time": 1798837200,
       "entry": 48418.0,
-      "sl": 48649.0,
+      "sl": 48383.0,
       "tp1": 48129.0,
       "tp": 47725.0,
       "slDist": 231.0,
@@ -57,7 +57,10 @@
       },
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 233.0
+      "optionEntryLockedMark": 233.0,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 48383.0
     },
     "ETH": {
       "id": "ens_eth_atr_thrust_short_1798837200",
@@ -66,7 +69,7 @@
       "direction": "SHORT",
       "time": 1798837200,
       "entry": 1587.55,
-      "sl": 1596.35,
+      "sl": 1586.23,
       "tp1": 1576.56,
       "tp": 1561.16,
       "slDist": 8.8,
@@ -116,7 +119,10 @@
       },
       "outcome": "ACTIVE",
       "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-      "optionEntryLockedMark": 11.3
+      "optionEntryLockedMark": 11.3,
+      "barsHeld": 2,
+      "reached_tp1": true,
+      "trailed_stop": 1586.23
     },
     "XAUT": null
   },
@@ -127,7 +133,7 @@
     "direction": "SHORT",
     "time": 1798837200,
     "entry": 48418.0,
-    "sl": 48649.0,
+    "sl": 48383.0,
     "tp1": 48129.0,
     "tp": 47725.0,
     "slDist": 231.0,
@@ -177,7 +183,10 @@
     },
     "outcome": "ACTIVE",
     "skippedReason": "2 SL Daily Limit Hit - Risk Guard Preserving Capital",
-    "optionEntryLockedMark": 233.0
+    "optionEntryLockedMark": 233.0,
+    "barsHeld": 2,
+    "reached_tp1": true,
+    "trailed_stop": 48383.0
   },
   "daily_counts": {
     "date": "2027-01-01",
