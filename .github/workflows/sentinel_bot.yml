@@ -61,6 +61,7 @@ jobs:
           DELTA_API_KEY: ${{ secrets.DELTA_API_KEY }}
           DELTA_API_SECRET: ${{ secrets.DELTA_API_SECRET }}
           PROXY_URL: ${{ secrets.PROXY_URL }}
+          PROXY_URL_BACKUP: ${{ secrets.PROXY_URL_BACKUP }}
         run: python scripts/cloud_sentinel.py
 
       - name: Commit updated sentinel state

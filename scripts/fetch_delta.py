@@ -39,8 +39,16 @@ def atomic_write_json(path, payload, indent=2):
 API_KEY = os.environ.get("DELTA_API_KEY", "").strip()
 API_SECRET = os.environ.get("DELTA_API_SECRET", "").strip()
 PROXY = os.environ.get("PROXY_URL", "").strip()
+PROXY_BACKUP = os.environ.get("PROXY_URL_BACKUP", "").strip()
 BASE_URL = "https://api.india.delta.exchange"
 PROXIES = {"http": PROXY, "https": PROXY} if PROXY else None
+PROXY_CANDIDATES = []
+if PROXY:
+    PROXY_CANDIDATES.append(("primary", {"http": PROXY, "https": PROXY}))
+if PROXY_BACKUP and PROXY_BACKUP != PROXY:
+    PROXY_CANDIDATES.append(("backup", {"http": PROXY_BACKUP, "https": PROXY_BACKUP}))
+if not PROXY_CANDIDATES:
+    PROXY_CANDIDATES.append(("direct", None))
 RAW_DATA_FILE = "data/raw_data.json"
 
 # Firebase Spark Free-Tier Configuration (Standard physio-clinic-730a1)
@@ -90,12 +98,25 @@ def extract_api_data(path, existing_items=None):
         sig, ts = get_signature(API_SECRET, "GET", path, query)
         headers = {"api-key": API_KEY, "signature": sig, "timestamp": ts}
 
+        res = None
+        last_err = None
+        for label, px in PROXY_CANDIDATES:
+            try:
+                cand = requests.get(url, headers=headers, proxies=px, timeout=20)
+                if cand.status_code == 200:
+                    res = cand
+                    if label != "primary":
+                        print(f"[Delta Fetch] ✅ Connected via {label} proxy.")
+                    break
+                last_err = f"HTTP {cand.status_code}: {cand.text[:160]}"
+                print(f"[Delta Fetch] ⚠️ {label} proxy failed on {path} ({last_err})")
+            except Exception as px_err:
+                last_err = str(px_err)
+                print(f"[Delta Fetch] ⚠️ {label} proxy error on {path}: {last_err}")
+        if res is None:
+            print(f"[Delta Fetch] ❌ All proxy routes failed on {path}: {last_err}")
+            break
         try:
-            res = requests.get(url, headers=headers, proxies=PROXIES, timeout=20)
-            if res.status_code != 200:
-                print(f"[Delta Fetch] ❌ HTTP {res.status_code} on {path} (check Webshare proxy quota/IP whitelist): {res.text[:200]}")
-                break
-                
             batch = res.json().get("result", [])
             if not batch: break
                 

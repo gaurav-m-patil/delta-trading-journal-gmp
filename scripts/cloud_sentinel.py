@@ -69,7 +69,14 @@ def sync_delta_account_trades_if_new(state):
     api_key = os.environ.get("DELTA_API_KEY", "").strip()
     api_secret = os.environ.get("DELTA_API_SECRET", "").strip()
     proxy = os.environ.get("PROXY_URL", "").strip()
-    proxies = {"http": proxy, "https": proxy} if proxy else None
+    proxy_backup = os.environ.get("PROXY_URL_BACKUP", "").strip()
+    proxy_candidates = []
+    if proxy:
+        proxy_candidates.append(("primary", {"http": proxy, "https": proxy}))
+    if proxy_backup and proxy_backup != proxy:
+        proxy_candidates.append(("backup", {"http": proxy_backup, "https": proxy_backup}))
+    if not proxy_candidates:
+        proxy_candidates.append(("direct", None))
 
     if not api_key or not api_secret:
         return
@@ -113,9 +120,25 @@ def sync_delta_account_trades_if_new(state):
         }
 
         url = f"{DELTA_BASE}{path}?{query}"
-        res = requests.get(url, headers=headers, proxies=proxies, timeout=10)
-        if res.status_code != 200:
-            print(f"[Sentinel Sync] ❌ Delta API HTTP {res.status_code} (check Webshare proxy quota/IP whitelist): {res.text[:200]}")
+        res = None
+        last_err = None
+        for label, px in proxy_candidates:
+            try:
+                cand_res = requests.get(url, headers=headers, proxies=px, timeout=10)
+                if cand_res.status_code == 200:
+                    res = cand_res
+                    if label != "primary":
+                        print(f"[Sentinel Sync] ✅ Connected via {label} proxy.")
+                    break
+                last_err = f"HTTP {cand_res.status_code}: {cand_res.text[:160]}"
+                print(f"[Sentinel Sync] ⚠️ {label} proxy failed ({last_err})")
+            except Exception as px_err:
+                last_err = str(px_err)
+                print(f"[Sentinel Sync] ⚠️ {label} proxy error: {last_err}")
+                if "402" in last_err or "407" in last_err:
+                    continue
+        if res is None:
+            print(f"[Sentinel Sync] ❌ All proxy routes failed for Delta orders: {last_err}")
             return
 
         batch = res.json().get("result", [])
