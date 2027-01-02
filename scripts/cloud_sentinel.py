@@ -3479,42 +3479,56 @@ def run_sentinel():
             active_trade["barsHeld"] = bars_held
             is_timeout = False
 
-            # 1. TP1 Derisk Evaluation (1.25R spot expansion cleared OR option limit price reached)
-            if not reached_tp1 and (favorable >= tp1_dist or (live_opt_mark >= tp1_p and tp1_p > 0)):
-                is_tp1_derisk = True
+            # Ensemble Raw 1:3 mode disables premature TP1 breakeven stops so runners reach TP2
+            use_breakeven = bool(active_trade.get("use_breakeven", True))
 
-            # 2. Uncapped EMA21 Runner Trail (Replaces fixed TP2 cap so 4R-22R trends run!)
-            elif reached_tp1:
-                if progress_pct >= 0.53 and not locked_tier2:
-                    is_tier2_lock = True
-                new_ema_stop = compute_ema21_trailing_stop(candles, direction, trailed_stop, asset)
-                if new_ema_stop != trailed_stop:
-                    trailed_stop = new_ema_stop
-                    active_trade["trailed_stop"] = trailed_stop
-                    active_trade["sl"] = trailed_stop
-                    sync_trade_to_firestore(active_trade)
-                    save_sentinel_state(state)
+            if (not use_breakeven) and (not reached_tp1):
+                # Strict Raw 1:3 exit: TP2 WIN, SL LOSS, or max_hold_bars TIMEOUT (no BE choke!)
+                if (direction == "LONG" and (cur_high >= tp or current_price >= tp)) or (
+                    direction == "SHORT" and (cur_low <= tp or current_price <= tp)
+                ):
+                    is_win = True
+                elif (direction == "LONG" and (cur_low <= sl or current_price <= sl)) or (
+                    direction == "SHORT" and (cur_high >= sl or current_price >= sl)
+                ):
+                    is_loss = True
+            else:
+                # 1. TP1 Derisk Evaluation (1.25R spot expansion cleared OR option limit price reached)
+                if not reached_tp1 and (favorable >= tp1_dist or (live_opt_mark >= tp1_p and tp1_p > 0)):
+                    is_tp1_derisk = True
 
-            # 3. Stop / Runner Exit Check
-            if not is_tp1_derisk:
-                if not reached_tp1:
-                    if direction == "LONG" and (cur_low <= sl or current_price <= sl):
-                        is_loss = True
-                    elif direction == "SHORT" and (cur_high >= sl or current_price >= sl):
-                        is_loss = True
-                else:
-                    if direction == "LONG" and (current_price <= trailed_stop or cur_low <= initial_sl):
-                        runner_r = (trailed_stop - entry) / max(1e-6, sl_dist)
-                        if runner_r >= 1.5:
-                            is_win = True
-                        else:
-                            is_be_win = True
-                    elif direction == "SHORT" and (current_price >= trailed_stop or cur_high >= initial_sl):
-                        runner_r = (entry - trailed_stop) / max(1e-6, sl_dist)
-                        if runner_r >= 1.5:
-                            is_win = True
-                        else:
-                            is_be_win = True
+                # 2. Uncapped EMA21 Runner Trail (Replaces fixed TP2 cap so 4R-22R trends run!)
+                elif reached_tp1:
+                    if progress_pct >= 0.53 and not locked_tier2:
+                        is_tier2_lock = True
+                    new_ema_stop = compute_ema21_trailing_stop(candles, direction, trailed_stop, asset)
+                    if new_ema_stop != trailed_stop:
+                        trailed_stop = new_ema_stop
+                        active_trade["trailed_stop"] = trailed_stop
+                        active_trade["sl"] = trailed_stop
+                        sync_trade_to_firestore(active_trade)
+                        save_sentinel_state(state)
+
+                # 3. Stop / Runner Exit Check
+                if not is_tp1_derisk:
+                    if not reached_tp1:
+                        if direction == "LONG" and (cur_low <= sl or current_price <= sl):
+                            is_loss = True
+                        elif direction == "SHORT" and (cur_high >= sl or current_price >= sl):
+                            is_loss = True
+                    else:
+                        if direction == "LONG" and (current_price <= trailed_stop or cur_low <= initial_sl):
+                            runner_r = (trailed_stop - entry) / max(1e-6, sl_dist)
+                            if runner_r >= 1.5:
+                                is_win = True
+                            else:
+                                is_be_win = True
+                        elif direction == "SHORT" and (current_price >= trailed_stop or cur_high >= initial_sl):
+                            runner_r = (entry - trailed_stop) / max(1e-6, sl_dist)
+                            if runner_r >= 1.5:
+                                is_win = True
+                            else:
+                                is_be_win = True
 
             # 5. Dynamic Expiry-Aware Horizon & Pre-Expiry (30m) Safety Exit
             timeout_bars = int(active_trade.get("max_hold_bars") or (48 if asset == "BTC" else 24))
@@ -3653,7 +3667,11 @@ def run_sentinel():
                 runner_r_val = ((trailed_stop - entry) / max(1e-6, sl_dist)) if direction == "LONG" else ((entry - trailed_stop) / max(1e-6, sl_dist))
                 est_runner_opt = round(buy_p * (1.0 + max(1.0, runner_r_val) * 0.45), 1)
                 tp2_exit = max(target_p, live_opt_mark) if live_opt_mark > 0 else max(target_p, est_runner_opt)
-                sell_p = round((tp1_exit * 0.5) + (tp2_exit * 0.5), 1)
+                # Full-position exit for Raw 1:3 ensemble trades that never took TP1 partial
+                if (not use_breakeven) and (not reached_tp1):
+                    sell_p = round(tp2_exit, 1)
+                else:
+                    sell_p = round((tp1_exit * 0.5) + (tp2_exit * 0.5), 1)
                 blended_pct = round(((sell_p - buy_p) / buy_p) * 100, 1)
                 alloc_info = calculate_trade_allocation(asset, buy_p)
                 total_profit_usd = (sell_p - buy_p) * alloc_info["total_asset_qty"]
@@ -4037,13 +4055,22 @@ def run_sentinel():
                     tp1_gain_text = f"Book ₹{tp1_gain_inr/1000:.0f}k" if tp1_gain_inr >= 1000 else f"Book ₹{tp1_gain_inr}"
 
                     strike_disp = _extract_strike_label(opt.get("symbol"), opt)
-                    live_rows = [
-                        ("CONTRACT", opt["symbol"]),
-                        ("BUY AT", f"${entry_p:.1f} · {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,})"),
-                        ("STOP LOSS", f"Option ${opt['stop_price']:.1f} ({opt.get('stop_pct', '-30.0%')}) OR {asset} {sl_disp}"),
-                        ("TARGET 1", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Sell {alloc_info['half_contracts']} & move SL to cost"),
-                        ("TARGET 2", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Sell remaining {alloc_info['runner_contracts']}"),
-                    ]
+                    if not setup.get("use_breakeven", True):
+                        live_rows = [
+                            ("CONTRACT", opt["symbol"]),
+                            ("BUY AT", f"${entry_p:.1f} · {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,})"),
+                            ("STOP LOSS", f"Option ${opt['stop_price']:.1f} ({opt.get('stop_pct', '-30.0%')}) OR {asset} {sl_disp}"),
+                            ("EXIT RULE", f"Raw 1:3 · Hold all {alloc_info['contracts']} to TP2 or original SL (no TP1/BE)"),
+                            ("TARGET 2", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Sell all {alloc_info['contracts']}"),
+                        ]
+                    else:
+                        live_rows = [
+                            ("CONTRACT", opt["symbol"]),
+                            ("BUY AT", f"${entry_p:.1f} · {alloc_info['contracts']} Contracts (₹{alloc_info['allocated_inr']:,})"),
+                            ("STOP LOSS", f"Option ${opt['stop_price']:.1f} ({opt.get('stop_pct', '-30.0%')}) OR {asset} {sl_disp}"),
+                            ("TARGET 1", f"${opt['tp1_price']:.1f} ({opt['tp1_pct']}) ➔ Sell {alloc_info['half_contracts']} & move SL to cost"),
+                            ("TARGET 2", f"${opt['target_price']:.1f} ({opt['target_pct']}) ➔ Sell remaining {alloc_info['runner_contracts']}"),
+                        ]
                     try:
                         import kronos_engine as _ke
                         _kdata = _ke.load_forecast_json()

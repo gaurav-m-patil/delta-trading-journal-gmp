@@ -6,11 +6,23 @@
 
 window.DeltaConfig = {
   APP_NAME: "Delta Trading Journal & AI Coach",
-  APP_VERSION: "4.3.0",
+  APP_VERSION: "4.3.1",
 
-  // Local Seed / Raw Data URL & Delta-Sync Manifest
+  // Local Seed / Raw Data URL & Delta-Sync Manifest (GitHub Raw first in production so Vercel deploys are never stale)
   RAW_DATA_URL: "./data/raw_data.json",
   DATA_MANIFEST_URL: "./data/manifest_data.json",
+  GITHUB_RAW_DATA_BASE: "https://raw.githubusercontent.com/gaurav-m-patil/delta-trading-journal-gmp/main/data/",
+
+  // Ordered candidate URLs for a JSON file in data/: local-first on localhost, GitHub-Raw-first in production
+  getDataUrls: function(filename, cacheTag) {
+    const clean = String(filename || "").replace(/^\.?\/?data\//, "");
+    const qs = cacheTag ? `?${cacheTag}` : `?t=${Date.now()}`;
+    const localUrl = `./data/${clean}${qs}`;
+    const rawUrl = `${this.GITHUB_RAW_DATA_BASE}${clean}${qs}`;
+    const host = (typeof window !== "undefined" && window.location && window.location.hostname) || "";
+    const isLocal = host === "localhost" || host === "127.0.0.1" || host === "";
+    return isLocal ? [localUrl, rawUrl] : [rawUrl, localUrl];
+  },
 
   // Active Firebase Configuration (Spark Free-Tier Project: physio-clinic-730a1)
   // Shared across Gaurav Patil's productivity ecosystem with standardized GP_ namespaces

@@ -460,13 +460,21 @@ Give me your high-impact coaching review based strictly on this quantitative pro
 
   async function fetchAdaptiveEngineState() {
     let best = null;
-    try {
-      const localRes = await fetch('data/adaptive_engine.json', { cache: 'no-store' });
-      if (localRes.ok) {
-        const localJson = await localRes.json();
-        if (localJson && localJson.params) best = localJson;
-      }
-    } catch (e) {}
+    const adaptUrls = (window.DeltaConfig && DeltaConfig.getDataUrls)
+      ? DeltaConfig.getDataUrls('adaptive_engine.json')
+      : ['data/adaptive_engine.json?t=' + Date.now()];
+    for (const u of adaptUrls) {
+      try {
+        const localRes = await fetch(u, { cache: 'no-store' });
+        if (localRes.ok) {
+          const localJson = await localRes.json();
+          if (localJson && localJson.params) {
+            best = localJson;
+            break;
+          }
+        }
+      } catch (e) {}
+    }
 
     try {
       const cfg = (window.DeltaConfig && DeltaConfig.FIREBASE_CONFIG) || {};

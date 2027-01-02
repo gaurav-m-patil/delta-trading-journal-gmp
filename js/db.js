@@ -387,22 +387,63 @@ window.DeltaDB = (function() {
   /**
    * Fetches the latest data/raw_data.json (bypassing cache) and merges newly synced trades into IndexedDB
    */
+  async function fetchFirstOkJson(urls) {
+    let lastErr = null;
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (res.ok) return await res.json();
+        lastErr = new Error(`HTTP ${res.status} for ${u}`);
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("All data URLs failed");
+  }
+
+  async function fetchFirstOkRawJsonAndHash(urls) {
+    let lastErr = null;
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) {
+          lastErr = new Error(`HTTP ${res.status} for ${u}`);
+          continue;
+        }
+        const buf = await res.arrayBuffer();
+        let shaPrefix = null;
+        if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) {
+          const digest = await crypto.subtle.digest('SHA-256', buf);
+          shaPrefix = Array.from(new Uint8Array(digest))
+            .map(b => b.toString(16).padStart(2, '0'))
+            .join('')
+            .slice(0, 16);
+        }
+        const text = new TextDecoder('utf-8').decode(buf);
+        return { data: JSON.parse(text), shaPrefix };
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("All data URLs failed");
+  }
+
   async function syncFromRawData(forceNotify = false) {
     try {
-      // Delta-sync fast path: check lightweight manifest (~200B) before downloading 3.3MB raw_data.json
+      // Delta-sync fast path: check lightweight manifest (~200B) from GitHub Raw first (production)
       const HASH_KEY = 'dtj_raw_data_sha256';
       let manifestHash = null;
-      if (!forceNotify && DeltaConfig.DATA_MANIFEST_URL) {
+      const manifestUrls = (DeltaConfig.getDataUrls)
+        ? DeltaConfig.getDataUrls('manifest_data.json')
+        : [DeltaConfig.DATA_MANIFEST_URL + "?t=" + Date.now()];
+      if (!forceNotify && manifestUrls.length > 0) {
         try {
-          const mRes = await fetch(DeltaConfig.DATA_MANIFEST_URL + "?t=" + Date.now(), { cache: 'no-store' });
-          if (mRes.ok) {
-            const manifest = await mRes.json();
-            manifestHash = manifest && manifest.raw_data_sha256 ? String(manifest.raw_data_sha256) : null;
-            const cachedHash = localStorage.getItem(HASH_KEY);
-            if (manifestHash && cachedHash && manifestHash === cachedHash && inMemoryTrades.length > 0) {
-              if (window.DeltaLog) window.DeltaLog.info('DeltaDB', `Manifest unchanged (${manifestHash}); skipped 3.3MB raw_data.json download`);
-              return 0;
-            }
+          const manifest = await fetchFirstOkJson(manifestUrls);
+          manifestHash = manifest && manifest.raw_data_sha256 ? String(manifest.raw_data_sha256) : null;
+          const cachedHash = localStorage.getItem(HASH_KEY);
+          if (manifestHash && cachedHash && manifestHash === cachedHash && inMemoryTrades.length > 0) {
+            if (window.DeltaLog) window.DeltaLog.info('DeltaDB', `Manifest unchanged (${manifestHash}); skipped 3.3MB raw_data.json download`);
+            return 0;
           }
         } catch (mErr) {
           if (window.DeltaLog) window.DeltaLog.warn('DeltaDB', 'Manifest check fallback to full raw_data.json', mErr && mErr.message);
@@ -410,12 +451,11 @@ window.DeltaDB = (function() {
       }
 
       console.log("Checking raw_data.json for new trades...");
-      const res = await fetch(DeltaConfig.RAW_DATA_URL + "?t=" + Date.now(), {
-        cache: 'no-store'
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const rawDump = await res.json();
+      const cacheTag = manifestHash ? `v=${encodeURIComponent(manifestHash)}&t=${Date.now()}` : `t=${Date.now()}`;
+      const rawUrls = (DeltaConfig.getDataUrls)
+        ? DeltaConfig.getDataUrls('raw_data.json', cacheTag)
+        : [DeltaConfig.RAW_DATA_URL + "?" + cacheTag];
+      const { data: rawDump, shaPrefix: rawShaPrefix } = await fetchFirstOkRawJsonAndHash(rawUrls);
       if (rawDump.generated_at) {
         // e.g. "2026-11-25 02:39:46 UTC" -> parse to standard ISO format
         const isoSync = rawDump.generated_at.replace(" ", "T").replace(" UTC", "Z");
@@ -478,9 +518,11 @@ window.DeltaDB = (function() {
         await clearAndBulkInsertTrades(Array.from(localMap.values()));
       }
 
-      // Persist manifest hash only AFTER IndexedDB write succeeds so failed syncs retry next boot
-      if (manifestHash) {
+      // Persist manifest hash only AFTER IndexedDB write succeeds AND bytes match manifestHash
+      if (manifestHash && rawShaPrefix && rawShaPrefix === manifestHash) {
         try { localStorage.setItem(HASH_KEY, manifestHash); } catch (_) {}
+      } else if (manifestHash && rawShaPrefix && rawShaPrefix !== manifestHash) {
+        if (window.DeltaLog) window.DeltaLog.warn('DeltaDB', `Raw payload hash mismatch (got ${rawShaPrefix}, manifest ${manifestHash}); will retry on next sync`);
       }
 
       if (newlyAdded > 0 || updatedCount > 0 || dedupedLegacyCount > 0 || forceNotify || inMemoryTrades.length === 0) {

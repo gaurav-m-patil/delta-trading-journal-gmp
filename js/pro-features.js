@@ -30,33 +30,42 @@
     return Number.isNaN(ms) ? null : ms;
   }
 
+  async function fetchFeedJson(filename) {
+    const urls = (window.DeltaConfig && window.DeltaConfig.getDataUrls)
+      ? window.DeltaConfig.getDataUrls(filename)
+      : [`./data/${filename}?t=${Date.now()}`];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (res.ok) return await res.json();
+      } catch (err) {
+        if (window.DeltaLog) window.DeltaLog.warn('Freshness', `${filename} fetch failed (${u})`, err && err.message);
+      }
+    }
+    return null;
+  }
+
   async function checkFeedFreshness() {
     const feeds = [
-      { label: 'Journal', url: './data/manifest_data.json', field: 'generated_at' },
-      { label: 'Kronos 4H', url: './data/kronos_forecast.json', field: 'updated_at' },
-      { label: 'Macro', url: './data/macro_feed.json', field: 'updated_at' },
-      { label: 'Adaptive', url: './data/adaptive_engine.json', field: 'updated_at' },
+      { label: 'Journal', file: 'manifest_data.json', field: 'generated_at' },
+      { label: 'Kronos 4H', file: 'kronos_forecast.json', field: 'updated_at' },
+      { label: 'Macro', file: 'macro_feed.json', field: 'generated_at' },
+      { label: 'Adaptive', file: 'adaptive_engine.json', field: 'updated_at' },
     ];
     const details = [];
     let oldestAgeMin = null;
     for (const f of feeds) {
-      try {
-        const res = await fetch(f.url + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) {
-          details.push({ label: f.label, ageMin: null, ok: false });
-          continue;
-        }
-        const json = await res.json();
-        const ms = parseTs(json && (json[f.field] || json.generated_at || json.updated_at));
-        const ageMin = ms ? Math.max(0, (Date.now() - ms) / 60000) : null;
-        if (ageMin !== null && (oldestAgeMin === null || ageMin > oldestAgeMin)) {
-          oldestAgeMin = ageMin;
-        }
-        details.push({ label: f.label, ageMin, ok: true });
-      } catch (err) {
-        if (window.DeltaLog) window.DeltaLog.warn('Freshness', `${f.label} check failed`, err && err.message);
+      const json = await fetchFeedJson(f.file);
+      if (!json) {
         details.push({ label: f.label, ageMin: null, ok: false });
+        continue;
       }
+      const ms = parseTs(json && (json[f.field] || json.generated_at || json.updated_at));
+      const ageMin = ms ? Math.max(0, (Date.now() - ms) / 60000) : null;
+      if (ageMin !== null && (oldestAgeMin === null || ageMin > oldestAgeMin)) {
+        oldestAgeMin = ageMin;
+      }
+      details.push({ label: f.label, ageMin, ok: true });
     }
     const errs = window.DeltaLog ? window.DeltaLog.getLogs(200).filter((l) => l.level === 'error').length : 0;
     const failedCount = details.filter((d) => !d.ok).length;
@@ -233,13 +242,7 @@
   }
 
   async function openDriftMonitorModal() {
-    let adapt = null;
-    try {
-      const res = await fetch('./data/adaptive_engine.json?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) adapt = await res.json();
-    } catch (err) {
-      if (window.DeltaLog) window.DeltaLog.warn('DriftMonitor', 'Failed to load adaptive_engine.json', err && err.message);
-    }
+    const adapt = await fetchFeedJson('adaptive_engine.json');
     const unavailable = !adapt || !adapt.stats;
     const stats = (adapt && adapt.stats) || {};
     const tot = Number(stats.total_reviewed || 0);

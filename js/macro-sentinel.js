@@ -207,16 +207,22 @@ window.DeltaMacroSentinel = (function() {
     isScanning = true;
     let bestFeed = null;
 
-    // 1. Local / GitHub-synced JSON (<50ms)
-    try {
-      const localRes = await fetch('data/macro_feed.json', { cache: 'no-store' });
-      if (localRes.ok) {
-        const parsed = await localRes.json();
-        if (parsed && (parsed.upcoming || parsed.wire)) {
-          bestFeed = parsed;
+    // 1. Live GitHub Raw (prod) / local JSON (dev)
+    const macroUrls = (window.DeltaConfig && DeltaConfig.getDataUrls)
+      ? DeltaConfig.getDataUrls('macro_feed.json')
+      : ['data/macro_feed.json?t=' + Date.now()];
+    for (const u of macroUrls) {
+      try {
+        const localRes = await fetch(u, { cache: 'no-store' });
+        if (localRes.ok) {
+          const parsed = await localRes.json();
+          if (parsed && (parsed.upcoming || parsed.wire)) {
+            bestFeed = parsed;
+            break;
+          }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
 
     // 2. Firestore GP_DTJ_settings/macro_feed (live 24/7 Cloud Sentinel updates)
     try {
