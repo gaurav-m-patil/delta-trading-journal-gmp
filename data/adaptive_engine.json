@@ -18,10 +18,10 @@
     }
   },
   "stats": {
-    "total_reviewed": 77,
+    "total_reviewed": 78,
     "wins": 26,
     "losses": 32,
-    "timeouts": 19,
+    "timeouts": 20,
     "streak": 0
   },
   "setup_stats": {
@@ -43,7 +43,7 @@
     "EMA21_PB": {
       "wins": 19,
       "losses": 24,
-      "timeouts": 15
+      "timeouts": 16
     },
     "TL_BOUNCE": {
       "wins": 1,
@@ -85,10 +85,24 @@
     "New York Session (19:00 - 02:30 IST)": {
       "wins": 5,
       "losses": 11,
-      "timeouts": 4
+      "timeouts": 5
     }
   },
   "learning_log": [
+    {
+      "time_ist": "12:16 AM \u00b7 03 Jan 2027 IST",
+      "trade_id": "ens_btc_supertrend_long_1798905600",
+      "asset": "BTC",
+      "engine": "V20-A 15m",
+      "setup": "EMA21_PB",
+      "session": "New York Session (19:00 - 02:30 IST)",
+      "outcome": "TIMEOUT",
+      "root_cause": "THETA_CONSOLIDATION",
+      "lesson": "Stalled in New York Session (19:00 - 02:30 IST) (ADX 26.9, MC 0.0%); gates held at backtested defaults.",
+      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+      "adx": 26.9,
+      "rvol": 1.26
+    },
     {
       "time_ist": "12:01 AM \u00b7 03 Jan 2027 IST",
       "trade_id": "ens_xaut_liq_sweep_rev_long_1798904700",
@@ -494,21 +508,7 @@
       "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
       "adx": 31.3,
       "rvol": 1.47
-    },
-    {
-      "time_ist": "04:02 PM \u00b7 26 Dec 2026 IST",
-      "trade_id": "ens_btc_supertrend_short_1798278300",
-      "asset": "BTC",
-      "engine": "V20-A 15m",
-      "setup": "EMA21_PB",
-      "session": "London Session (13:30 - 19:00 IST)",
-      "outcome": "LOSS",
-      "root_cause": "CHOP_LOW_ADX",
-      "lesson": "Choppy entry (ADX 20.3) in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
-      "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-      "adx": 20.3,
-      "rvol": 2.43
     }
   ],
-  "updated_at": "2027-01-02T18:31:15.553693+00:00"
+  "updated_at": "2027-01-02T18:46:57.132549+00:00"
 }
