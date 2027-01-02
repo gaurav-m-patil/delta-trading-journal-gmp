@@ -1,129 +1,15 @@
 {
   "active_trades": {
-    "BTC": {
-      "id": "ens_btc_supertrend_long_1798884900",
-      "name": "BTC Ensemble ST(7,2)+RVOL",
-      "asset": "BTC",
-      "direction": "LONG",
-      "time": 1798884900,
-      "entry": 47227.0,
-      "sl": 47037.0,
-      "tp1": 47464.0,
-      "tp": 47796.0,
-      "slDist": 190.0,
-      "targetDist": 569.0,
-      "rr": "1:3.00",
-      "rrRatio": 3.0,
-      "max_hold_bars": 12,
-      "recommended_expiry_hrs": 12.0,
-      "adx": 36.0,
-      "rvol": 2.12,
-      "smc_tags": [],
-      "skipped": false,
-      "isEstimation": false,
-      "champion": true,
-      "ensemble": true,
-      "risk_pct": 0.02,
-      "max_alloc_pct": 0.3,
-      "use_breakeven": false,
-      "expiry_ts": 1798977600,
-      "option": {
-        "symbol": "C-BTC-47400-030127",
-        "strike": 47400.0,
-        "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-        "mark_price": 411.5,
-        "buy_zone": "$410.0 - $415.0",
-        "tp1_price": 516.8,
-        "tp1_pct": "+25.6%",
-        "tp1_pct_val": 25.6,
-        "target_price": 695.8,
-        "target_pct": "+69.1%",
-        "stop_price": 324.7,
-        "stop_pct": "-21.1%",
-        "stop_pct_val": -21.1,
-        "eff_delta": 0.45,
-        "mark_iv": 48.4,
-        "iv_rating": "FAIR (IV 48.4% \u00b7 Calibrated)",
-        "iv_badge": "\ud83d\udfe1 FAIR",
-        "hours_to_expiry": 25.48,
-        "expiry_ts": 1798977600
-      },
-      "session": {
-        "name": "London Session (13:30 - 19:00 IST)",
-        "code": "LONDON",
-        "flag": "\u26a1",
-        "volatility": "High (Breakout & Liquidity Expansion)",
-        "tp_bias": "Structural Runner Expansion"
-      },
-      "outcome": "ACTIVE",
-      "optionEntryLockedMark": 411.5
-    },
+    "BTC": null,
     "ETH": null,
     "XAUT": null
   },
-  "active_trade": {
-    "id": "ens_btc_supertrend_long_1798884900",
-    "name": "BTC Ensemble ST(7,2)+RVOL",
-    "asset": "BTC",
-    "direction": "LONG",
-    "time": 1798884900,
-    "entry": 47227.0,
-    "sl": 47037.0,
-    "tp1": 47464.0,
-    "tp": 47796.0,
-    "slDist": 190.0,
-    "targetDist": 569.0,
-    "rr": "1:3.00",
-    "rrRatio": 3.0,
-    "max_hold_bars": 12,
-    "recommended_expiry_hrs": 12.0,
-    "adx": 36.0,
-    "rvol": 2.12,
-    "smc_tags": [],
-    "skipped": false,
-    "isEstimation": false,
-    "champion": true,
-    "ensemble": true,
-    "risk_pct": 0.02,
-    "max_alloc_pct": 0.3,
-    "use_breakeven": false,
-    "expiry_ts": 1798977600,
-    "option": {
-      "symbol": "C-BTC-47400-030127",
-      "strike": 47400.0,
-      "strike_tier": "OTM-1 Next Strike (Delta ~0.45)",
-      "mark_price": 411.5,
-      "buy_zone": "$410.0 - $415.0",
-      "tp1_price": 516.8,
-      "tp1_pct": "+25.6%",
-      "tp1_pct_val": 25.6,
-      "target_price": 695.8,
-      "target_pct": "+69.1%",
-      "stop_price": 324.7,
-      "stop_pct": "-21.1%",
-      "stop_pct_val": -21.1,
-      "eff_delta": 0.45,
-      "mark_iv": 48.4,
-      "iv_rating": "FAIR (IV 48.4% \u00b7 Calibrated)",
-      "iv_badge": "\ud83d\udfe1 FAIR",
-      "hours_to_expiry": 25.48,
-      "expiry_ts": 1798977600
-    },
-    "session": {
-      "name": "London Session (13:30 - 19:00 IST)",
-      "code": "LONDON",
-      "flag": "\u26a1",
-      "volatility": "High (Breakout & Liquidity Expansion)",
-      "tp_bias": "Structural Runner Expansion"
-    },
-    "outcome": "ACTIVE",
-    "optionEntryLockedMark": 411.5
-  },
+  "active_trade": null,
   "daily_counts": {
     "date": "2027-01-02",
     "trades_given": 1,
     "wins": 0,
-    "losses": 0
+    "losses": 1
   },
   "adaptive_engine": {
     "adx_band_version": 3,
@@ -145,11 +31,11 @@
       }
     },
     "stats": {
-      "total_reviewed": 73,
+      "total_reviewed": 74,
       "wins": 25,
-      "losses": 31,
+      "losses": 32,
       "timeouts": 17,
-      "streak": -2
+      "streak": -3
     },
     "setup_stats": {
       "DISP_OB": {
@@ -169,7 +55,7 @@
       },
       "EMA21_PB": {
         "wins": 18,
-        "losses": 23,
+        "losses": 24,
         "timeouts": 13
       },
       "TL_BOUNCE": {
@@ -206,7 +92,7 @@
       },
       "London Session (13:30 - 19:00 IST)": {
         "wins": 11,
-        "losses": 10,
+        "losses": 11,
         "timeouts": 7
       },
       "New York Session (19:00 - 02:30 IST)": {
@@ -216,6 +102,20 @@
       }
     },
     "learning_log": [
+      {
+        "time_ist": "05:58 PM \u00b7 02 Jan 2027 IST",
+        "trade_id": "ens_btc_supertrend_long_1798884900",
+        "asset": "BTC",
+        "engine": "V20-A 15m",
+        "setup": "EMA21_PB",
+        "session": "London Session (13:30 - 19:00 IST)",
+        "outcome": "LOSS",
+        "root_cause": "STOP_SWEPT_OR_REVERSAL",
+        "lesson": "EMA21_PB stopped in London Session (13:30 - 19:00 IST); logged for review (gates frozen).",
+        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
+        "adx": 36.0,
+        "rvol": 2.12
+      },
       {
         "time_ist": "07:48 PM \u00b7 01 Jan 2027 IST",
         "trade_id": "ens_eth_macd_long_1798809300",
@@ -621,23 +521,9 @@
         "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
         "adx": 17.1,
         "rvol": 1.54
-      },
-      {
-        "time_ist": "03:10 AM \u00b7 26 Dec 2026 IST",
-        "trade_id": "ens_btc_supertrend_long_1798233300",
-        "asset": "BTC",
-        "engine": "V20-A 15m",
-        "setup": "EMA21_PB",
-        "session": "Off-Hours Drift (02:30 - 05:30 IST)",
-        "outcome": "BE_WIN",
-        "root_cause": "TP1_DERISK_SAVED_BE",
-        "lesson": "TP1 derisk protected capital when Off-Hours Drift (02:30 - 05:30 IST) reversed; BE lock validated.",
-        "param_change": "Locked at defaults (18.0 / 3.2 / 25.0)",
-        "adx": 26.0,
-        "rvol": 1.57
       }
     ],
-    "updated_at": "2027-01-01T14:18:31.603231+00:00"
+    "updated_at": "2027-01-02T12:28:31.972077+00:00"
   },
   "telegram_handshake_sent": true,
   "last_alerted_trade_id_ETH": "ens_eth_atr_thrust_short_1798837200",
@@ -647,7 +533,7 @@
   "last_alerted_trade_id": "ens_btc_supertrend_long_1798884900",
   "last_trade_time": 1798885866,
   "last_trade_direction": "LONG",
-  "last_trade_time_BTC": 1798885866,
+  "last_trade_time_BTC": 1798892912,
   "last_trade_direction_BTC": "LONG",
   "last_alerted_trade_id_XAUT": "ens_xaut_liq_sweep_rev_long_1798845300",
   "last_trade_time_XAUT": 1798851274,
