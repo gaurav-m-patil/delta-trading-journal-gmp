@@ -88,10 +88,22 @@ def sync_delta_account_trades_if_new(state):
         existing_orders = known_raw.get("orders", [])
         seen_order_ids = set(str(o.get("id")) for o in existing_orders if o.get("id"))
 
-        # Fetch latest closed orders from Delta Exchange
+        # Compute start_time from newest cached order so idle polls return ~50 bytes instead of ~62 KB
+        latest_ts_us = 0
+        for o in existing_orders:
+            ts_str = str(o.get("created_at") or o.get("updated_at") or "")
+            if "T" in ts_str:
+                try:
+                    t_us = int(datetime.fromisoformat(ts_str.replace("Z", "+00:00")).timestamp() * 1_000_000)
+                    if t_us > latest_ts_us:
+                        latest_ts_us = t_us
+                except Exception:
+                    pass
+
+        # Fetch latest closed orders from Delta Exchange (bandwidth-minimal incremental query)
         path = "/v2/orders/history"
         timestamp = str(int(time.time()))
-        query = "page_size=25"
+        query = f"page_size=25&start_time={latest_ts_us + 1}" if latest_ts_us > 0 else "page_size=25"
         msg = "GET" + timestamp + path + f"?{query}"
         signature = hmac.new(api_secret.encode('utf-8'), msg.encode('utf-8'), hashlib.sha256).hexdigest()
         headers = {
@@ -103,6 +115,7 @@ def sync_delta_account_trades_if_new(state):
         url = f"{DELTA_BASE}{path}?{query}"
         res = requests.get(url, headers=headers, proxies=proxies, timeout=10)
         if res.status_code != 200:
+            print(f"[Sentinel Sync] ❌ Delta API HTTP {res.status_code} (check Webshare proxy quota/IP whitelist): {res.text[:200]}")
             return
 
         batch = res.json().get("result", [])

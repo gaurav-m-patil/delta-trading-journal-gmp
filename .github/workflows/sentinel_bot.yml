@@ -51,7 +51,6 @@ jobs:
       - name: Run Kronos-base 4h Forecast
         continue-on-error: true
         env:
-          PROXY_URL: ${{ secrets.PROXY_URL }}
           KRONOS_PRESET: base
         run: python scripts/kronos_engine.py
 
@@ -63,15 +62,6 @@ jobs:
           DELTA_API_SECRET: ${{ secrets.DELTA_API_SECRET }}
           PROXY_URL: ${{ secrets.PROXY_URL }}
         run: python scripts/cloud_sentinel.py
-
-      - name: Sync Live Delta Exchange Trades
-        continue-on-error: true
-        env:
-          DELTA_API_KEY: ${{ secrets.DELTA_API_KEY }}
-          DELTA_API_SECRET: ${{ secrets.DELTA_API_SECRET }}
-          PROXY_URL: ${{ secrets.PROXY_URL }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scripts/fetch_delta.py
 
       - name: Commit updated sentinel state
         run: |

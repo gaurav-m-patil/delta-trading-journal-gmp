@@ -79,18 +79,21 @@ def extract_api_data(path, existing_items=None):
     seen_ids = set(str(item.get("id")) for item in existing_items if item.get("id"))
     current_end = int(time.time() * 1000000)
     cutoff_time = 1704067200000000 # Stop at Jan 1, 2024
-    
-    print(f"Incremental sync for {path} (cached records: {len(seen_ids)})...")
-    
+    latest_known_us = max((get_ts_us(it) for it in existing_items), default=0) if existing_items else 0
+    start_param = f"&start_time={latest_known_us + 1}" if latest_known_us > 0 else ""
+
+    print(f"Incremental sync for {path} (cached records: {len(seen_ids)}, start_time={'set' if start_param else 'none'})...")
+
     while current_end >= cutoff_time:
-        query = f"page_size=100&end_time={current_end}"
+        query = f"page_size=100&end_time={current_end}{start_param}"
         url = f"{BASE_URL}{path}?{query}"
         sig, ts = get_signature(API_SECRET, "GET", path, query)
         headers = {"api-key": API_KEY, "signature": sig, "timestamp": ts}
-        
+
         try:
             res = requests.get(url, headers=headers, proxies=PROXIES, timeout=20)
             if res.status_code != 200:
+                print(f"[Delta Fetch] ❌ HTTP {res.status_code} on {path} (check Webshare proxy quota/IP whitelist): {res.text[:200]}")
                 break
                 
             batch = res.json().get("result", [])
